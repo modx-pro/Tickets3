@@ -17,6 +17,7 @@ class Ticket extends \MODX\Revolution\modResource
     public $allowChildrenResources = false;
     private $_oldAuthor = 0;
     private $_jevixSaving = false;
+    private $_uriIdFixed = false;
 
 
     /**
@@ -762,6 +763,16 @@ class Ticket extends \MODX\Revolution\modResource
             $this->setUri($this->get('alias'));
         }
         $save = parent::save();
+        // %id in the section URI template is substituted before
+        // the insert assigns an id, leaving a literal '%id' in
+        // the URI of frontend/mgr-created tickets. Replace it
+        // with the real id and persist (addAction is upsert-based,
+        // so the second save is idempotent).
+        if ($save && $isNew && !$this->_uriIdFixed && strpos((string)$this->get('uri'), '%id') !== false) {
+            $this->_uriIdFixed = true;
+            $this->set('uri', str_replace('%id', $this->get('id'), $this->get('uri')));
+            $this->save();
+        }
 
         /** @var TicketAuthor $profile */
         if ($new_author && $profile = $this->xpdo->getObject('tickets\Model\TicketAuthor', $this->_oldAuthor)) {
