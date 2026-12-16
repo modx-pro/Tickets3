@@ -78,7 +78,7 @@ Ext.extend(Tickets.grid.Authors, MODx.grid.Grid, {
 
         const add = {
             rating: {
-                header: '<i class="icon icon-star-half-o">',
+                header: '<i class="icon icon-star">',
             },
             tickets: {
                 header: '<i class="icon icon-files-o">',
