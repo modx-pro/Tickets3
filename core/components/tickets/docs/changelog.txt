@@ -21,6 +21,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- Иконка меню Tickets в менеджере использовала несуществующий класс `icon-comments-0` (теперь `icon-comments`).
 - MySQL 8 `ONLY_FULL_GROUP_BY`: листинги `TicketComments`, `getTickets`, `getComments` группируются по PK при агрегатах `MAX(Star.id)`/`MAX(Thread.id)`.
 - `Thread\Get` больше не выбирает только `raw/email/ip` (exclude-режим `getSelectColumns`) и сортирует по квалифицированному PK — устранена утечка скрытых полей и пустой список.
 - `getStars` нормализует `class` в FQCN при делегировании в `getTickets`/`getComments`.

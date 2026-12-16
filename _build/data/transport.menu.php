@@ -6,7 +6,7 @@ $tmp = array(
     'tickets' => array(
         'description' => 'ticket_menu_desc',
         'action' => 'home',
-        'icon' => '<i class="icon icon-large icon-comments-0"></i>',
+        'icon' => '<i class="icon icon-large icon-comments"></i>',
     ),
 );
 
