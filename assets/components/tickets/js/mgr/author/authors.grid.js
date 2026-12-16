@@ -171,6 +171,9 @@ Ext.extend(Tickets.grid.Authors, MODx.grid.Grid, {
     getTopBar: function () {
         return [{
             text: '<i class="icon icon-refresh"></i> ' + _('ticket_authors_rebuild'),
+            // Explicit width: Ext auto-measures the button before
+            // the icon font loads, clipping the trailing text.
+            width: 220,
             handler: this.rebuildRating,
             scope: this,
         }, '->', {
