@@ -197,6 +197,13 @@ if (!empty($rows) && is_array($rows)) {
         }
         if (empty($properties['process_tags'])) {
             foreach ($row as $field => $value) {
+                // MODX 3 pdoFetch returns JSON columns (properties,
+                // section.properties) as arrays: escaping them would
+                // raise an array-to-string warning and clobber the
+                // array for later chunk placeholders.
+                if (is_array($value)) {
+                    continue;
+                }
                 $row[$field] = str_replace(
                     array('[', ']', '`', '{', '}'),
                     array('&#91;', '&#93;', '&#96;', '&#123;', '&#125;'),
