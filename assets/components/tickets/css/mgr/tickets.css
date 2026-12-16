@@ -21,6 +21,13 @@ a.link, a.tickets-link {color: #005580;}
 	font-weight: 900;
 }
 
+/* Keep the sort arrow off the header icon glyph (Ext puts the
+   sort <img> inside the <i>, right after the :before glyph). */
+.x-grid3-hd-inner .icon .x-grid3-sort-icon {
+	margin-left: 6px;
+	vertical-align: baseline;
+}
+
 /* Row actions */
 .tickets .x-grid3-col-actions {
 	padding: 3px 0 3px 5px;
