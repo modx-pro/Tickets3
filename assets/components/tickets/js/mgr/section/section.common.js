@@ -2,25 +2,30 @@ Tickets.panel.SectionSettings = function (config) {
     config = config || {};
 
     Ext.applyIf(config, {
+        autoHeight: true,
         anchor: '100%',
-        autoWidth: true,
         border: false,
-        deferredRender: false,
-        forceLayout: true,
-        stateful: true,
-        stateId: 'tickets-section-settings-tabs',
-        stateEvents: ['tabchange'],
-        getState: function () {
-            return {activeTab: this.items.indexOf(this.getActiveTab())};
+        layout: 'form',
+        defaults: {
+            layout: 'form',
+            labelAlign: 'top',
+            anchor: '100%',
+            border: false,
+            labelSeparator: ''
         },
-        items: this.getTabs(config),
+        items: this.getSections(config),
         bodyCssClass: 'tickets-section-settings tickets'
     });
     Tickets.panel.SectionSettings.superclass.constructor.call(this, config);
 };
-Ext.extend(Tickets.panel.SectionSettings, MODx.VerticalTabs, {
+// MODx.VerticalTabs (the MODX 2 pattern) renders offscreen in
+// MODX 3, and a nested Ext.TabPanel gets zero size inside the
+// deferred resource tab, so the settings are a flat form with
+// fieldsets. The duplicate `ta` content field is dropped: the
+// main resource tab already carries the core content editor.
+Ext.extend(Tickets.panel.SectionSettings, Ext.Panel, {
 
-    getTabs: function (config) {
+    getSections: function (config) {
         config.listeners = {
             change: {fn: MODx.fireResourceFormChange},
             select: {fn: MODx.fireResourceFormChange},
@@ -29,57 +34,30 @@ Ext.extend(Tickets.panel.SectionSettings, MODx.VerticalTabs, {
             uncheck: {fn: MODx.fireResourceFormChange}
         };
 
-        const tabs = [{
+        return [{
+            xtype: 'fieldset',
             title: _('tickets_section_tab_main'),
-            hideMode: 'offsets',
-            anchor: '100%',
-            layout: 'form',
-            defaults: {
-                layout: 'form',
-                labelAlign: 'top',
-                anchor: '100%',
-                border: false,
-                labelSeparator: ''
-            },
+            autoHeight: true,
             items: this.getMainFields(config)
-        }];
-
-        tabs.push({
+        }, {
+            xtype: 'fieldset',
             title: _('tickets_section_tab_tickets'),
-            hideMode: 'offsets',
-            anchor: '100%',
-            layout: 'form',
-            defaults: {
-                layout: 'form',
-                labelAlign: 'top',
-                anchor: '100%',
-                border: false,
-                labelSeparator: ''
-            },
+            autoHeight: true,
             items: this.getTicketsSettings(config)
-        });
-
-        tabs.push({
+        }, {
+            xtype: 'fieldset',
             title: _('tickets_section_tab_ratings'),
-            hideMode: 'offsets',
-            anchor: '100%',
-            layout: 'form',
-            defaults: {
-                layout: 'form',
-                labelAlign: 'top',
-                anchor: '100%',
-                border: false,
-                labelSeparator: ''
-            },
+            autoHeight: true,
             items: this.getTicketsRatings(config)
-        });
-
-        return tabs;
+        }];
     },
 
+    // Publication dates live on the main tab right panel (core
+    // fields); duplicating them here with the same ids broke
+    // Ext rendering (repeated labels, lost inputs).
     getMainFields: function (config) {
-        return [this.getContentField(config), {
-            layout: 'column',
+        return [{
+            layout: 'form',
             defaults: {
                 layout: 'form',
                 labelAlign: 'top',
@@ -87,13 +65,7 @@ Ext.extend(Tickets.panel.SectionSettings, MODx.VerticalTabs, {
                 border: false,
                 labelSeparator: ''
             },
-            items: [{
-                columnWidth: .5,
-                items: this.getMainDates(config)
-            }, {
-                columnWidth: .5,
-                items: this.getMainCheckboxes(config)
-            }]
+            items: this.getMainCheckboxes(config)
         }, {
             name: 'content_type',
             xtype: 'hidden',
@@ -104,68 +76,6 @@ Ext.extend(Tickets.panel.SectionSettings, MODx.VerticalTabs, {
             xtype: 'hidden',
             id: 'modx-resource-class-key-hidden',
             value: 'tickets\\Model\\TicketsSection'
-        }];
-    },
-
-    getContentField: function (config) {
-        return [{
-            xtype: 'textarea',
-            name: 'ta',
-            id: 'ta',
-            fieldLabel: _('content'),
-            anchor: '100%',
-            height: 200,
-            grow: false,
-            value: config.record && config.record.content
-                ? config.record.content
-                : MODx.config['tickets.section_content_default'],
-            listeners: config.listeners
-        }];
-    },
-
-    getMainDates: function (config) {
-        return [{
-            xtype: 'xdatetime',
-            fieldLabel: _('resource_publishedon'),
-            description: '<b>[[*publishedon]]</b><br />' + _('resource_publishedon_help'),
-            name: 'publishedon',
-            id: 'modx-resource-publishedon',
-            allowBlank: true,
-            dateFormat: MODx.config.manager_date_format,
-            timeFormat: MODx.config.manager_time_format,
-            startDay: parseInt(MODx.config.manager_week_start),
-            dateWidth: 120,
-            timeWidth: 120,
-            value: config.record.publishedon,
-            listeners: config.listeners
-        }, {
-            xtype: MODx.config.publish_document ? 'xdatetime' : 'hidden',
-            fieldLabel: _('resource_publishdate'),
-            description: '<b>[[*pub_date]]</b><br />' + _('resource_publishdate_help'),
-            name: 'pub_date',
-            id: 'modx-resource-pub-date',
-            allowBlank: true,
-            dateFormat: MODx.config.manager_date_format,
-            timeFormat: MODx.config.manager_time_format,
-            startDay: parseInt(MODx.config.manager_week_start),
-            dateWidth: 120,
-            timeWidth: 120,
-            value: config.record.pub_date,
-            listeners: config.listeners
-        }, {
-            xtype: MODx.config.publish_document ? 'xdatetime' : 'hidden',
-            fieldLabel: _('resource_unpublishdate'),
-            description: '<b>[[*unpub_date]]</b><br />' + _('resource_unpublishdate_help'),
-            name: 'unpub_date',
-            id: 'modx-resource-unpub-date',
-            allowBlank: true,
-            dateFormat: MODx.config.manager_date_format,
-            timeFormat: MODx.config.manager_time_format,
-            startDay: parseInt(MODx.config.manager_week_start),
-            dateWidth: 120,
-            timeWidth: 120,
-            value: config.record.unpub_date,
-            listeners: config.listeners
         }];
     },
 
@@ -183,9 +93,9 @@ Ext.extend(Tickets.panel.SectionSettings, MODx.VerticalTabs, {
                 name: 'alias_visible',
                 boxLabel: _('resource_alias_visible'),
                 description: _('resource_alias_visible_help'),
-                id: 'modx-'+id+'-alias-visible'
+                id: 'tickets-settings-alias-visible'
             },
-            uri_override: {id: 'modx-resource-uri-override'}
+            uri_override: {id: 'tickets-settings-uri-override'}
         };
 
         for (const i in tmp) {
@@ -195,7 +105,7 @@ Ext.extend(Tickets.panel.SectionSettings, MODx.VerticalTabs, {
                         name: i,
                         boxLabel: _('resource_' + i),
                         description: '<b>[[*' + i + ']]</b><br/>' + _('resource_' + i + '_help'),
-                        id: 'modx-resource-' + i,
+                        id: 'tickets-settings-' + i,
                         inputValue: 1,
                         hideLabel: true,
                         checked: parseInt(config.record[i]),
@@ -214,7 +124,7 @@ Ext.extend(Tickets.panel.SectionSettings, MODx.VerticalTabs, {
         fields.push({
             xtype: 'textfield',
             name: 'uri',
-            id: 'modx-resource-uri',
+            id: 'tickets-settings-uri',
             fieldLabel: _('resource_uri'),
             description: '<b>[[*uri]]</b><br />' + _('resource_uri_help'),
             value: config.record.uri || '',
