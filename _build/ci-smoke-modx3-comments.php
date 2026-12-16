@@ -41,8 +41,7 @@ $fail = function ($message) {
     exit(1);
 };
 
-// Act as the installer admin for fixture creation (same pattern as
-// the in-process integration harness on MODX 2).
+// Act as the installer admin for fixture creation.
 $admin = $modx->getObject('modUser', 1);
 if (!$admin) {
     $fail('admin user #1 not found');
@@ -55,7 +54,7 @@ $_SESSION['mgrValidated'] = 1;
 $modx->addPackage('tickets\\Model', MODX_CORE_PATH . 'components/tickets/model/', null);
 
 // Minimal MODX-tag template (the stock MODX 3 Fenom template does
-// not re-parse MODX 2-style tags inside {$content} either); the
+// not re-parse MODX-style tags inside {$content} either); the
 // snippet tag lives in the template itself and the head/body tags
 // let modResponse inject the TicketsConfig startup script carrying
 // the CSRF token the smoke scrapes below.

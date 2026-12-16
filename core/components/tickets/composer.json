@@ -12,6 +12,10 @@
         {
             "name": "Vasiliy Naumkin",
             "email": "bezumkin@yandex.ru"
+        },
+        {
+            "name": "Ivan Bochkarev",
+            "email": "ivanx86@gmail.com"
         }
     ],
     "type": "library",
@@ -30,9 +34,6 @@
     },
     "scripts": {
         "test": "phpunit --configuration phpunit.xml.dist --testsuite Unit",
-        "test:integration": "phpunit --configuration phpunit.xml.dist --testsuite Integration --filter SmokeSnippetsTest && phpunit --configuration phpunit.xml.dist --testsuite Integration --filter RegressionFlowsTest",
-        "test:all": "phpunit --configuration phpunit.xml.dist",
-        "test:coverage": "phpunit --configuration phpunit.coverage.xml.dist --testsuite Unit --coverage-clover coverage/clover.xml --coverage-html coverage/html",
-        "test:http-smoke": "php tests/Integration/http-smoke.php"
+        "test:coverage": "phpunit --configuration phpunit.coverage.xml.dist --testsuite Unit --coverage-clover coverage/clover.xml --coverage-html coverage/html"
     }
 }

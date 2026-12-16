@@ -1,13 +1,12 @@
 <?php
 /**
- * Minimal MODX 2 stubs for unit tests without a live MODX core.
+ * Minimal MODX stubs for unit tests without a live MODX core.
  *
  * Extracted from the former standalone harness
- * _build/test.comment-jevix-contract.php (see #227). These classes
- * intentionally use the global MODX 2 names: the production
- * processors extend modObjectCreateProcessor / modObjectUpdateProcessor
- * and type-hint modX, so the stubs must declare the same symbols.
- * Integration tests never load this file (see tests/bootstrap.php).
+ * _build/test.comment-jevix-contract.php (see #227). The base classes
+ * keep the historical global symbols (modX and the modObject* processor
+ * bases) the ported code still type-hints/extents; MODX 3 namespaced
+ * aliases and processor bases are declared at the bottom of the file.
  */
 
 class modX
@@ -130,7 +129,7 @@ class modX
 
     /**
      * Map MODX 3 FQCN strings used by the spike-ported code to the
-     * stub's short MODX 2 names.
+     * stub's short legacy names.
      */
     public static function normalizeClass($class)
     {
@@ -351,16 +350,16 @@ class CommentTestObject
     }
 }
 
-// The MODX 3 spike namespaces the Tickets service under Tickets\,
-// whose constructor type-hints \MODX\Revolution\modX; alias the
-// stub so unit tests can instantiate it (spike branch only).
+// The Tickets service lives in the Tickets\ namespace and its
+// constructor type-hints \MODX\Revolution\modX; alias the stub so
+// unit tests can instantiate it.
 class_alias('modX', 'MODX\\Revolution\\modX');
 
-// Stub for the MODX 3 processor response (spike branch): the real
-// class lives in MODX\Revolution\Processors and the unit harness
-// only needs success/isError/message behavior.
+// Stub for the MODX 3 processor response: the real class lives in
+// MODX\Revolution\Processors and the unit harness only needs
+// success/isError/message behavior.
 eval('namespace MODX\\Revolution\\Processors; class ProcessorResponse { public $modx; public $response; public function __construct($modx = null, $response = array()) { $this->modx = $modx; $this->response = $response; } public function isError() { return empty($this->response[\'success\']); } public function getMessage() { return isset($this->response[\'message\']) ? $this->response[\'message\'] : \'\'; } }');
 
-// Stub MODX 3 processor bases (spike branch): the ported Tickets
-// processors extend these; behavior mirrors the MODX 2 stubs above.
+// Stub MODX 3 processor bases: the ported Tickets processors
+// extend these; behavior mirrors the base stubs above.
 eval('namespace MODX\\Revolution\\Processors\\Model; class CreateProcessor extends \\modObjectCreateProcessor {} class UpdateProcessor extends \\modObjectUpdateProcessor {} class GetProcessor extends \\modObjectCreateProcessor { public function initialize() { return true; } public function cleanup() { return $this->success("", $this->object ? $this->object->toArray() : array()); } public function success($msg = "", $object = null) { return new \\MODX\\Revolution\\Processors\\ProcessorResponse($this->modx, array("success" => true, "message" => $msg, "object" => $object)); } }');

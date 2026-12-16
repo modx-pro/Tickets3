@@ -192,17 +192,11 @@ Ext.extend(Tickets.grid.Section, MODx.grid.Grid, {
     },
 
     createTicket: function () {
-        var createPage = MODx.action
-            ? MODx.action['resource/create']
-            : 'resource/create';
-        location.href = 'index.php?a=' + createPage + '&class_key=tickets\\Model\\Ticket&parent=' + MODx.request.id + '&context_key=' + MODx.ctx;
+        location.href = 'index.php?a=resource/create&class_key=tickets\\Model\\Ticket&parent=' + MODx.request.id + '&context_key=' + MODx.ctx;
     },
 
     editTicket: function () {
-        var action = MODx.action
-            ? MODx.action['resource/update']
-            : 'resource/update';
-        MODx.loadPage(action, 'id=' + this.menu.record.id);
+        MODx.loadPage('resource/update', 'id=' + this.menu.record.id);
     },
 
     viewTicket: function () {

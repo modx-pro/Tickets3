@@ -2,7 +2,9 @@
 Tickets
 --------------------
 Author: Vasiliy Naumkin <bezumkin@yandex.ru>
+MODX 3 port and maintenance: Ivan Bochkarev <ivanx86@gmail.com>
 Maintainer: modx-pro
+Contributors: see https://github.com/modx-pro/Tickets3/graphs/contributors
 --------------------
 
 Blogging and comments system for MODX Revolution 3: ticket sections,

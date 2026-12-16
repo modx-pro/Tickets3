@@ -53,7 +53,6 @@ if ($context != 'web') {
 }
 
 /** @var Tickets $Tickets */
-define('MODX_ACTION_MODE', true);
 $Tickets = new \Tickets\Tickets($modx, $properties);
 if ($modx->error->hasError() || !($Tickets instanceof \Tickets\Tickets)) {
     die('Error');

@@ -18,10 +18,7 @@ Tickets.utils.userLink = function (value, id) {
     else if (!id) {
         return value;
     }
-    var action = MODx.action
-        ? MODx.action['security/user/update']
-        : 'security/user/update';
-    var url = 'index.php?a=' + action + '&id=' + id;
+    var url = 'index.php?a=security/user/update&id=' + id;
 
     return '<a href="' + url + '" target="_blank" class="tickets-link">' + value + '</a>'
 };
@@ -33,10 +30,7 @@ Tickets.utils.ticketLink = function (value, id, blank) {
     else if (!id) {
         return value;
     }
-    var action = MODx.action
-        ? MODx.action['resource/update']
-        : 'resource/update';
-    var url = 'index.php?a=' + action + '&id=' + id;
+    var url = 'index.php?a=resource/update&id=' + id;
 
     return blank
         ? '<a href="' + url + '" class="tickets-link" target="_blank">' + value + '</a>'

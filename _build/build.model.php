@@ -46,7 +46,7 @@ if (file_exists($metadataPath)) {
     return;
 }
 
-// Remove old generated model artifacts (MODX 2 mysql/ stubs).
+// Remove legacy generated model artifacts (pre-MODX 3 mysql/ stubs).
 rrmdir($sources['model'] . PKG_NAME_LOWER . '/mysql');
 rrmdir($sources['model'] . 'Tickets');
 

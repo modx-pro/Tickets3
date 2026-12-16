@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Builds the transport package against a CLI-installed MODX 2 tree
+ * Builds the transport package against a CLI-installed MODX 3 tree
  * and auto-installs it (PKG_AUTO_INSTALL=true in build.config.php).
  * Used by .github/workflows/tests.yml so the workflow has no inline php -r.
  * Mirrors _build/ci-install-package.php in modx-pro/pdoTools3.
