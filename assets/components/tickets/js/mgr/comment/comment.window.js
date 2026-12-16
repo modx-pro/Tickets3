@@ -12,6 +12,26 @@ Tickets.window.CreateComment = function (config) {
         layout: 'anchor',
         autoHeight: false,
         cls: 'tickets-window tickets',
+        // Attach the manager rich-text editor (TinyMCE/CKEditor
+        // extra registering MODx.loadRTE) to the comment text
+        // field when one is configured, like the resource page
+        // does for its content field.
+        listeners: {
+            show: function () {
+                if (MODx.config && MODx.config.use_editor && MODx.loadRTE) {
+                    try {
+                        MODx.loadRTE('tickets-comment-text');
+                    } catch (e) {}
+                }
+            },
+            beforehide: function () {
+                if (MODx.unloadRTE) {
+                    try {
+                        MODx.unloadRTE('tickets-comment-text');
+                    } catch (e) {}
+                }
+            },
+        },
     });
     Tickets.window.CreateComment.superclass.constructor.call(this, config);
 };
@@ -38,6 +58,8 @@ Ext.extend(Tickets.window.CreateComment, MODx.Window, {
             xtype: 'textarea',
             fieldLabel: _('comment'),
             name: 'text',
+            id: 'tickets-comment-text',
+            cls: 'richtext',
             anchor: is_reply
                 ? '99% -140'
                 : '99% -0',
@@ -76,6 +98,8 @@ Ext.extend(Tickets.window.UpdateComment, Tickets.window.CreateComment, {
             xtype: 'textarea',
             fieldLabel: _('comment'),
             name: 'text',
+            id: 'tickets-comment-text',
+            cls: 'richtext',
             anchor: '99% -210'
         }, {
             items: [{

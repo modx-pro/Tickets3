@@ -121,6 +121,56 @@ window.Tickets = {
     },
 
     /**
+     * Syncs external rich editors (TinyMCE/CKEditor attached by
+     * the site to the tickets textareas instead of the built-in
+     * editor) back into their textareas before a submit. Without
+     * this the form posts the stale textarea value (empty).
+     * @param {HTMLFormElement} form
+     */
+    _syncExternalEditors: function (form) {
+        try {
+            if (window.tinymce && typeof window.tinymce.triggerSave === 'function') {
+                window.tinymce.triggerSave();
+            }
+        } catch (e) {}
+        try {
+            if (window.CKEDITOR && CKEDITOR.instances) {
+                Object.keys(CKEDITOR.instances).forEach(function (id) {
+                    const instance = CKEDITOR.instances[id];
+                    if (instance && typeof instance.updateElement === 'function') {
+                        instance.updateElement();
+                    }
+                });
+            }
+        } catch (e) {}
+    },
+
+    /**
+     * Clears an external rich editor bound to a textarea (after
+     * a comment is saved and the plain textarea is reset), so
+     * the next submit does not repost the previous content.
+     * @param {HTMLTextAreaElement} textarea
+     */
+    _clearExternalEditor: function (textarea) {
+        if (!textarea || !textarea.id) {
+            return;
+        }
+        try {
+            if (window.tinymce && typeof window.tinymce.get === 'function') {
+                const tiny = window.tinymce.get(textarea.id);
+                if (tiny && typeof tiny.setContent === 'function') {
+                    tiny.setContent('');
+                }
+            }
+        } catch (e) {}
+        try {
+            if (window.CKEDITOR && CKEDITOR.instances && CKEDITOR.instances[textarea.id]) {
+                CKEDITOR.instances[textarea.id].setData('');
+            }
+        } catch (e) {}
+    },
+
+    /**
      * Submits a form to action.php via fetch/FormData (+ CSRF token).
      * @param {HTMLFormElement} form - form to serialize
      * @param {Object} extraData - additional fields (usually {action})
@@ -131,6 +181,7 @@ window.Tickets = {
         if (beforeSubmit && beforeSubmit() === false) {
             return;
         }
+        this._syncExternalEditors(form);
         const body = new FormData(form);
         this._appendData(body, extraData);
         if (TicketsConfig.csrfToken && !body.has('csrf_token')) {
@@ -675,6 +726,7 @@ window.Tickets = {
                     const editor = form.querySelector('[data-comment-editor]');
                     if (editor) {
                         editor.value = '';
+                        Tickets._clearExternalEditor(editor);
                     }
                     Tickets.findAll(thread_id + ' [data-comment-actions] a, ' + thread_id + ' [data-comment-actions] button').forEach(function (link) {
                         link.style.display = '';
@@ -981,6 +1033,7 @@ window.Tickets = {
             const commentEditor = form.querySelector('[data-comment-editor]');
             if (commentEditor) {
                 commentEditor.value = '';
+                Tickets._clearExternalEditor(commentEditor);
                 commentEditor.focus();
             }
             return false;
@@ -1046,6 +1099,7 @@ window.Tickets = {
             const commentEditor = form.querySelector('[data-comment-editor]');
             if (commentEditor) {
                 commentEditor.value = '';
+                Tickets._clearExternalEditor(commentEditor);
                 if (focus) {
                     commentEditor.focus();
                 }
