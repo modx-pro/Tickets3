@@ -1,22 +1,20 @@
 <div class="comments">
     [[+modx.user.id:isloggedin:is=`1`:then=`
-    <span class="comments-subscribe pull-right">
-        <label for="comments-subscribe" class="checkbox">
-            <input type="checkbox" name="" id="comments-subscribe" value="1" {$subscribed}/> [[%ticket_comment_notify]]
+    <span class="subscribe subscribe--thread comments__subscribe pull-right">
+        <label for="comments-subscribe" class="subscribe__label checkbox">
+            <input type="checkbox" name="" id="comments-subscribe" data-action="subscribe-thread" value="1" {$subscribed}/> [[%ticket_comment_notify]]
         </label>
     </span>
     `:else=``]]
 
-    <h3 class="title">[[%comments]] (<span id="comment-total">{$total}</span>)</h3>
+    <h3 class="comments__title">[[%comments]] (<span id="comment-total" data-comment-total>{$total}</span>)</h3>
 
-    <div id="comments-wrapper">
-        <ol class="comment-list" id="comments">{$comments}</ol>
+    <div class="comments__wrapper">
+        <ol class="comments__list" id="comments" data-comments-list>{$comments}</ol>
     </div>
 
-    <div class="comments-tpanel">
-        <div class="tpanel-refresh"></div>
-        <div class="tpanel-new"></div>
+    <div class="tpanel comments__tpanel" data-tpanel>
+        <div class="tpanel__refresh" data-action="tpanel-refresh"></div>
+        <div class="tpanel__new" data-action="tpanel-new"></div>
     </div>
 </div>
-
-<!--tickets_subscribed checked-->

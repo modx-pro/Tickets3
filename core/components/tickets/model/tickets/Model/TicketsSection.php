@@ -379,20 +379,20 @@ class TicketsSection extends \MODX\Revolution\modResource
             ,'menu' => array('items' => array(
                 array(
                     'text' => $this->xpdo->lexicon('ticket')
-                    ,'handler' => 'function(itm,e) { var tree = Ext.getCmp("modx-resource-tree"); itm.classKey = "tickets\Model\Ticket"; tree.createResourceHere(itm,e); }'
+                    ,'handler' => 'function(itm,e) { var tree = Ext.getCmp("modx-resource-tree"); itm.classKey = "tickets\\\\Model\\\\Ticket"; tree.createResourceHere(itm,e); }'
                 )
             ))
         );
         */
         $menu[] = array(
             'text' => $this->xpdo->lexicon('ticket_create_here'),
-            'handler' => 'function(itm,e) { var tree = Ext.getCmp("modx-resource-tree"); itm.classKey = "tickets\Model\Ticket"; tree.createResourceHere(itm,e); }',
+            'handler' => 'function(itm,e) { var tree = Ext.getCmp("modx-resource-tree"); itm.classKey = "tickets\\\\Model\\\\Ticket"; tree.createResourceHere(itm,e); }',
         );
 
         $menu[] = '-';
         $menu[] = array(
             'text' => $this->xpdo->lexicon('tickets_section_duplicate'),
-            'handler' => 'function(itm,e) {itm.classKey = "tickets\Model\TicketsSection"; this.duplicateResource(itm,e); }',
+            'handler' => 'function(itm,e) {itm.classKey = "tickets\\\\Model\\\\TicketsSection"; this.duplicateResource(itm,e); }',
         );
 
         if ($this->get('published')) {

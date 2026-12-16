@@ -1,48 +1,48 @@
-<form class="well update" method="post" action="" id="ticketForm">
-    <div id="ticket-preview-placeholder"></div>
+<form class="ticket-form ticket-form--update well" data-ticket-form data-mode="update" method="post" action="" id="ticketForm">
+    <div class="ticket-form__preview" data-preview-placeholder="ticket" id="ticket-preview-placeholder" style="display:none;"></div>
 
     <input type="hidden" name="tid" value="{$id}"/>
 
-    <div class="form-group">
-        <label for="ticket-sections">[[%tickets_section]]</label>
-        <select name="parent" class="form-control" id="ticket-sections">{$sections}</select>
-        <span class="error"></span>
+    <div class="ticket-form__field form-group">
+        <label class="ticket-form__label" for="ticket-sections">[[%tickets_section]]</label>
+        <select name="parent" class="form-control ticket-form__input" data-ticket-sections id="ticket-sections">{$sections}</select>
+        <span class="ticket-form__error error" data-error></span>
     </div>
 
-    <div class="form-group">
-        <label for="ticket-pagetitle">[[%ticket_pagetitle]]</label>
-        <input type="text" class="form-control" placeholder="[[%ticket_pagetitle]]" name="pagetitle"
+    <div class="ticket-form__field form-group">
+        <label class="ticket-form__label" for="ticket-pagetitle">[[%ticket_pagetitle]]</label>
+        <input type="text" class="form-control ticket-form__input" placeholder="[[%ticket_pagetitle]]" name="pagetitle"
                value="{$pagetitle}" maxlength="50" id="ticket-pagetitle"/>
-        <span class="error"></span>
+        <span class="ticket-form__error error" data-error></span>
     </div>
 
-    <div class="form-group">
-        <textarea class="form-control" placeholder="[[%ticket_content]]" name="content" id="ticket-editor" rows="10">{$content}</textarea>
-        <span class="error" id="content-error"></span>
+    <div class="ticket-form__field form-group">
+        <textarea class="form-control ticket-form__input ticket-form__editor" data-ticket-editor placeholder="[[%ticket_content]]" name="content" id="ticket-editor" rows="10">{$content}</textarea>
+        <span class="ticket-form__error error" data-error id="content-error"></span>
     </div>
 
-    <div class="ticket-form-files">
+    <div class="ticket-form__files">
         {$files}
     </div>
 
-    <div class="form-actions row">
+    <div class="ticket-form__actions form-actions row">
         <div class="col-md-4">
-            <input type="button" class="btn btn-default preview" value="[[%ticket_preview]]" title="Ctrl + Enter"/>
+            <input type="button" class="btn btn-default ticket-form__preview-btn" data-action="ticket-preview" value="[[%ticket_preview]]" title="Ctrl + Enter"/>
         </div>
-        <div class="col-md-8 move-right">
+        <div class="col-md-8 ticket-form__actions-cell ticket-form__actions-cell--right">
             [[+published:is=`1`:then=`
-            <a href="[[~{$id}?scheme=`full`]]" class="btn btn-default btn-xs" target="_blank">[[%ticket_open]]</a>
-            <input type="button" class="btn btn-danger draft" name="draft" value="[[%ticket_draft]]" title=""/>
+            <a href="[[~{$id}?scheme=`full`]]" class="btn btn-default btn-xs ticket-form__open" target="_blank">[[%ticket_open]]</a>
+            <input type="button" class="btn btn-danger ticket-form__draft" data-action="ticket-save" name="draft" value="[[%ticket_draft]]" title=""/>
             `:else=`
-            <input type="button" class="btn btn-primary publish" name="publish" value="[[%ticket_publish]]" title=""/>
+            <input type="button" class="btn btn-primary ticket-form__publish" data-action="ticket-save" name="publish" value="[[%ticket_publish]]" title=""/>
             `]]
-            <input type="submit" class="btn btn-default save" name="save" value="[[%ticket_save]]"
+            <input type="submit" class="btn btn-default ticket-form__save" data-action="ticket-save" name="save" value="[[%ticket_save]]"
                    title="Ctrl + Shift + Enter"/>
             [[+allowDelete:is=`1`:then=`
                 [[+deleted:is=`1`:then=`
-                <input type="button" class="btn btn-default undelete" data-confirm="[[%ticket_undelete_text]]" name="undelete" value="[[%ticket_undelete]]"/>
+                <input type="button" class="btn btn-default ticket-form__undelete" data-action="ticket-delete" data-value="undelete" data-confirm="[[%ticket_undelete_text]]" name="undelete" value="[[%ticket_undelete]]"/>
                 `:else=`
-                <input type="button" class="btn btn-default delete" data-confirm="[[%ticket_delete_text]]" name="delete" value="[[%ticket_delete]]"/>
+                <input type="button" class="btn btn-default ticket-form__delete" data-action="ticket-delete" data-value="delete" data-confirm="[[%ticket_delete_text]]" name="delete" value="[[%ticket_delete]]"/>
                 `]]
             `]]
         </div>

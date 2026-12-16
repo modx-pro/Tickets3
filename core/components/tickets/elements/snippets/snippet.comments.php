@@ -287,10 +287,10 @@ if (!empty($rows) && is_array($rows)) {
 $commentsThread = $pdoFetch->getChunk($tplComments, array(
     'total' => $commentTotal,
     'comments' => $output,
-    'subscribed' => $thread->isSubscribed(),
+    'subscribed' => $thread->isSubscribed() ? 'checked' : '',
 ));
 
-$pls = array('thread' => $scriptProperties['thread']);
+$pls = array('thread' => $scriptProperties['thread'], 'files' => '', 'captcha' => '', 'captcha_field' => '');
 
 if (!empty($allowFiles)) {
     if ($Tickets->authenticated) {
@@ -346,6 +346,14 @@ if (!$Tickets->authenticated && empty($allowGuest)) {
     if (!empty($enableCaptcha)) {
         $tmp = $Tickets->getCaptcha();
         $pls['captcha'] = $modx->lexicon('ticket_comment_captcha', $tmp);
+        // Ready BEM fragment for the guest form chunk (the legacy
+        // <!--tickets_captcha--> nested chunk is not expanded by
+        // the Fenom pipeline).
+        $pls['captcha_field'] = '<div class="comment-form__field form-group">'
+            . '<label class="comment-form__label" for="comment-captcha" data-captcha-label>'
+            . htmlspecialchars($pls['captcha'], ENT_QUOTES, 'UTF-8') . '</label>'
+            . '<input type="text" name="captcha" value="" id="comment-captcha" class="form-control comment-form__input"/>'
+            . '<span class="comment-form__error error" data-error></span></div>';
     }
     $form = $pdoFetch->getChunk($tplCommentFormGuest, $pls);
 } else {
@@ -357,8 +365,8 @@ $commentForm = $thread->get('closed')
     : $form;
 $threadAttr = htmlspecialchars($pls['thread'], ENT_QUOTES, 'UTF-8');
 $output = !empty($formBefore)
-    ? '<div class="comments-thread" id="' . $threadAttr . '">' . $commentForm . $commentsThread . '</div>'
-    : '<div class="comments-thread" id="' . $threadAttr . '">' . $commentsThread . $commentForm . '</div>';
+    ? '<div class="thread" data-thread id="' . $threadAttr . '">' . $commentForm . $commentsThread . '</div>'
+    : '<div class="thread" data-thread id="' . $threadAttr . '">' . $commentsThread . $commentForm . '</div>';
 
 if ($modx->user->hasSessionContext('mgr') && !empty($showLog)) {
     $output .= '<pre class="CommentsLog">' . print_r($pdoFetch->getTime(), 1) . '</pre>';

@@ -50,16 +50,16 @@ $leftJoin = array(
     'Section' => array('class' => 'tickets\Model\TicketsSection', 'on' => '`Section`.`id` = `Ticket`.`parent`'),
     'User' => array('class' => 'MODX\Revolution\modUser', 'on' => '`User`.`id` = `Ticket`.`createdby`'),
     'Profile' => array('class' => 'MODX\Revolution\modUserProfile', 'on' => '`Profile`.`internalKey` = `User`.`id`'),
-    'Total' => array('class' => 'tickets\Model\TicketTotal', 'on' => '`Total`.`id` = `Ticket`.`id` AND `Total`.`class` = "tickets\Model\Ticket"'),
+    'Total' => array('class' => 'tickets\Model\TicketTotal', 'on' => '`Total`.`id` = `Ticket`.`id` AND `Total`.`class` = "tickets\\\\Model\\\\Ticket"'),
 );
 if ($Tickets->authenticated) {
     $leftJoin['Vote'] = array(
         'class' => 'tickets\Model\TicketVote',
-        'on' => '`Vote`.`id` = `Ticket`.`id` AND `Vote`.`class` = "tickets\Model\Ticket" AND `Vote`.`createdby` = ' . $modx->user->id,
+        'on' => '`Vote`.`id` = `Ticket`.`id` AND `Vote`.`class` = "tickets\\\\Model\\\\Ticket" AND `Vote`.`createdby` = ' . $modx->user->id,
     );
     $leftJoin['Star'] = array(
         'class' => 'tickets\Model\TicketStar',
-        'on' => '`Star`.`id` = `Ticket`.`id` AND `Star`.`class` = "tickets\Model\Ticket" AND `Star`.`createdby` = ' . $modx->user->id,
+        'on' => '`Star`.`id` = `Ticket`.`id` AND `Star`.`class` = "tickets\\\\Model\\\\Ticket" AND `Star`.`createdby` = ' . $modx->user->id,
     );
     $leftJoin['Thread'] = array(
         'class' => 'tickets\Model\TicketThread',
@@ -249,6 +249,8 @@ if (!empty($rows) && is_array($rows)) {
         $row['can_star'] = $Tickets->authenticated;
         $row['stared'] = !empty($row['star']);
         $row['unstared'] = empty($row['star']);
+        // BEM suffixes/fragments for the default chunks (vote/star).
+        $row = $Tickets->decorateVoteStar($row, 'ticket');
         $row['isauthor'] = $modx->user->id == $row['createdby'];
         $row['unpublished'] = empty($row['published']);
 
@@ -268,6 +270,9 @@ if (!empty($rows) && is_array($rows)) {
         } else {
             $row['new_comments'] = '';
         }
+        $row['new_comments_html'] = !empty($row['new_comments'])
+            ? '<span class="ticket-meta__new-comments">+' . (int)$row['new_comments'] . '</span>'
+            : '';
 
         // Processing chunk
         $tpl = $pdoFetch->defineChunk($row);

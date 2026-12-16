@@ -118,11 +118,11 @@
     function showPrompt(editor, prompts, index, answers, onDone) {
         const current = prompts[index];
         const popover = editor.popover;
-        popover.querySelector('.tickets-editor-prompt-label').textContent = current.label;
-        const input = popover.querySelector('.tickets-editor-prompt-input');
+        popover.querySelector('[data-prompt-label]').textContent = current.label;
+        const input = popover.querySelector('[data-prompt-input]');
         input.value = current.value;
         popover.hidden = false;
-        const okButton = popover.querySelector('.tickets-editor-prompt-ok');
+        const okButton = popover.querySelector('[data-action="prompt-ok"]');
         input.focus();
         input.select();
 
@@ -148,7 +148,7 @@
         const onCancel = function () {
             finish(false);
         };
-        const cancelButton = popover.querySelector('.tickets-editor-prompt-cancel');
+        const cancelButton = popover.querySelector('[data-action="prompt-cancel"]');
         const onKeydown = function (event) {
             if (event.key === 'Enter') {
                 event.preventDefault();
@@ -249,9 +249,9 @@
         settings = settings || {};
 
         const wrapper = document.createElement('div');
-        wrapper.className = 'markItUp';
+        wrapper.className = 'editor';
         const header = document.createElement('div');
-        header.className = 'markItUpHeader';
+        header.className = 'editor__toolbar';
         header.setAttribute('role', 'toolbar');
         header.setAttribute('aria-label', (window.TicketsConfig && TicketsConfig.editorLabels && TicketsConfig.editorLabels.toolbar) || 'Форматирование текста');
         const list = document.createElement('ul');
@@ -259,7 +259,7 @@
         wrapper.appendChild(header);
 
         const footer = document.createElement('div');
-        footer.className = 'markItUpFooter';
+        footer.className = 'editor__footer';
 
         const parent = textarea.parentNode;
         parent.insertBefore(wrapper, textarea);
@@ -268,13 +268,13 @@
 
         const labels = (window.TicketsConfig && TicketsConfig.editorLabels) || {};
         const popover = document.createElement('div');
-        popover.className = 'tickets-editor-prompt';
+        popover.className = 'editor__prompt';
         popover.hidden = true;
         const promptInputId = 'tickets-editor-prompt-input-' + Math.floor(Math.random() * 1e9);
-        popover.innerHTML = '<label class="tickets-editor-prompt-label" for="' + promptInputId + '"></label> ' +
-            '<input type="text" id="' + promptInputId + '" class="tickets-editor-prompt-input"> ' +
-            '<button type="button" class="tickets-editor-prompt-ok">' + (labels.ok || 'OK') + '</button> ' +
-            '<button type="button" class="tickets-editor-prompt-cancel">' + (labels.cancel || 'Отмена') + '</button>';
+        popover.innerHTML = '<label class="editor__prompt-label" data-prompt-label for="' + promptInputId + '"></label> ' +
+            '<input type="text" id="' + promptInputId + '" class="editor__prompt-input" data-prompt-input> ' +
+            '<button type="button" class="editor__prompt-ok" data-action="prompt-ok">' + (labels.ok || 'OK') + '</button> ' +
+            '<button type="button" class="editor__prompt-cancel" data-action="prompt-cancel">' + (labels.cancel || 'Отмена') + '</button>';
         wrapper.appendChild(popover);
 
         const editor = {
@@ -288,14 +288,14 @@
         buttons.forEach(function (button) {
             const item = document.createElement('li');
             if (button.separator) {
-                item.className = 'markItUpSeparator';
+                item.className = 'editor__separator';
                 const separator = document.createElement('span');
                 separator.innerHTML = '<em>|</em>';
                 item.appendChild(separator);
                 list.appendChild(item);
                 return;
             }
-            item.className = 'markItUpButton' + (button.className ? ' ' + button.className : '');
+            item.className = 'editor__button-item' + (button.className ? ' ' + button.className : '');
             const toolbarButton = document.createElement('button');
             toolbarButton.type = 'button';
             const label = button.name || '';

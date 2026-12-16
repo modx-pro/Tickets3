@@ -36,7 +36,7 @@ $pdoFetch->addTime('Conditions prepared');
 
 // Joining tables
 $leftJoin = array(
-    'Total' => array('class' => 'tickets\Model\TicketTotal', 'on' => '`Total`.`id` = `TicketsSection`.`id` AND `Total`.`class` = "tickets\Model\TicketsSection"'),
+    'Total' => array('class' => 'tickets\Model\TicketTotal', 'on' => '`Total`.`id` = `TicketsSection`.`id` AND `Total`.`class` = "tickets\\\\Model\\\\TicketsSection"'),
 );
 
 // Fields to select

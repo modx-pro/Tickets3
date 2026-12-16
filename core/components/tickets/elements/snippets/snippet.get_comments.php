@@ -145,11 +145,11 @@ $leftJoin = array(
 if ($Tickets->authenticated) {
     $leftJoin['Vote'] = array(
         'class' => 'tickets\Model\TicketVote',
-        'on' => '`Vote`.`id` = `TicketComment`.`id` AND `Vote`.`class` = "tickets\Model\TicketComment" AND `Vote`.`createdby` = ' . $modx->user->id,
+        'on' => '`Vote`.`id` = `TicketComment`.`id` AND `Vote`.`class` = "tickets\\\\Model\\\\TicketComment" AND `Vote`.`createdby` = ' . $modx->user->id,
     );
     $leftJoin['Star'] = array(
         'class' => 'tickets\Model\TicketStar',
-        'on' => '`Star`.`id` = `TicketComment`.`id` AND `Star`.`class` = "tickets\Model\TicketComment" AND `Star`.`createdby` = ' . $modx->user->id,
+        'on' => '`Star`.`id` = `TicketComment`.`id` AND `Star`.`class` = "tickets\\\\Model\\\\TicketComment" AND `Star`.`createdby` = ' . $modx->user->id,
     );
 }
 // Fields to select

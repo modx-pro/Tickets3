@@ -1,12 +1,12 @@
 [[+modx.user.id:isloggedin:is=`1`:then=`
-<span class="tickets-subscribe pull-right">
-    <label for="tickets-subscribe" class="checkbox">
-        <input type="checkbox" name="" id="tickets-subscribe" value="1" data-id="[[*id]]"
+<span class="subscribe subscribe--section pull-right">
+    <label for="tickets-subscribe" class="subscribe__label checkbox">
+        <input type="checkbox" name="" id="tickets-subscribe" data-action="subscribe-section" value="1" data-id="[[*id]]"
                [[+subscribed:notempty=`checked`]]/> [[%tickets_section_notify]]
     </label>
 </span>
 `:else=``]]
 
-<div class="tickets-list">
+<div class="ticket-list">
     {$output}
 </div>

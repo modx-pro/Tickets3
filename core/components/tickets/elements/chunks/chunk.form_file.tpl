@@ -1,23 +1,20 @@
-<div class="ticket-file{$deleted}{$new}" data-id="{$id}">
-    <a href="{$url|escape}" class="ticket-file-link" title="{$file|escape}" target="_blank">
-        <div class="ticket-file-image-wrapper">
-            {$file|escape}
+<div class="file{$file_class}" data-file-id="{$id}" data-id="{$id}">
+    <a href="{$url|escape}" class="file__link" title="{$file|escape}" target="_blank">
+        <div class="file__image-wrapper">
+            {$file_preview}
         </div>
     </a>
-    <div class="ticket-file-meta">
-        <button type="button" class="ticket-file-delete">[[%ticket_file_delete]]</button>
-        <button type="button" class="ticket-file-restore">[[%ticket_file_restore]]</button>
+    <div class="file__meta">
+        <button type="button" class="file__delete" data-action="file-delete">[[%ticket_file_delete]]</button>
+        <button type="button" class="file__restore" data-action="file-restore">[[%ticket_file_restore]]</button>
         <br/>
-        <button type="button" class="ticket-file-insert">[[%ticket_file_insert]]</button>
+        <button type="button" class="file__insert" data-action="file-insert">[[%ticket_file_insert]]</button>
         <br/>
-        <span class="ticket-file-size">{$size} Kb</span>
+        <span class="file__size">{$size} Kb</span>
     </div>
-    <div class="ticket-file-template">
+    <div class="file__template" data-file-template>
         <a href="{$url|escape}">
             {$name|escape}
         </a>
     </div>
 </div>
-<!--tickets_thumb <img src="{$thumb|escape}" class="ticket-file-image" />-->
-<!--tickets_deleted  deleted-->
-<!--tickets_new  new-->

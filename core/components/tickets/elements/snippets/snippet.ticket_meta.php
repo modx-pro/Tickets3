@@ -147,6 +147,9 @@ if (!isset($data['cant_vote'])) {
 $data['active'] = (int)!empty($data['can_vote']);
 $data['inactive'] = (int)!empty($data['cant_vote']);
 $data['can_star'] = $Tickets->authenticated;
+// BEM suffixes/fragments for the default chunks (vote/star);
+// needs the final id, so it runs after $data['id'] is set below
+// via the placeholder copy at return time.
 
 if (!empty($getUser)) {
     $fields = $modx->getFieldMeta('MODX\Revolution\modUserProfile');
@@ -178,6 +181,7 @@ if (!empty($getFiles)) {
             continue;
         }
         $item['size'] = round($item['size'] / 1024, 2);
+        $item = $Tickets->decorateFileItem($item);
         $data['files'] .= !empty($tplFile)
             ? $Tickets->getChunk($tplFile, $item)
             : $Tickets->getChunk('', $item);
@@ -185,6 +189,10 @@ if (!empty($getFiles)) {
     $data['has_files'] = !empty($data['files']);
 }
 $data['id'] = $ticket->get('id');
+$data = $Tickets->decorateVoteStar($data, 'ticket');
+$data['files_list'] = !empty($data['files'])
+    ? '<ul class="ticket-meta__files"><strong>' . $modx->lexicon('ticket_uploaded_files') . ':</strong>' . $data['files'] . '</ul>'
+    : '';
 
 return !empty($tpl)
     ? $Tickets->getChunk($tpl, $data)

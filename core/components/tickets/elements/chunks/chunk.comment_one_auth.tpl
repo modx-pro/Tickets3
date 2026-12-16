@@ -1,48 +1,33 @@
-<li class="ticket-comment{$comment_new}" id="comment-{$id}" data-parent="{$parent}"
-    data-newparent="{$new_parent}" data-id="{$id}">{$comment_first_unread}
-    <div class="ticket-comment-body{$guest}{$bad}">
-        <div class="ticket-comment-header">
-            <div class="ticket-comment-dot-wrapper">
-                <div class="ticket-comment-dot"></div>
+<li class="comment{$comment_new_class}{$guest}" id="comment-{$id}" data-comment-id="{$id}" data-parent="{$parent}"
+    data-newparent="{$new_parent}" data-id="{$id}">{$first_unread_mark}
+    <div class="comment__body{$bad_class}" data-comment-body>
+        <div class="comment__header">
+            <div class="comment__dot-wrapper">
+                <div class="comment__dot"></div>
             </div>
-            <img src="{$avatar}" class="ticket-avatar" alt=""/>
-            <span class="ticket-comment-author">{$fullname|escape}</span>
-            <span class="ticket-comment-createdon">{$date_ago}</span>{$comment_was_edited}
-            <span class="ticket-comment-link"><a href="{$url}#comment-{$id}">#</a></span>
-            <span class="ticket-comment-star{$can_star}">{$stared}{$unstared}</span>
-            {$has_parent}
-            <span class="ticket-comment-down"><button type="button" data-child="" aria-label="&darr;">&darr;</button></span>
-            <span class="ticket-comment-rating{$can_vote}{$cant_vote}">
-                <span class="rating{$rating_positive}{$rating_negative}"
+            <img src="{$avatar}" class="comment__avatar" alt=""/>
+            <span class="comment__author">{$fullname|escape}</span>
+            <span class="comment__date">{$date_ago}</span>{$edited_mark}
+            <span class="comment__link"><a href="{$url}#comment-{$id}">#</a></span>
+            <span class="star comment__star{$star_class}" data-star-target="comment">{$star_button}</span>
+            {$parent_link}
+            <span class="comment__down" data-comment-down><button type="button" data-action="goto-child" data-child="" aria-label="&darr;">&darr;</button></span>
+            <span class="vote comment__vote{$vote_class}" data-vote-target="comment" data-id="{$id}">
+                <span class="vote__value{$vote_value_class}" data-vote-value
                       title="[[%ticket_rating_total]] {$rating_total}: ↑{$rating_plus} [[%ticket_rating_and]] ↓{$rating_minus}">{$rating}</span>
-                <button type="button" class="vote plus{$voted_plus}" title="[[%ticket_like]]" aria-label="[[%ticket_like]]"><i
+                <button type="button" class="vote__button vote__button--plus{$voted_plus_class}" data-action="vote" data-value="1" data-id="{$id}" title="[[%ticket_like]]" aria-label="[[%ticket_like]]"><i
                             class="glyphicon glyphicon-arrow-up"></i></button>
-                <button type="button" class="vote minus{$voted_minus}" title="[[%ticket_dislike]]" aria-label="[[%ticket_dislike]]"><i
+                <button type="button" class="vote__button vote__button--minus{$voted_minus_class}" data-action="vote" data-value="-1" data-id="{$id}" title="[[%ticket_dislike]]" aria-label="[[%ticket_dislike]]"><i
                             class="glyphicon glyphicon-arrow-down"></i></button>
             </span>
         </div>
-        <div class="ticket-comment-text">
+        <div class="comment__text">
             {$text}
         </div>
     </div>
-    <div class="comment-reply">
-        <button type="button" class="reply">[[%ticket_comment_reply]]</button>
-        {$comment_edit_link}
+    <div class="comment__actions" data-comment-actions>
+        <button type="button" class="comment__reply" data-action="reply">[[%ticket_comment_reply]]</button>
+        {$edit_button}
     </div>
-    <ol class="comments-list">{$children}</ol>
+    <ol class="comment__children" data-comment-children>{$children}</ol>
 </li>
-<!--tickets_comment_edit_link <button type="button" class="edit">[[%ticket_comment_edit]]</button>-->
-<!--tickets_comment_was_edited <span class="ticket-comment-edited">([[%ticket_comment_was_edited]])</span>-->
-<!--tickets_comment_new  ticket-comment-new-->
-<!--tickets_comment_first_unread <span id="first_unread"></span>-->
-<!--tickets_can_vote  active-->
-<!--tickets_cant_vote  inactive-->
-<!--tickets_rating_positive  positive-->
-<!--tickets_rating_negative  negative-->
-<!--tickets_voted_plus  voted-->
-<!--tickets_voted_minus  voted-->
-<!--tickets_guest  ticket-comment-guest-->
-<!--tickets_has_parent <span class="ticket-comment-up"><a href="{$url}#comment-{$parent}" data-id="{$id}" data-parent="{$parent}">&uarr;</a></span>-->
-<!--tickets_can_star  active-->
-<!--tickets_stared <button type="button" class="stared star" aria-label="[[%ticket_author_stars]]"><i class="glyphicon glyphicon-star"></i></button>-->
-<!--tickets_unstared <button type="button" class="unstared star" aria-label="[[%ticket_author_stars]]"><i class="glyphicon glyphicon-star"></i></button>-->
