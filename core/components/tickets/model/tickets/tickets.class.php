@@ -2194,8 +2194,10 @@ class Tickets
             $controller->addLastJavascript($ticketsJsUrl . 'misc/combos.js');
         }
         if (!empty($properties['css'])) {
+            // No Bootstrap 3 buttons css: it overrode MODX 3 manager
+            // styles on Tickets pages. The grid action buttons get
+            // minimal scoped styles from tickets.css instead.
             $controller->addCss($ticketsCssUrl . 'tickets.css');
-            $controller->addCss($ticketsCssUrl . 'bootstrap.buttons.css');
         }
 
         if (!empty($properties['section'])) {
