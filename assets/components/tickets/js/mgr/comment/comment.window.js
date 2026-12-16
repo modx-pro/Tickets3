@@ -1,6 +1,24 @@
 Tickets.window.CreateComment = function (config) {
     config = config || {};
 
+    // Merge RTE listeners into any caller-provided ones (the
+    // grids pass a success listener; applyIf would not merge).
+    config.listeners = Ext.applyIf(config.listeners || {}, {
+        show: function () {
+            if (MODx.config && MODx.config.use_editor && MODx.loadRTE) {
+                try {
+                    MODx.loadRTE('tickets-comment-text');
+                } catch (e) {}
+            }
+        },
+        beforehide: function () {
+            if (MODx.unloadRTE) {
+                try {
+                    MODx.unloadRTE('tickets-comment-text');
+                } catch (e) {}
+            }
+        },
+    });
     Ext.applyIf(config, {
         title: _('ticket_comment_create'),
         url: Tickets.config.connector_url,
@@ -12,26 +30,6 @@ Tickets.window.CreateComment = function (config) {
         layout: 'anchor',
         autoHeight: false,
         cls: 'tickets-window tickets',
-        // Attach the manager rich-text editor (TinyMCE/CKEditor
-        // extra registering MODx.loadRTE) to the comment text
-        // field when one is configured, like the resource page
-        // does for its content field.
-        listeners: {
-            show: function () {
-                if (MODx.config && MODx.config.use_editor && MODx.loadRTE) {
-                    try {
-                        MODx.loadRTE('tickets-comment-text');
-                    } catch (e) {}
-                }
-            },
-            beforehide: function () {
-                if (MODx.unloadRTE) {
-                    try {
-                        MODx.unloadRTE('tickets-comment-text');
-                    } catch (e) {}
-                }
-            },
-        },
     });
     Tickets.window.CreateComment.superclass.constructor.call(this, config);
 };
