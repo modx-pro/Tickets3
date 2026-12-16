@@ -42,7 +42,12 @@ Ext.extend(Tickets.panel.UpdateTicketsSection, MODx.panel.Resource, {
                     const tab = item.items[i2];
                     if (tab.id == 'modx-resource-settings') {
                         tab.title = _('tickets_section');
-                        tab.items = this.getMainFields(config);
+                        // MODX 3 getFields() returns tabs, not a flat
+                        // field list: the old replacement of the
+                        // 'modx-resource-content' item never matched,
+                        // so the tickets grid was silently missing.
+                        // Append it to the main tab items instead.
+                        tab.items = this.getMainFields(config).concat(this.getTickets(config));
                     }
                     else if (tab.id == 'modx-page-settings') {
                         tab.title = _('tickets_section_settings');
@@ -61,12 +66,7 @@ Ext.extend(Tickets.panel.UpdateTicketsSection, MODx.panel.Resource, {
                 }
                 item.items = tabs;
             }
-            if (item.id == 'modx-resource-content') {
-                fields.push(this.getTickets(config));
-            }
-            else {
-                fields.push(item);
-            }
+            fields.push(item);
         }
 
         return fields;
