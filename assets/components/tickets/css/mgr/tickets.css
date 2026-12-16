@@ -14,6 +14,13 @@
 a.link, a.tickets-link {color: #005580;}
 .x-grid3-col-pagetitle {font-weight: bold;}
 
+/* Grid header icons (authors rating/stars columns): the
+   outline Regular glyphs are barely visible at 12px; use the
+   Solid set for header icons too. */
+.x-grid3-hd-inner .icon:before {
+	font-weight: 900;
+}
+
 /* Row actions */
 .tickets .x-grid3-col-actions {
 	padding: 3px 0 3px 5px;
