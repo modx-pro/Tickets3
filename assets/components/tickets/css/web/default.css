@@ -133,6 +133,138 @@
 .upload__list .file--ghost {background: lightblue;}
 .upload__list .file .file__description {display:block; width:110px; margin:4px 0; font-size:.75em; box-sizing:border-box;}
 
+/* Minimal base styles for the framework classes used by the
+   chunks (btn/form-control/well), scoped to Tickets forms and
+   comments, so pages without a Bootstrap theme still render
+   usable controls. Sites with their own theme keep working:
+   these rules only cover Tickets blocks. */
+.ticket-form .btn, .comment-form .btn, .comments .btn {
+	display: inline-block;
+	margin-bottom: 0;
+	font-weight: normal;
+	text-align: center;
+	vertical-align: middle;
+	cursor: pointer;
+	background-image: none;
+	border: 1px solid transparent;
+	white-space: nowrap;
+	padding: 6px 12px;
+	font-size: 14px;
+	line-height: 1.42857143;
+	border-radius: 4px;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+}
+.ticket-form .btn-default, .comment-form .btn-default, .comments .btn-default {
+	color: #333;
+	background-color: #fff;
+	border-color: #ccc;
+}
+.ticket-form .btn-primary, .comment-form .btn-primary, .comments .btn-primary {
+	color: #fff;
+	background-color: #337ab7;
+	border-color: #2e6da4;
+}
+.ticket-form .btn-danger, .comment-form .btn-danger, .comments .btn-danger {
+	color: #fff;
+	background-color: #d9534f;
+	border-color: #d43f3a;
+}
+.ticket-form .btn-xs, .comment-form .btn-xs, .comments .btn-xs {
+	padding: 1px 5px;
+	font-size: 12px;
+	line-height: 1.5;
+	border-radius: 3px;
+}
+.ticket-form .btn:hover, .comment-form .btn:hover, .comments .btn:hover,
+.ticket-form .btn:focus, .comment-form .btn:focus, .comments .btn:focus {
+	color: #333;
+	text-decoration: none;
+}
+.ticket-form .btn-primary:hover, .comment-form .btn-primary:hover, .comments .btn-primary:hover,
+.ticket-form .btn-primary:focus, .comment-form .btn-primary:focus, .comments .btn-primary:focus {
+	color: #fff;
+	background-color: #286090;
+	border-color: #204d74;
+}
+.ticket-form .btn-danger:hover, .comment-form .btn-danger:hover, .comments .btn-danger:hover,
+.ticket-form .btn-danger:focus, .comment-form .btn-danger:focus, .comments .btn-danger:focus {
+	color: #fff;
+	background-color: #c9302c;
+	border-color: #ac2925;
+}
+.ticket-form .btn:active, .comment-form .btn:active, .comments .btn:active {
+	outline: 0;
+	background-image: none;
+	-webkit-box-shadow: inset 0 3px 5px rgba(0, 0, 0, .125);
+	box-shadow: inset 0 3px 5px rgba(0, 0, 0, .125);
+}
+.ticket-form .btn[disabled], .comment-form .btn[disabled], .comments .btn[disabled],
+.ticket-form .btn.disabled, .comment-form .btn.disabled, .comments .btn.disabled {
+	cursor: not-allowed;
+	pointer-events: none;
+	opacity: .65;
+}
+.ticket-form .form-control, .comment-form .form-control {
+	display: block;
+	width: 100%;
+	height: auto;
+	padding: 6px 12px;
+	font-size: 14px;
+	line-height: 1.42857143;
+	color: #555;
+	background-color: #fff;
+	background-image: none;
+	border: 1px solid #ccc;
+	border-radius: 4px;
+	-webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075);
+	box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075);
+}
+.ticket-form.well, .comment-form.well, .ticket-form .well, .comment-form .well {
+	min-height: 20px;
+	padding: 19px;
+	margin-bottom: 20px;
+	background-color: #f5f5f5;
+	border: 1px solid #e3e3e3;
+	border-radius: 4px;
+}
+.ticket-form .checkbox, .comment-form .checkbox, .comments .checkbox {
+	position: relative;
+	display: block;
+	margin-top: 10px;
+	margin-bottom: 10px;
+	font-weight: normal;
+}
+.subscribe__label.checkbox {font-weight: normal;}
+
+/* Plain reply/edit buttons in comments (no framework class). */
+.comment__reply, .comment__edit {
+	display: inline-block;
+	margin-bottom: 0;
+	font-weight: normal;
+	text-align: center;
+	vertical-align: middle;
+	cursor: pointer;
+	background-image: none;
+	border: 1px solid #ccc;
+	background-color: #fff;
+	color: #333;
+	white-space: nowrap;
+	padding: 3px 8px;
+	font-size: 12px;
+	line-height: 1.42857143;
+	border-radius: 4px;
+}
+.comment__reply:hover, .comment__edit:hover,
+.comment__reply:focus, .comment__edit:focus {
+	color: #333;
+	background-color: #ebebeb;
+	border-color: #adadad;
+	text-decoration: none;
+}
+
 /* Toasts (vanilla replacement for jGrowl, #258) */
 .messages {position: fixed; top: 12px; right: 12px; z-index: 10000; max-width: 340px;}
 .messages__item {position: relative; margin-bottom: 8px; padding: 10px 28px 10px 12px; border-radius: 4px; color: #fff;}
