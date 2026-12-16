@@ -264,7 +264,7 @@ $package_attributes = array(
     'readme' => file_get_contents($sources['docs'] . 'readme.txt'),
     'requires' => array(
         'php' => '>=8.2.0',
-        'modx' => '>=3.0.0',
+        'modx' => '>=3.2.0',
     ),
 );
 

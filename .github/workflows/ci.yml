@@ -1,15 +1,14 @@
-name: MODX 3 spike
+name: MODX 3 CI
 
-# Spike gate for #262 (Phase A): the package must build and install
-# on MODX 3.x. Runtime features are ported in later increments;
-# this job only proves build + install + registered artifacts.
-# MODX 2 jobs in tests.yml are skipped for PRs targeting modx3.
+# Full MODX 3 verification: build + install on MODX 3.2.4, artifact
+# checks, and the HTTP/in-process smokes for every ported surface
+# (comments gate, web snippets/processors, mgr processors, mgr UI,
+# frontend ticket save, data upgrades) plus cron scripts.
 
 on:
   push:
-    branches: [modx3]
+    branches: [main]
   pull_request:
-    branches: [modx3]
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -19,8 +18,8 @@ permissions:
   contents: read
 
 jobs:
-  modx3-install:
-    name: MODX 3 build + install (PHP 8.2)
+  modx3:
+    name: MODX 3 build + install + smokes (PHP 8.2)
     runs-on: ubuntu-latest
     services:
       mysql:

@@ -1,146 +1,119 @@
-# Tickets — blogging and comments for MODX Revolution 2
+# Tickets3 — Tickets for MODX Revolution 3
 
-[![CI tests](https://github.com/modx-pro/Tickets/actions/workflows/tests.yml/badge.svg)](https://github.com/modx-pro/Tickets/actions/workflows/tests.yml)
-[![Code coverage](https://img.shields.io/codecov/c/github/modx-pro/Tickets)](https://codecov.io/github/modx-pro/Tickets)
-[![PHP versions](https://img.shields.io/badge/php-8.0%20%7C%208.1%20%7C%208.2-777BB4)](https://github.com/modx-pro/Tickets/actions/workflows/tests.yml)
-[![Latest release](https://img.shields.io/github/v/release/modx-pro/Tickets)](https://github.com/modx-pro/Tickets/releases)
-[![MODX](https://img.shields.io/badge/MODX-2.x-10243E)](https://modx.com/)
+[![CI](https://github.com/modx-pro/Tickets3/actions/workflows/ci.yml/badge.svg)](https://github.com/modx-pro/Tickets3/actions/workflows/ci.yml)
+[![Tests](https://github.com/modx-pro/Tickets3/actions/workflows/tests.yml/badge.svg)](https://github.com/modx-pro/Tickets3/actions/workflows/tests.yml)
+[![Code coverage](https://img.shields.io/codecov/c/github/modx-pro/Tickets3)](https://codecov.io/github/modx-pro/Tickets3)
+[![PHP versions](https://img.shields.io/badge/php-8.2%20%7C%208.3-777BB4)](https://github.com/modx-pro/Tickets3/actions/workflows/tests.yml)
+[![MODX](https://img.shields.io/badge/MODX-3.2%2B-10243E)](https://modx.com/)
 [![License: GPL-2.0](https://img.shields.io/badge/license-GPL%202.0-green)](LICENSE)
 
-Tickets is a blogging system with threaded comments for [MODX Revolution](https://modx.com/) 2. It publishes user pages (tickets) in dedicated sections and adds front-end ticket forms, tree or flat comment threads, voting, favorites (stars), author subscriptions, file uploads with image descriptions, email notifications and author ratings. Chunks, permission policies and mail notifications are configurable in the manager and the `tickets.*` system settings.
+Tickets is a blogging system with threaded comments for [MODX Revolution](https://modx.com/) 3. It publishes user pages (tickets) in dedicated sections and adds front-end ticket forms, tree or flat comment threads, voting, favorites (stars), author subscriptions, file uploads with image descriptions, email notifications and author ratings.
 
-**Documentation:** [docs.modx.pro/components/tickets](https://docs.modx.pro/components/tickets/) · **Package:** [modstore.pro](https://modstore.pro/packages/users/tickets)
+This is the MODX 3 line of the extra. The MODX 2 line lives in
+[modx-pro/Tickets](https://github.com/modx-pro/Tickets).
 
-Current release: **1.15.0-pl** (2026-12-15) — feature release: the front-end is rewritten in vanilla JS without jQuery (custom editor replacing markItUp, aria-live toasts, draft autosave, fetch), listings and the new-comments feed are batched, new indexes plus a `maxComments` bound for `TicketComments`, and a hardened mail queue (atomic claim, render-once). Upgrade through the package manager only — the resolver adds indexes and the queue `attempts` field; the bundled jQuery is removed, sites relying on it must load their own copy. This line targets MODX 2.x only; a MODX 3 port is planned separately (see issue tracker).
-
-## Contents
-
-- [Features](#features)
-- [Snippets](#snippets)
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Quick start](#quick-start)
-- [Repository structure](#repository-structure)
-- [Development and tests](#development-and-tests)
-- [Contributing](#contributing)
-- [License](#license)
-
-## Features
-
-- Ticket sections and tickets as resource classes with a manager UI: custom forms, tabs, comment counters, trash cleanup.
-- Front-end ticket create/edit via `TicketForm`, with permissions (`section_add_children` and others), preview and JS events `tickets_before_ticket_*`.
-- Comments via `TicketComments`: threaded tree or flat list (`&tree=0` with `limit`/`offset` pagination), several comment threads on one page (`.comments-thread` wrapper), guest comments where enabled.
-- Comment text is sanitized through the Jevix snippet; without Jevix the save is refused (fail-closed since 1.14.2). The original text is stored in `raw` and cannot be overridden by the client.
-- Voting and stars (favorites), author subscriptions (`subscribeAuthor`), author rating with configurable weights.
-- File and image uploads on tickets and comments, image description editing, file delete/sort permissions enforced on the front-end.
-- Email notifications to authors, reply targets and subscribers, BCC for administrators, optional mail queue with cron (`core/components/tickets/cron/mail_queue.php`).
-- Cache-friendly listings through pdoTools; `TicketLatest` feed optimized for comment mode (index `comment_time` on `tickets_threads`).
-- Automatic introtext (`<cut/>` handling, `tickets.autocut_text_length`) and a `<cut/>` editor button.
-- Lexicons: en, ru, uk, de.
-
-## Snippets
-
-| Snippet | Purpose | Docs |
-|---|---|---|
-| `TicketForm` | Create/edit a ticket on the front-end | [docs](https://docs.modx.pro/components/tickets/snippets/ticketform) |
-| `TicketComments` | Threaded or flat comments for a ticket/resource | [docs](https://docs.modx.pro/components/tickets/snippets/ticketcomments) |
-| `TicketLatest` | Latest tickets or comments feed | [docs](https://docs.modx.pro/components/tickets/snippets/ticketlatest) |
-| `TicketMeta` | Ticket meta block (files, stars, counters) | [docs](https://docs.modx.pro/components/tickets/snippets/ticketmeta) |
-| `getTickets` | Ticket list, usually via `pdoPage` | [docs](https://docs.modx.pro/components/tickets/snippets/gettickets) |
-| `getTicketsSections` | Ticket sections list | [docs](https://docs.modx.pro/components/tickets/snippets/getticketssections) |
-| `getComments` | Comments list | [docs](https://docs.modx.pro/components/tickets/snippets/getcomments) |
-| `getStars` | Favorite (starred) tickets | [docs](https://docs.modx.pro/components/tickets/snippets/getstars) |
-| `subscribeAuthor` | Subscribe/unsubscribe to an author | [docs](https://docs.modx.pro/components/tickets/snippets/subscribeauthor) |
-
-Snippet properties are editable in the manager (snippet properties window) and documented per snippet above.
+The package keeps the name `Tickets`, the namespace `tickets` and the
+`modx_tickets_*` tables, so existing 1.x installations upgrade in place;
+the version starts at **2.0.0-pl**. Table schemas are identical between
+the lines (`_build/ci-check-schema-parity.php`), and the upgrade resolver
+migrates legacy `class_key`/`class` values.
 
 ## Requirements
 
-- **MODX Revolution 2.x** (CI installs 2.8.8-pl)
-- **PHP 8.0+** (CI matrix: 8.0, 8.1, 8.2)
-- [pdoTools](https://github.com/modx-pro/pdoTools) for MODX 2 — used by the list snippets
-- [Jevix](https://modstore.pro/packages/users/jevix) snippet — required to save comments since 1.14.2 (fail-closed)
-- Optional: FormIt for `TicketFormit` validation
+- **MODX Revolution 3.2+** (minimum supported 3.2.0; CI installs 3.2.4-pl, the `3.x` development branch is verified locally)
+- **PHP 8.2+**
+- [pdoTools3](https://github.com/modx-pro/pdoTools3) for MODX 3
+- Jevix snippet (MODX 3 build) — required to save comments (fail-closed)
+- Optional: a MODX 3-compatible FormIt for `&validate` support
+
+## FormIt and Gallery3x
+
+- **FormIt** stays optional: with a MODX 3-compatible FormIt installed,
+  `&validate` works as before; without it the ticket save logs a warning
+  and skips validation instead of failing.
+- **ms2Gallery** has no MODX 3 release, so its file sync is removed on
+  this line. **Gallery3x** is its successor for resource galleries.
+  Tickets files remain in their own media source (`Tickets Files`) and
+  are fully usable through the `file`, `thumb`, `url` chunk placeholders.
+  Tickets does not write into Gallery3x tables: its sync API is not
+  documented and its package source is not publicly available. A
+  Gallery3x sync will be added once that is obtainable; legacy ms2Gallery
+  galleries can be imported with Gallery3x's own CLI importer.
 
 ## Installation
 
-1. Install the transport package from [modstore.pro](https://modstore.pro/packages/users/tickets) or download `tickets-*.transport.zip` from [GitHub Releases](https://github.com/modx-pro/Tickets/releases). In the manager: **Extras → Installer**, upload and install.
+1. Download `tickets-*.transport.zip` from
+   [GitHub Releases](https://github.com/modx-pro/Tickets3/releases) and
+   install it in the manager: **Extras → Installer**.
 2. Clear the MODX cache.
-3. Create a Tickets section in the tree, set up permissions, then place the snippets on templates/resources — see [Quick start](https://docs.modx.pro/components/tickets/quick-start) in the documentation.
+3. Create a Tickets section in the tree, set up permissions, then place
+   the snippets on templates/resources.
 
-## Quick start
+Upgrading from Tickets 1.x on MODX 2: upgrade MODX itself to 3.x first,
+then install this package over the old extra.
 
-Front-end ticket form and comment thread on a ticket page:
+## Snippets
 
-```modx
-[[!TicketForm]]
-[[!TicketComments]]
+| Snippet | Purpose |
+|---|---|
+| `TicketForm` | Create/edit a ticket on the front-end |
+| `TicketComments` | Threaded or flat comments for a ticket/resource |
+| `TicketLatest` | Latest tickets or comments feed |
+| `TicketMeta` | Ticket meta block (files, stars, counters) |
+| `getTickets` | Ticket list, usually via `pdoPage` |
+| `getTicketsSections` | Ticket sections list |
+| `getComments` | Comments list |
+| `getStars` | Favorite (starred) tickets |
+| `subscribeAuthor` | Subscribe/unsubscribe to an author |
+
+## Development and tests
+
+Unit tests need no MODX or database:
+
+```bash
+cd core/components/tickets
+composer install
+composer test
 ```
 
-Latest tickets feed:
+Full MODX 3 verification (build + install on MODX 3.2.4, all HTTP and
+in-process smokes, cron, data-upgrade) runs in
+`.github/workflows/ci.yml`; the same flow is available locally through
+the Docker stand:
 
-```modx
-[[!TicketLatest? &limit=`5` &fastMode=`1` &action=`tickets` &tpl=`tpl.Tickets.ticket.latest`]]
+```bash
+_build/local-ci/run.sh          # MODX 3.2.4 release zip
+_build/local-ci/run-modx33.sh    # MODX 3.x branch, built from source
 ```
 
-Ticket list with pagination (pdoTools `pdoPage` wrapper):
-
-```modx
-[[!pdoPage? &element=`getTickets`]]
-[[!+page.nav]]
-```
+Both reuse the cached image/composer vendor and take a few minutes.
+Run them before pushing: GitHub then only sees green commits.
 
 ## Repository structure
 
 ```text
-_build/                          transport build scripts, properties, resolvers
+_build/                          transport build scripts, properties, resolvers, fixtures
 assets/components/tickets/       web and manager JS/CSS
 core/components/tickets/
   controllers/                   manager controllers
   cron/                          mail queue, rating rebuild, vote cleanup
   elements/                      chunks, plugin, snippets, templates
   lexicon/                       en, ru, uk, de
-  model/                         xPDO classes and schema
-  processors/                    mgr and web processors
-  tests/                         PHPUnit unit/integration/smoke tests
+  model/                         xPDO classes and schema (tickets\Model)
+  processors/                    mgr and web processors (Tickets\Processors\*)
+  tests/                         PHPUnit unit tests
 ```
-
-## Development and tests
-
-Build a transport package against a local MODX 2 core:
-
-```bash
-php -r '$_SERVER["MODX_BASE_PATH"] = "/path/to/modx/"; require "_build/build.transport.php";'
-```
-
-Tests follow the pdoTools3 layout (`composer.json` + `phpunit.xml.dist` inside the component, suites Unit/Integration, coverage via pcov + Codecov):
-
-```bash
-cd core/components/tickets
-composer install
-composer test              # unit tests (no MODX/DB needed)
-composer test:coverage     # unit tests with coverage report
-MODX_TEST_BASE=/path/to/modx/ composer test:integration   # integration + smoke, needs installed MODX with Tickets
-```
-
-CI (`.github/workflows/tests.yml`) runs PHP lint, unit tests, integration install (MODX 2.8.8 + MySQL 8, with pdoTools and Jevix), smoke and regression-flow tests for all snippets, an HTTP smoke of `action.php` CSRF protection, and a coverage job (PHP 8.2) on PHP 8.0–8.2. Release builds are produced by `.github/workflows/release.yml` on version tags.
-
-## Contributing
-
-Open pull requests against [modx-pro/Tickets](https://github.com/modx-pro/Tickets). Use conventional commits. Prefer one issue → one PR. Security fixes are backported to this MODX 2 line; new features targeting MODX 3 belong to the port effort.
 
 ## Links
 
-- Repository: https://github.com/modx-pro/Tickets
+- Repository: https://github.com/modx-pro/Tickets3
+- MODX 2 line: https://github.com/modx-pro/Tickets
 - Documentation: https://docs.modx.pro/components/tickets/
-- Package: https://modstore.pro/packages/users/tickets
-- Issues: https://github.com/modx-pro/Tickets/issues
-- Latest release: https://github.com/modx-pro/Tickets/releases/latest
+- Issues: https://github.com/modx-pro/Tickets3/issues
 - Changelog: [`core/components/tickets/docs/changelog.txt`](core/components/tickets/docs/changelog.txt)
-- Community note (RU): https://modx.pro/components/25646
+- Port notes: [`SPIKE-MODX3.md`](SPIKE-MODX3.md)
 
 ## License
 
-GPL-2.0. See [`LICENSE`](LICENSE) (also [`core/components/tickets/docs/license.txt`](core/components/tickets/docs/license.txt)).
-
-Original author: Vasiliy Naumkin. Maintained under [modx-pro](https://github.com/modx-pro).
+GPL-2.0. See [`LICENSE`](LICENSE) (also
+[`core/components/tickets/docs/license.txt`](core/components/tickets/docs/license.txt)).

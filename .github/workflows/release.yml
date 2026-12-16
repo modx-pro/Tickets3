@@ -33,8 +33,8 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.1"
-          extensions: pdo_mysql, mysqli, gd, zip, json, xml, mbstring, curl, tokenizer
+          php-version: "8.2"
+          extensions: pdo_mysql, mysqli, gd, zip, json, xml, mbstring, curl, tokenizer, intl
           coverage: none
 
       - name: Verify tag matches PKG_VERSION
@@ -43,17 +43,18 @@ jobs:
         run: |
           TAG_VERSION="${GITHUB_REF_NAME#v}"
           TAG_VERSION="${TAG_VERSION%-pl}"
-          PKG_VERSION="$(sed -n "s/define('PKG_VERSION', '\\([^']*\\)'.*/\\1/p" "$PKG_CONFIG")"
+          # build.config.php uses the const syntax on this line.
+          PKG_VERSION="$(sed -n "s/const PKG_VERSION = '\([^']*\)';/\1/p" "$PKG_CONFIG")"
           if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
             echo "PKG_VERSION=${PKG_VERSION} does not match tag ${GITHUB_REF_NAME} (${TAG_VERSION})"
             exit 1
           fi
 
-      - name: Download MODX 2.8.8-pl
+      - name: Download MODX 3.2.4-pl
         run: |
-          curl -fsSL -o modx.zip https://modx.s3.amazonaws.com/releases/2.8.8/modx-2.8.8-pl.zip
+          curl -fsSL -o modx.zip https://modx.s3.amazonaws.com/releases/3.2.4/modx-3.2.4-pl.zip
           unzip -q modx.zip
-          mv modx-2.8.8-pl modx
+          mv modx-3.2.4-pl modx
           rm modx.zip
 
       - name: Install MODX (CLI)
@@ -95,7 +96,7 @@ jobs:
           test -f core/config/config.inc.php
 
       - name: Disable auto-install for release build
-        run: sed -i "s/define('PKG_AUTO_INSTALL', true)/define('PKG_AUTO_INSTALL', false)/" _build/build.config.php
+        run: sed -i "s/const PKG_AUTO_INSTALL = true;/const PKG_AUTO_INSTALL = false;/" _build/build.config.php
 
       - name: Build transport package
         env:
@@ -112,26 +113,6 @@ jobs:
           find modx/core/packages -name 'tickets-*.transport.zip' -exec cp -t _packages {} +
           ls -la _packages/
           test -n "$(ls _packages/tickets-*.transport.zip 2>/dev/null)"
-          python3 - <<'PY'
-          import glob, sys, zipfile
-          zpath = glob.glob('_packages/tickets-*.transport.zip')[0]
-          needle = b'xPDO\\Transport\\xPDOObjectVehicle'
-          with zipfile.ZipFile(zpath) as zf:
-              manifests = [
-                  n for n in zf.namelist()
-                  if n.endswith('manifest.php') or n.endswith('/manifest') or n == 'manifest'
-              ]
-              if not manifests:
-                  print('ERROR: no manifest in transport zip', file=sys.stderr)
-                  sys.exit(1)
-              for name in manifests:
-                  data = zf.read(name)
-                  if needle in data:
-                      print('ERROR: namespaced vehicle class in ' + name, file=sys.stderr)
-                      sys.exit(1)
-                  print('OK: ' + name + ' has no namespaced xPDOObjectVehicle')
-          print('package ready:', zpath)
-          PY
 
       - name: Prepare release notes
         env:

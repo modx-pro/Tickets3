@@ -5,6 +5,12 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+
+- MODX 3 line extracted to the separate `modx-pro/Tickets3` repository (package stays `Tickets` 2.0.0-pl, namespace `tickets`, tables `modx_tickets_*`, so 1.x sites upgrade in place). Minimum supported MODX is 3.2.0 (tested on 3.2.4 in CI and 3.3.0-dev locally); PHP 8.2+.
+- FormIt stays optional: with a MODX 3-compatible FormIt installed, `&validate` works; without it the save now logs a warning instead of silently skipping validation.
+- ms2Gallery file sync removed on the MODX 3 line (no MODX 3 release). Gallery3x is the successor; Tickets files stay in their own media source and remain usable in chunks. A Gallery3x sync is deferred until its package source/API is publicly available.
+
 ### Changed
 
 - Загрузка файлов: процессор больше не оставляет колонку `thumb` записи файла незаполненной — на строгом MySQL 8 insert без неё падал, и файл не сохранялся в БД, хотя интерфейс рапортовал успешную загрузку (#281).

@@ -54,11 +54,24 @@ the #262 inventory, with deltas noted.
 
 ## Decisions still needed from maintainers (from #262)
 
-- Repository name (`Tickets3`?) and version (2.0.0 vs 1.0.0).
-- Minimum MODX 3.x version.
-- Jevix on MODX 3: availability and `process()` API.
-- FormIt: no MODX 3 release — drop or reimplement validation?
-- ms2Gallery integration: drop or adapt?
+Resolved 2026-12-16 (extraction to `modx-pro/Tickets3`):
+
+- **Repository**: `modx-pro/Tickets3`; package keeps the name
+  `Tickets`, namespace `tickets` and `modx_tickets_*` tables so 1.x
+  sites upgrade in place; version **2.0.0-pl**.
+- **Minimum MODX 3.x**: **3.2.0** (CI on 3.2.4-pl, the `3.x`
+  branch verified locally). PHP minimum stays **8.2** (tested).
+- **Jevix**: ships as the MODX 3 build of the Jevix snippet
+  (`modx-pro/modx-jevix`, `fix/modx3-support` branch in CI);
+  `Tickets::Jevix()` stays fail-closed when it is unavailable.
+- **FormIt**: optional. A MODX 3-compatible FormIt enables
+  `&validate`; without it the save logs a warning and skips
+  validation (no hard dependency).
+- **ms2Gallery / Gallery3x**: ms2Gallery sync removed (no MODX 3
+  release). Gallery3x is the successor for resource galleries;
+  Tickets files stay in their own media source. No writes into
+  Gallery3x tables until its package source/API is publicly
+  available (its CLI importer covers legacy ms2Gallery data).
 
 ## Risks
 

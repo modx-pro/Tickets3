@@ -342,6 +342,12 @@ class Tickets
 
         $validate = $this->config['validate'];
         $modelPath = $this->modx->getOption('formit.core_path', null, $this->modx->getOption('core_path').'components/formit/') .'model/formit/';
+        if (!empty($validate) && !file_exists($modelPath . 'formit.class.php')) {
+            // FormIt is optional on the MODX 3 line (no official MODX 3
+            // release); validation is skipped instead of failing the save.
+            $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_WARN,
+                '[Tickets] &validate is set but FormIt is not installed; validation skipped.');
+        }
         if (!empty($validate) && file_exists($modelPath . 'formit.class.php')) {
             $fi = $this->modx->getService(
                 'formit',
@@ -488,16 +494,10 @@ class Tickets
                 $results['redirect'] = $url;
         }
 
-        if ($this->modx->getOption('ms2gallery_sync_tickets')
-            && file_exists(MODX_CORE_PATH . 'components/ms2gallery/model/ms2gallery/ms2gallery.class.php')
-        ) {
-            /** @var ms2Gallery $ms2Gallery */
-            $ms2Gallery = $this->modx->getService('ms2gallery', 'ms2Gallery',
-                MODX_CORE_PATH . 'components/ms2gallery/model/ms2gallery/');
-            if ($ms2Gallery && method_exists($ms2Gallery, 'syncFiles')) {
-                $ms2Gallery->syncFiles('tickets', $id, true);
-            }
-        }
+        // ms2Gallery has no MODX 3 release: the file sync was removed
+        // on this line. Gallery3x is its successor; Tickets does not
+        // write into its tables (no public sync API/source) - see
+        // README "Gallery3x" and SPIKE-MODX3.md.
         $this->bumpLatestCacheVersion();
 
         return $this->success($message, $results);
