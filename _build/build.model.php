@@ -50,33 +50,7 @@ if (file_exists($metadataPath)) {
 rrmdir($sources['model'] . PKG_NAME_LOWER . '/mysql');
 rrmdir($sources['model'] . 'Tickets');
 
-// Generate a new one
+// Generate a new one. No modUser composite append: the MODX 3
+// metadata format differs and TicketAuthor is looked up by its id
+// (which is the user id by design) instead of a modUser relation.
 $generator->parseSchema($sources['xml'], $sources['model']);
-
-// Add connection to modUser: locate the generated metadata file
-// (its exact path depends on the package namespace layout).
-$metadataFile = null;
-$iterator = new RecursiveIteratorIterator(
-    new RecursiveDirectoryIterator($sources['model'], FilesystemIterator::SKIP_DOTS)
-);
-foreach ($iterator as $fileInfo) {
-    if ($fileInfo->isFile() && $fileInfo->getFilename() === 'metadata.mysql.php') {
-        $metadataFile = $fileInfo->getPathname();
-        break;
-    }
-}
-if ($metadataFile !== null) {
-    $data = file_get_contents($metadataFile);
-    $data .= '
-$this->map[\'MODX\\Revolution\\modUser\'][\'composites\'][\'AuthorProfile\'] = array(
-  \'class\' => \'tickets\\Model\\TicketAuthor\',
-  \'local\' => \'id\',
-  \'foreign\' => \'id\',
-  \'cardinality\' => \'one\',
-  \'owner\' => \'local\',
-);';
-    file_put_contents($metadataFile, $data);
-    $modx->log(modX::LOG_LEVEL_INFO, 'Model generated, modUser composite appended to ' . $metadataFile);
-} else {
-    $modx->log(modX::LOG_LEVEL_ERROR, 'Model generated, but metadata.mysql.php not found under ' . $sources['model']);
-}
