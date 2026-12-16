@@ -41,11 +41,12 @@ ul.tickets-row-actions .btn {
 	background-color: #fff;
 	color: #333;
 	white-space: nowrap;
-	padding: 5px;
+	padding: 0;
 	margin-right: 2px;
-	min-width: 26px;
+	width: 26px;
+	height: 26px;
 	font-size: inherit;
-	line-height: 1.42857143;
+	line-height: 26px;
 	border-radius: 4px;
 	-webkit-user-select: none;
 	-moz-user-select: none;
@@ -115,8 +116,7 @@ a.x-menu-item .x-menu-item-text .icon {
 	color: inherit !important;
 }
 
-.btn.actions-menu {width: 40px;}
-.btn.actions-menu:after {content: " \f107";}
+.btn.actions-menu {width: 26px;}
 
 /* Search field */
 .x-field-search-clear,
