@@ -196,6 +196,20 @@ Ext.extend(Tickets.grid.Authors, MODx.grid.Grid, {
         return {};
     },
 
+    _getSelectedIds: function () {
+        const ids = [];
+        const selected = this.getSelectionModel().getSelections();
+
+        for (const i in selected) {
+            if (!selected.hasOwnProperty(i)) {
+                continue;
+            }
+            ids.push(selected[i]['id']);
+        }
+
+        return ids;
+    },
+
     getMenu: function (grid, rowIndex) {
         const ids = this._getSelectedIds();
 
