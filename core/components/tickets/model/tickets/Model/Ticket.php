@@ -753,7 +753,12 @@ class Ticket extends \MODX\Revolution\modResource
         $enabled = $this->get('published') && !$this->get('deleted');
         $new_parent = $this->isDirty('parent');
         $new_author = $this->isDirty('createdby');
-        if ($new_parent || $this->isDirty('alias') || $this->isDirty('published') || ($this->get('uri_override') && !$this->get('uri'))) {
+        // Custom section-template URIs apply to new tickets and
+        // to tickets whose URI is frozen (uri_override). When the
+        // freeze was explicitly removed in the manager, do not
+        // re-freeze and overwrite the URI here: modResource::save
+        // regenerates the standard URI from alias/parent instead.
+        if (($isNew || $this->get('uri_override')) && ($new_parent || $this->isDirty('alias') || $this->isDirty('published') || ($this->get('uri_override') && !$this->get('uri')))) {
             $this->setUri($this->get('alias'));
         }
         $save = parent::save();
