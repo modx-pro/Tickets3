@@ -39,7 +39,9 @@ $vote = $pdoFetch->getObject('tickets\Model\TicketVote',
         'createdby' => $modx->user->id,
     ),
     array(
-        'select' => 'value',
+        // Qualified field: pdoTools3 resolves a bare 'value' to the
+        // short class name "TicketVote" and fails on namespaced classes.
+        'select' => 'TicketVote.value',
         'sortby' => 'id',
     )
 );
