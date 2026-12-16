@@ -19,13 +19,13 @@ Tickets.panel.CreateTicketsSection = function (config) {
 Ext.extend(Tickets.panel.CreateTicketsSection, MODx.panel.Resource, {
 
     getFields: function (config) {
-        var fields = [];
-        var originals = MODx.panel.Resource.prototype.getFields.call(this, config);
-        for (var i in originals) {
+        const fields = [];
+        const originals = MODx.panel.Resource.prototype.getFields.call(this, config);
+        for (const i in originals) {
             if (!originals.hasOwnProperty(i)) {
                 continue;
             }
-            var item = originals[i];
+            const item = originals[i];
 
             if (item.id == 'modx-resource-header') {
                 item.html = '<h2>' + _('tickets_section_new') + '</h2>';
@@ -37,11 +37,11 @@ Ext.extend(Tickets.panel.CreateTicketsSection, MODx.panel.Resource, {
                 item.getState = function () {
                     return {activeTab: this.items.indexOf(this.getActiveTab())};
                 };
-                for (var i2 in item.items) {
+                for (const i2 in item.items) {
                     if (!item.items.hasOwnProperty(i2)) {
                         continue;
                     }
-                    var tab = item.items[i2];
+                    const tab = item.items[i2];
                     if (tab.id == 'modx-resource-settings') {
                         tab.title = _('tickets_section');
                         tab.items = this.getMainFields(config);
@@ -64,7 +64,7 @@ Ext.extend(Tickets.panel.CreateTicketsSection, MODx.panel.Resource, {
     },
 
     getMainFields: function (config) {
-        var fields = MODx.panel.Resource.prototype.getMainFields.call(this, config);
+        const fields = MODx.panel.Resource.prototype.getMainFields.call(this, config);
         fields.push({
             xtype: 'hidden',
             name: 'class_key',

@@ -29,7 +29,7 @@ Ext.extend(Tickets.panel.SectionSettings, MODx.VerticalTabs, {
             uncheck: {fn: MODx.fireResourceFormChange}
         };
 
-        var tabs = [{
+        const tabs = [{
             title: _('tickets_section_tab_main'),
             hideMode: 'offsets',
             anchor: '100%',
@@ -170,9 +170,9 @@ Ext.extend(Tickets.panel.SectionSettings, MODx.VerticalTabs, {
     },
 
     getMainCheckboxes: function (config) {
-        var items = [];
+        const items = [];
 
-        var tmp = {
+        const tmp = {
             isfolder: {boxLabel: _('resource_folder'), description: _('resource_folder_help'), disabled: 1},
             cacheable: {},
             searchable: {},
@@ -188,7 +188,7 @@ Ext.extend(Tickets.panel.SectionSettings, MODx.VerticalTabs, {
             uri_override: {id: 'modx-resource-uri-override'}
         };
 
-        for (var i in tmp) {
+        for (const i in tmp) {
             if (tmp.hasOwnProperty(i)) {
                 items.push(Ext.apply({
                         xtype: 'xcheckbox',
@@ -206,7 +206,7 @@ Ext.extend(Tickets.panel.SectionSettings, MODx.VerticalTabs, {
             }
         }
 
-        var fields = [{
+        const fields = [{
             xtype: 'checkboxgroup',
             columns: 2,
             items: items
@@ -226,13 +226,13 @@ Ext.extend(Tickets.panel.SectionSettings, MODx.VerticalTabs, {
     },
 
     getTicketsSettings: function (config) {
-        var items = [{
+        const items = [{
             html: _('tickets_section_tab_tickets_intro'),
             border: false,
             bodyCssClass: 'panel-desc',
         }];
 
-        var tmp = {
+        const tmp = {
             template: {xtype: 'tickets-children-combo-template', anchor: '50%'},
             uri: {xtype: 'textfield', anchor: '75%'},
             show_in_tree: {},
@@ -241,7 +241,7 @@ Ext.extend(Tickets.panel.SectionSettings, MODx.VerticalTabs, {
             process_tags: {}
         };
 
-        for (var i in tmp) {
+        for (const i in tmp) {
             if (tmp.hasOwnProperty(i)) {
                 items.push(Ext.apply({
                         xtype: 'modx-combo-boolean',

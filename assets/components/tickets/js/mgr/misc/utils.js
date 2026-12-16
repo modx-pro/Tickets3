@@ -1,6 +1,6 @@
 Tickets.utils.formatDate = function (string) {
     if (string && string != '0000-00-00 00:00:00' && string != '-1-11-30 00:00:00' && string != 0) {
-        var date = /^[0-9]+$/.test(string)
+        const date = /^[0-9]+$/.test(string)
             ? new Date(string * 1000)
             : new Date(string.replace(/(\d+)-(\d+)-(\d+)/, '$2/$3/$1'));
 
@@ -18,7 +18,7 @@ Tickets.utils.userLink = function (value, id) {
     else if (!id) {
         return value;
     }
-    var url = 'index.php?a=security/user/update&id=' + id;
+    const url = 'index.php?a=security/user/update&id=' + id;
 
     return '<a href="' + url + '" target="_blank" class="tickets-link">' + value + '</a>'
 };
@@ -30,7 +30,7 @@ Tickets.utils.ticketLink = function (value, id, blank) {
     else if (!id) {
         return value;
     }
-    var url = 'index.php?a=resource/update&id=' + id;
+    const url = 'index.php?a=resource/update&id=' + id;
 
     return blank
         ? '<a href="' + url + '" class="tickets-link" target="_blank">' + value + '</a>'
@@ -38,16 +38,16 @@ Tickets.utils.ticketLink = function (value, id, blank) {
 };
 
 Tickets.utils.getMenu = function (actions, grid, selected) {
-    var menu = [];
-    var cls, icon, title, action;
+    const menu = [];
+    let cls, icon, title, action;
 
-    var has_delete = false;
-    for (var i in actions) {
+    let has_delete = false;
+    for (const i in actions) {
         if (!actions.hasOwnProperty(i)) {
             continue;
         }
 
-        var a = actions[i];
+        const a = actions[i];
         if (!a['menu']) {
             if (a == '-') {
                 menu.push('-');
@@ -87,13 +87,13 @@ Tickets.utils.getMenu = function (actions, grid, selected) {
 
 
 Tickets.utils.renderActions = function (value, props, row) {
-    var res = [];
-    var cls, icon, title, action, item;
-    for (var i in row.data.actions) {
+    const res = [];
+    let cls, icon, title, action, item;
+    for (const i in row.data.actions) {
         if (!row.data.actions.hasOwnProperty(i)) {
             continue;
         }
-        var a = row.data.actions[i];
+        const a = row.data.actions[i];
         if (!a['button']) {
             continue;
         }

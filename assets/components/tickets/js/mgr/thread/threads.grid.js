@@ -19,7 +19,7 @@ Tickets.grid.Threads = function (config) {
             enableRowBody: true,
             showPreview: true,
             getRowClass: function (rec) {
-                var cls = [];
+                const cls = [];
                 if (rec.data.closed) {
                     cls.push('tickets-row-unpublished');
                 }
@@ -112,29 +112,29 @@ Ext.extend(Tickets.grid.Threads, MODx.grid.Grid, {
     getListeners: function () {
         return {
             rowDblClick: function (grid, rowIndex, e) {
-                var row = grid.store.getAt(rowIndex);
+                const row = grid.store.getAt(rowIndex);
                 this.viewThread(grid, e, row);
             }
         };
     },
 
     getMenu: function (grid, rowIndex) {
-        var ids = this._getSelectedIds();
+        const ids = this._getSelectedIds();
 
-        var row = grid.getStore().getAt(rowIndex);
-        var menu = Tickets.utils.getMenu(row.data['actions'], this, ids);
+        const row = grid.getStore().getAt(rowIndex);
+        const menu = Tickets.utils.getMenu(row.data['actions'], this, ids);
 
         this.addContextMenuItem(menu);
     },
 
     onClick: function (e) {
-        var elem = e.getTarget();
+        const elem = e.getTarget();
         if (elem.nodeName == 'BUTTON') {
-            var row = this.getSelectionModel().getSelected();
+            const row = this.getSelectionModel().getSelected();
             if (typeof(row) != 'undefined') {
-                var action = elem.getAttribute('action');
+                const action = elem.getAttribute('action');
                 if (action == 'showMenu') {
-                    var ri = this.getStore().find('id', row.id);
+                    const ri = this.getStore().find('id', row.id);
                     return this._showMenu(this, ri, e);
                 }
                 else if (typeof this[action] === 'function') {
@@ -157,7 +157,7 @@ Ext.extend(Tickets.grid.Threads, MODx.grid.Grid, {
     },
 
     threadAction: function (method) {
-        var ids = this._getSelectedIds();
+        const ids = this._getSelectedIds();
         if (!ids.length) {
             return false;
         }
@@ -214,11 +214,11 @@ Ext.extend(Tickets.grid.Threads, MODx.grid.Grid, {
     },
 
     viewThread: function (btn, e, row) {
-        var record = typeof(row) != 'undefined'
+        const record = typeof(row) != 'undefined'
             ? row.data
             : this.menu.record;
 
-        var w = MODx.load({
+        const w = MODx.load({
             xtype: 'tickets-window-thread',
             title: record.name,
             threads: record.id,
@@ -227,10 +227,10 @@ Ext.extend(Tickets.grid.Threads, MODx.grid.Grid, {
     },
 
     _getSelectedIds: function () {
-        var ids = [];
-        var selected = this.getSelectionModel().getSelections();
+        const ids = [];
+        const selected = this.getSelectionModel().getSelections();
 
-        for (var i in selected) {
+        for (const i in selected) {
             if (!selected.hasOwnProperty(i)) {
                 continue;
             }

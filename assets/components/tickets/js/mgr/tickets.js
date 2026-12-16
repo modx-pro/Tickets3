@@ -1,4 +1,4 @@
-var Tickets = function (config) {
+let Tickets = function (config) {
     config = config || {};
     Tickets.superclass.constructor.call(this, config);
 };

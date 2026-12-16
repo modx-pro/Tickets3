@@ -22,7 +22,7 @@ Tickets.grid.Comments = function (config) {
             enableRowBody: true,
             showPreview: true,
             getRowClass: function (rec) {
-                var cls = [];
+                const cls = [];
                 if (!rec.data.published) {
                     cls.push('tickets-row-unpublished');
                 }
@@ -134,29 +134,29 @@ Ext.extend(Tickets.grid.Comments, MODx.grid.Grid, {
     getListeners: function () {
         return {
             rowDblClick: function (grid, rowIndex, e) {
-                var row = grid.store.getAt(rowIndex);
+                const row = grid.store.getAt(rowIndex);
                 this.editComment(grid, e, row);
             }
         };
     },
 
     getMenu: function (grid, rowIndex) {
-        var ids = this._getSelectedIds();
+        const ids = this._getSelectedIds();
 
-        var row = grid.getStore().getAt(rowIndex);
-        var menu = Tickets.utils.getMenu(row.data['actions'], this, ids);
+        const row = grid.getStore().getAt(rowIndex);
+        const menu = Tickets.utils.getMenu(row.data['actions'], this, ids);
 
         this.addContextMenuItem(menu);
     },
 
     onClick: function (e) {
-        var elem = e.getTarget();
+        const elem = e.getTarget();
         if (elem.nodeName == 'BUTTON') {
-            var row = this.getSelectionModel().getSelected();
+            const row = this.getSelectionModel().getSelected();
             if (typeof(row) != 'undefined') {
-                var action = elem.getAttribute('action');
+                const action = elem.getAttribute('action');
                 if (action == 'showMenu') {
-                    var ri = this.getStore().find('id', row.id);
+                    const ri = this.getStore().find('id', row.id);
                     return this._showMenu(this, ri, e);
                 }
                 else if (typeof this[action] === 'function') {
@@ -179,7 +179,7 @@ Ext.extend(Tickets.grid.Comments, MODx.grid.Grid, {
     },
 
     editComment: function (btn, e, row) {
-        var record = typeof(row) != 'undefined'
+        const record = typeof(row) != 'undefined'
             ? row.data
             : this.menu.record;
 
@@ -192,8 +192,8 @@ Ext.extend(Tickets.grid.Comments, MODx.grid.Grid, {
             listeners: {
                 success: {
                     fn: function (r) {
-                        var record = r.object;
-                        var w = MODx.load({
+                        const record = r.object;
+                        const w = MODx.load({
                             xtype: 'tickets-window-comment-update',
                             record: record,
                             listeners: {
@@ -213,7 +213,7 @@ Ext.extend(Tickets.grid.Comments, MODx.grid.Grid, {
     },
 
     createComment: function () {
-        var params = {
+        const params = {
             action: 'Tickets\\Processors\\Mgr\\Thread\\Get',
         };
         if (this.config.threads) {
@@ -252,11 +252,11 @@ Ext.extend(Tickets.grid.Comments, MODx.grid.Grid, {
     },
 
     replyComment: function (btn, e, row) {
-        var record = typeof(row) != 'undefined'
+        const record = typeof(row) != 'undefined'
             ? row.data
             : this.menu.record;
         
-        var params = {
+        const params = {
             action: 'Tickets\\Processors\\Mgr\\Thread\\Get',
         };
         if (this.config.threads) {
@@ -303,7 +303,7 @@ Ext.extend(Tickets.grid.Comments, MODx.grid.Grid, {
     },
 
     commentAction: function (method) {
-        var ids = this._getSelectedIds();
+        const ids = this._getSelectedIds();
         if (!ids.length) {
             return false;
         }
@@ -360,10 +360,10 @@ Ext.extend(Tickets.grid.Comments, MODx.grid.Grid, {
     },
 
     _getSelectedIds: function () {
-        var ids = [];
-        var selected = this.getSelectionModel().getSelections();
+        const ids = [];
+        const selected = this.getSelectionModel().getSelections();
 
-        for (var i in selected) {
+        for (const i in selected) {
             if (!selected.hasOwnProperty(i)) {
                 continue;
             }

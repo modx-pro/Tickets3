@@ -12,13 +12,13 @@ Tickets.page.UpdateTicket = function (config) {
 Ext.extend(Tickets.page.UpdateTicket, MODx.page.UpdateResource, {
 
     getButtons: function (config) {
-        var buttons = [];
-        var originals = MODx.page.UpdateResource.prototype.getButtons.call(this, config);
-        for (var i in originals) {
+        const buttons = [];
+        const originals = MODx.page.UpdateResource.prototype.getButtons.call(this, config);
+        for (const i in originals) {
             if (!originals.hasOwnProperty(i)) {
                 continue;
             }
-            var button = originals[i];
+            const button = originals[i];
             switch (button.id) {
                 case 'modx-abtn-help':
                     buttons.push(this.getAdditionalButtons(config));
@@ -72,12 +72,12 @@ Ext.extend(Tickets.page.UpdateTicket, MODx.page.UpdateResource, {
     },
 
     cancel: function () {
-        var id = this.config['up_page'];
-        var action = id != 0
+        const id = this.config['up_page'];
+        const action = id != 0
             ? 'resource/update'
             : 'welcome';
 
-        var fp = Ext.getCmp(this.config.formpanel);
+        const fp = Ext.getCmp(this.config.formpanel);
         if (fp && fp.isDirty() && MODx.config['confirm_navigation'] == 1) {
             Ext.Msg.confirm(_('warning'), _('resource_cancel_dirty_confirm'), function (e) {
                 if (e == 'yes') {

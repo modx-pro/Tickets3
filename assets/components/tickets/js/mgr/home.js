@@ -95,15 +95,15 @@ Ext.extend(Tickets.panel.Home, MODx.Panel, {
             listeners: {
                 success: {
                     fn: function (r) {
-                        var count = r.object && r.object.count ? parseInt(r.object.count, 10) : 0;
+                        const count = r.object && r.object.count ? parseInt(r.object.count, 10) : 0;
                         if (!count) {
                             return;
                         }
-                        var tabs = Ext.getCmp('tickets-home-tabs');
+                        const tabs = Ext.getCmp('tickets-home-tabs');
                         if (!tabs || !tabs.items) {
                             return;
                         }
-                        var tab = tabs.items.itemAt(0);
+                        const tab = tabs.items.itemAt(0);
                         if (tab) {
                             tab.setTitle(_('comments') + ' (' + count + ')');
                         }

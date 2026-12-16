@@ -50,7 +50,6 @@ $BUILD_RESOLVERS = [
     'policy',
     'actionfields',
     'upgrade',
-    'setup',
     'sources',
     'settings',
 ];

@@ -87,13 +87,13 @@ Ext.extend(Tickets.grid.Subscribes, MODx.grid.Grid, {
   },
 
   onClick: function (e) {
-      var elem = e.getTarget();
+      const elem = e.getTarget();
       if (elem.nodeName == 'BUTTON') {
-          var row = this.getSelectionModel().getSelected();
+          const row = this.getSelectionModel().getSelected();
           if (typeof(row) != 'undefined') {
-              var action = elem.getAttribute('action');
+              const action = elem.getAttribute('action');
               if (action == 'showMenu') {
-                  var ri = this.getStore().find('id', row.id);
+                  const ri = this.getStore().find('id', row.id);
                   return this._showMenu(this, ri, e);
               }
               else if (typeof this[action] === 'function') {
@@ -116,8 +116,8 @@ Ext.extend(Tickets.grid.Subscribes, MODx.grid.Grid, {
   },
 
   subscribeAction: function (method) {
-      var ids = this._getSelectedIds();
-      var parents = this.config.parents;
+      const ids = this._getSelectedIds();
+      const parents = this.config.parents;
       if (!ids.length) {
           return false;
       }
@@ -150,10 +150,10 @@ Ext.extend(Tickets.grid.Subscribes, MODx.grid.Grid, {
   },
 
   _getSelectedIds: function () {
-      var ids = [];
-      var selected = this.getSelectionModel().getSelections();
+      const ids = [];
+      const selected = this.getSelectionModel().getSelections();
 
-      for (var i in selected) {
+      for (const i in selected) {
           if (!selected.hasOwnProperty(i)) {
               continue;
           }

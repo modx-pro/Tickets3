@@ -27,7 +27,7 @@ Ext.extend(Tickets.window.CreateComment, MODx.Window, {
     },
 
     getFields: function (config) {
-        var is_reply = config.record.reply_to != undefined;
+        const is_reply = config.record.reply_to != undefined;
         return [{
             xtype: 'hidden',
             name: 'thread',

@@ -18,7 +18,7 @@ Tickets.grid.Authors = function (config) {
             enableRowBody: true,
             showPreview: true,
             getRowClass: function (rec) {
-                var cls = [];
+                const cls = [];
                 if (rec.data.active != 1) {
                     cls.push('tickets-row-unpublished');
                 }
@@ -49,7 +49,7 @@ Ext.extend(Tickets.grid.Authors, MODx.grid.Grid, {
     },
 
     getColumns: function () {
-        var columns = [{
+        const columns = [{
             header: _('id'),
             dataIndex: 'id',
             width: 35,
@@ -76,7 +76,7 @@ Ext.extend(Tickets.grid.Authors, MODx.grid.Grid, {
             renderer: Tickets.utils.formatDate,
         }];
 
-        var add = {
+        const add = {
             rating: {
                 header: '<i class="icon icon-star-half-o">',
             },
@@ -150,7 +150,7 @@ Ext.extend(Tickets.grid.Authors, MODx.grid.Grid, {
                 hidden: true,
             },
         };
-        for (var i in add) {
+        for (const i in add) {
             if (!add.hasOwnProperty(i)) {
                 continue;
             }
@@ -197,10 +197,10 @@ Ext.extend(Tickets.grid.Authors, MODx.grid.Grid, {
     },
 
     getMenu: function (grid, rowIndex) {
-        var ids = this._getSelectedIds();
+        const ids = this._getSelectedIds();
 
-        var row = grid.getStore().getAt(rowIndex);
-        var menu = Tickets.utils.getMenu(row.data['actions'], this, ids);
+        const row = grid.getStore().getAt(rowIndex);
+        const menu = Tickets.utils.getMenu(row.data['actions'], this, ids);
 
         this.addContextMenuItem(menu);
     },
@@ -266,8 +266,8 @@ Ext.extend(Tickets.grid.Authors, MODx.grid.Grid, {
     },
 
     _renderRating: function (value, record, type) {
-        var up = record.data['votes_' + type + '_up'];
-        var down = record.data['votes_' + type + '_down'];
+        const up = record.data['votes_' + type + '_up'];
+        const down = record.data['votes_' + type + '_down'];
 
         return value || up || down
             ? value + '<div><small title="' + _('ticket_author_rating_desc') + '">' +
@@ -276,8 +276,8 @@ Ext.extend(Tickets.grid.Authors, MODx.grid.Grid, {
     },
 
     _renderStars: function (record) {
-        var tickets = record.data['stars_tickets'];
-        var comments = record.data['stars_comments'];
+        const tickets = record.data['stars_tickets'];
+        const comments = record.data['stars_comments'];
 
         return tickets || comments
             ? '<div title="' + _('ticket_author_stars_desc') + '">' +

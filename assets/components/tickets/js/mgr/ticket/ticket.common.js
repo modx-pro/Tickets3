@@ -8,15 +8,15 @@ Tickets.panel.Ticket = function (config) {
 Ext.extend(Tickets.panel.Ticket, MODx.panel.Resource, {
 
     getFields: function (config) {
-        var fields = [];
-        var originals = MODx.panel.Resource.prototype.getFields.call(this, config);
-        for (var i in originals) {
+        const fields = [];
+        const originals = MODx.panel.Resource.prototype.getFields.call(this, config);
+        for (const i in originals) {
             if (!originals.hasOwnProperty(i)) {
                 continue;
             }
-            var item = originals[i];
+            const item = originals[i];
 
-            var tabs = [];
+            const tabs = [];
             if (item.id == 'modx-resource-tabs') {
                 item.stateful = true;
                 item.stateId = 'tickets-' + config.mode + '-tabpanel';
@@ -24,11 +24,11 @@ Ext.extend(Tickets.panel.Ticket, MODx.panel.Resource, {
                 item.getState = function () {
                     return {activeTab: this.items.indexOf(this.getActiveTab())};
                 };
-                for (var i2 in item.items) {
+                for (const i2 in item.items) {
                     if (!item.items.hasOwnProperty(i2)) {
                         continue;
                     }
-                    var tab = item.items[i2];
+                    const tab = item.items[i2];
                     if (tab.id == 'modx-resource-settings') {
                         tab.items = this.getMainFields(config);
                         tab.labelAlign = 'top';
@@ -57,7 +57,7 @@ Ext.extend(Tickets.panel.Ticket, MODx.panel.Resource, {
 
     getMainLeftFields: function (config) {
         config = config || {record: {}};
-        var mlf = [{
+        const mlf = [{
             xtype: 'textfield',
             fieldLabel: _('resource_pagetitle') + '<span class="required">*</span>',
             description: '<b>[[*pagetitle]]</b><br />' + _('resource_pagetitle_help'),
@@ -70,7 +70,7 @@ Ext.extend(Tickets.panel.Ticket, MODx.panel.Resource, {
             listeners: {
                 'keyup': {
                     scope: this, fn: function (f) {
-                        var title = Ext.util.Format.stripTags(f.getValue());
+                        const title = Ext.util.Format.stripTags(f.getValue());
                         Ext.getCmp('modx-resource-header').getEl().update('<h2>' + title + '</h2>');
                     }
                 }
@@ -107,7 +107,7 @@ Ext.extend(Tickets.panel.Ticket, MODx.panel.Resource, {
             value: config.record.introtext || ''
         });
 
-        var ct = this.getContentField(config);
+        const ct = this.getContentField(config);
         if (ct) {
             mlf.push(ct);
         }
@@ -293,8 +293,8 @@ Ext.extend(Tickets.panel.Ticket, MODx.panel.Resource, {
     },
 
     getCheckboxes: function (config) {
-        var items = [];
-        var tmp = {
+        const items = [];
+        const tmp = {
             searchable: {},
             disable_jevix: {
                 name: 'properties[disable_jevix]',
@@ -331,7 +331,7 @@ Ext.extend(Tickets.panel.Ticket, MODx.panel.Resource, {
             },
         };
 
-        for (var i in tmp) {
+        for (const i in tmp) {
             if (tmp.hasOwnProperty(i)) {
                 items.push(Ext.apply({
                         xtype: 'xcheckbox',
@@ -347,7 +347,7 @@ Ext.extend(Tickets.panel.Ticket, MODx.panel.Resource, {
             }
         }
 
-        var fields = [{
+        const fields = [{
             xtype: 'checkboxgroup',
             columns: 2,
             items: items
@@ -382,7 +382,7 @@ Ext.extend(Tickets.panel.Ticket, MODx.panel.Resource, {
                             listeners: {
                                 success: {
                                     fn: function (r) {
-                                        var count = r.object && r.object.count ? parseInt(r.object.count, 10) : 0;
+                                        const count = r.object && r.object.count ? parseInt(r.object.count, 10) : 0;
                                         if (count) {
                                             tab.setTitle(_('comments') + ' (' + count + ')');
                                         }
