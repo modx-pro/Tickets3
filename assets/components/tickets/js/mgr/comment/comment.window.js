@@ -1,6 +1,24 @@
 Tickets.window.CreateComment = function (config) {
     config = config || {};
 
+    // Merge RTE listeners into any caller-provided ones (the
+    // grids pass a success listener; applyIf would not merge).
+    config.listeners = Ext.applyIf(config.listeners || {}, {
+        show: function () {
+            if (MODx.config && MODx.config.use_editor && MODx.loadRTE) {
+                try {
+                    MODx.loadRTE('tickets-comment-text');
+                } catch (e) {}
+            }
+        },
+        beforehide: function () {
+            if (MODx.unloadRTE) {
+                try {
+                    MODx.unloadRTE('tickets-comment-text');
+                } catch (e) {}
+            }
+        },
+    });
     Ext.applyIf(config, {
         title: _('ticket_comment_create'),
         url: Tickets.config.connector_url,
@@ -38,6 +56,8 @@ Ext.extend(Tickets.window.CreateComment, MODx.Window, {
             xtype: 'textarea',
             fieldLabel: _('comment'),
             name: 'text',
+            id: 'tickets-comment-text',
+            cls: 'richtext',
             anchor: is_reply
                 ? '99% -140'
                 : '99% -0',
@@ -76,6 +96,8 @@ Ext.extend(Tickets.window.UpdateComment, Tickets.window.CreateComment, {
             xtype: 'textarea',
             fieldLabel: _('comment'),
             name: 'text',
+            id: 'tickets-comment-text',
+            cls: 'richtext',
             anchor: '99% -210'
         }, {
             items: [{

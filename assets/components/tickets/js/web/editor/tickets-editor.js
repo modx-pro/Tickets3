@@ -115,13 +115,96 @@
      * @param {Object} answers - collected token answers (mutated)
      * @param {Function} onDone - called with the completed answers map
      */
-    function showPrompt(editor, prompts, index, answers, onDone) {
+    /**
+     * Uploads a picked file through the surrounding ticket/comment
+     * form file endpoint and resolves the public URL from the
+     * returned file template HTML (img src preferred, else the
+     * file link href).
+     * @param {Object} editor
+     * @param {File} file
+     * @returns {Promise<string|null>}
+     */
+    function uploadPromptFile(editor, file) {
+        const form = editor.textarea.closest ? editor.textarea.closest('form') : null;
+        const config = window.TicketsConfig || {};
+        if (!form || !config.actionUrl) {
+            return Promise.resolve(null);
+        }
+        const container = form.querySelector('[data-upload-container]');
+        let action = container && container.dataset.uploadAction ? container.dataset.uploadAction : '';
+        const tidInput = form.querySelector('[name="tid"]') || form.querySelector('[name="id"]');
+        if (!action) {
+            action = form.querySelector('[name="thread"]') ? 'comment/file/upload' : 'ticket/file/upload';
+        }
+        const body = new FormData();
+        body.append('file', file);
+        body.append('action', action);
+        if (tidInput) {
+            body.append('tid', tidInput.value || 0);
+        }
+        const formKeyInput = form.querySelector('[name="form_key"]');
+        if (formKeyInput) {
+            body.append('form_key', formKeyInput.value);
+        }
+        if (config.csrfToken) {
+            body.append('csrf_token', config.csrfToken);
+        }
+        if (config.ctx) {
+            body.append('ctx', config.ctx);
+        }
+        return fetch(config.actionUrl, {
+            method: 'POST',
+            body: body,
+            credentials: 'same-origin',
+            headers: {'X-Requested-With': 'XMLHttpRequest'}
+        }).then(function (response) {
+            return response.text();
+        }).then(function (text) {
+            let parsed;
+            try {
+                parsed = JSON.parse(text);
+            } catch (e) {
+                return null;
+            }
+            if (!parsed || !parsed.success) {
+                if (window.Tickets && Tickets.Message) {
+                    Tickets.Message.error((parsed && parsed.message) || '');
+                }
+                return null;
+            }
+            const holder = document.createElement('div');
+            holder.innerHTML = String(parsed.data || '');
+            const img = holder.querySelector('img');
+            let url = img && img.getAttribute('src') ? img.getAttribute('src') : null;
+            if (!url) {
+                const link = holder.querySelector('a[href]');
+                url = link ? link.getAttribute('href') : null;
+            }
+            return url ? new URL(url, window.location.href).href : null;
+        }).catch(function () {
+            return null;
+        });
+    }
+
+    function showPrompt(editor, prompts, index, answers, onDone, button) {
         const current = prompts[index];
         const popover = editor.popover;
         popover.querySelector('[data-prompt-label]').textContent = current.label;
         const input = popover.querySelector('[data-prompt-input]');
         input.value = current.value;
         popover.hidden = false;
+        // Image prompts (Picture button / Source label) also get
+        // a file picker uploading through the form file endpoint,
+        // so an image does not have to be hosted elsewhere first.
+        const isImagePrompt = !!button && ((button.className || '').indexOf('btn-picture') >= 0
+            || /source|image|picture/i.test(current.label || ''));
+        const browseButton = popover.querySelector('[data-prompt-browse]');
+        const fileInput = popover.querySelector('[data-prompt-file]');
+        if (browseButton && fileInput) {
+            const display = isImagePrompt ? '' : 'none';
+            browseButton.style.display = display;
+            fileInput.style.display = 'none';
+        }
         const okButton = popover.querySelector('[data-action="prompt-ok"]');
         input.focus();
         input.select();
@@ -131,13 +214,19 @@
             okButton.removeEventListener('click', onOk);
             cancelButton.removeEventListener('click', onCancel);
             input.removeEventListener('keydown', onKeydown);
+            if (browseButton) {
+                browseButton.removeEventListener('click', onBrowse);
+            }
+            if (fileInput) {
+                fileInput.removeEventListener('change', onFileChange);
+            }
             if (!confirmed) {
                 editor.textarea.focus();
                 return;
             }
             answers[current.token] = input.value;
             if (index + 1 < prompts.length) {
-                showPrompt(editor, prompts, index + 1, answers, onDone);
+                showPrompt(editor, prompts, index + 1, answers, onDone, button);
             } else {
                 onDone(answers);
             }
@@ -158,6 +247,30 @@
                 finish(false);
             }
         };
+        const onBrowse = function () {
+            if (fileInput) {
+                fileInput.click();
+            }
+        };
+        const onFileChange = function () {
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) {
+                return;
+            }
+            uploadPromptFile(editor, file).then(function (url) {
+                if (url) {
+                    input.value = url;
+                    input.focus();
+                }
+                fileInput.value = '';
+            });
+        };
+        if (browseButton) {
+            browseButton.addEventListener('click', onBrowse);
+        }
+        if (fileInput) {
+            fileInput.addEventListener('change', onFileChange);
+        }
         okButton.addEventListener('click', onOk);
         cancelButton.addEventListener('click', onCancel);
         input.addEventListener('keydown', onKeydown);
@@ -229,7 +342,7 @@
         };
 
         if (prompts.length) {
-            showPrompt(editor, prompts, 0, {}, run);
+            showPrompt(editor, prompts, 0, {}, run, button);
         } else {
             run({});
         }
@@ -273,6 +386,8 @@
         const promptInputId = 'tickets-editor-prompt-input-' + Math.floor(Math.random() * 1e9);
         popover.innerHTML = '<label class="editor__prompt-label" data-prompt-label for="' + promptInputId + '"></label> ' +
             '<input type="text" id="' + promptInputId + '" class="editor__prompt-input" data-prompt-input> ' +
+            '<button type="button" class="editor__prompt-browse" data-prompt-browse style="display:none">' + (labels.file_select || 'Upload file') + '</button> ' +
+            '<input type="file" data-prompt-file accept="image/*" style="display:none"> ' +
             '<button type="button" class="editor__prompt-ok" data-action="prompt-ok">' + (labels.ok || 'OK') + '</button> ' +
             '<button type="button" class="editor__prompt-cancel" data-action="prompt-cancel">' + (labels.cancel || 'Отмена') + '</button>';
         wrapper.appendChild(popover);

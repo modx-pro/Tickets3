@@ -146,6 +146,7 @@ class Tickets
                     'toolbar' => $this->modx->lexicon('tickets_editor_toolbar'),
                     'ok' => $this->modx->lexicon('tickets_editor_ok'),
                     'cancel' => $this->modx->lexicon('tickets_editor_cancel'),
+                    'file_select' => $this->modx->lexicon('ticket_file_select'),
                 ),
             );
             $this->modx->regClientStartupScript('<script type="text/javascript">if (typeof TicketsConfig == "undefined")  {TicketsConfig=' . json_encode($config_js) . ';} else {MergeConfig=' . json_encode($config_js) . '; for (var attrname in MergeConfig) { TicketsConfig[attrname] = MergeConfig[attrname]; }}</script>',

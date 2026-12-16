@@ -276,10 +276,30 @@ document.addEventListener('click', function (event) {
         return;
     }
     text.focus();
-    if (TicketsConfig.enable_editor > 0 && window.TicketsEditor) {
-        TicketsEditor.insert(text, template);
-    } else if (window.TicketsEditor) {
-        TicketsEditor.insertAtCaret(text, template);
+    // External rich editors attached by the site (CKEditor /
+    // TinyMCE on the same textarea, built-in editor disabled):
+    // insert into the editor instance instead of the textarea.
+    let insertedExternal = false;
+    try {
+        if (!text._ticketsEditor && window.CKEDITOR && CKEDITOR.instances && CKEDITOR.instances[text.id]) {
+            CKEDITOR.instances[text.id].insertHtml(template);
+            insertedExternal = true;
+        } else if (!text._ticketsEditor && window.tinymce && typeof window.tinymce.get === 'function' && window.tinymce.get(text.id)) {
+            const tiny = window.tinymce.get(text.id);
+            if (typeof tiny.execCommand === 'function') {
+                tiny.execCommand('mceInsertContent', false, template);
+            } else if (typeof tiny.insertContent === 'function') {
+                tiny.insertContent(template);
+            }
+            insertedExternal = true;
+        }
+    } catch (e) {}
+    if (!insertedExternal) {
+        if (TicketsConfig.enable_editor > 0 && window.TicketsEditor) {
+            TicketsEditor.insert(text, template);
+        } else if (window.TicketsEditor) {
+            TicketsEditor.insertAtCaret(text, template);
+        }
     }
     event.preventDefault();
 });
