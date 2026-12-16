@@ -29,6 +29,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - `forms.reply()` вставлял форму через `form.parentNode` вместо родителя блока действий — `NotFoundError` при ответе на комментарий.
 - Загрузка файлов на фронте была сломана в vanilla-порте: `FileUploaded` использовал необъявленную переменную `uploader`, а `Init` падал на `classList` элемента, который plupload заменяет своим объектом; плюс Fenom не рендерит `{$description|escape}` для `NULL`, и чанк файла отдавался сырым текстом. Теперь элементы резолвятся по `data-upload-*`, null-значения нормализуются в `decorateFileItem()`.
 - Панель обновления тредов (tpanel) никогда не показывалась: CSS прячет панель, а JS снимал инлайн-стиль вместо `display: block`.
+- В менеджере убран Bootstrap 3 (`bootstrap.buttons.css`): его глобальные `.btn` спорили со стилями MODX 3 на страницах Tickets. Кнопкам действий в гридах оставлены минимальные scoped-стили в `tickets.css`; иконки `reply`/`power-off` рендерятся весом 900 (в FA5 Free Regular этих глифов нет — кнопки были пустыми).
 - Иконка меню Tickets в менеджере использовала несуществующий класс `icon-comments-0` (теперь `icon-comments`).
 - MySQL 8 `ONLY_FULL_GROUP_BY`: листинги `TicketComments`, `getTickets`, `getComments` группируются по PK при агрегатах `MAX(Star.id)`/`MAX(Thread.id)`.
 - `Thread\Get` больше не выбирает только `raw/email/ip` (exclude-режим `getSelectColumns`) и сортирует по квалифицированному PK — устранена утечка скрытых полей и пустой список.

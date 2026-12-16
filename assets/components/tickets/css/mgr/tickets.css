@@ -30,10 +30,50 @@ ul.tickets-row-actions li {
 }
 
 ul.tickets-row-actions .btn {
+	display: inline-block;
+	margin-bottom: 0;
+	font-weight: normal;
+	text-align: center;
+	vertical-align: middle;
+	cursor: pointer;
+	background-image: none;
+	border: 1px solid #ccc;
+	background-color: #fff;
+	color: #333;
+	white-space: nowrap;
 	padding: 5px;
 	margin-right: 2px;
 	min-width: 26px;
 	font-size: inherit;
+	line-height: 1.42857143;
+	border-radius: 4px;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+}
+
+ul.tickets-row-actions .btn:hover,
+ul.tickets-row-actions .btn:focus {
+	color: #333;
+	background-color: #ebebeb;
+	border-color: #adadad;
+	text-decoration: none;
+}
+
+ul.tickets-row-actions .btn:active {
+	outline: 0;
+	background-image: none;
+	-webkit-box-shadow: inset 0 3px 5px rgba(0, 0, 0, .125);
+	box-shadow: inset 0 3px 5px rgba(0, 0, 0, .125);
+}
+
+/* Some action icons (reply, power-off) exist only in the Solid
+   Font Awesome 5 Free set; buttons inherit weight 400, which made
+   those glyphs render as empty boxes. */
+ul.tickets-row-actions .btn:before,
+.x-menu-item-text .icon:before {
+	font-weight: 900;
 }
 
 .tickets-grid-row-disabled {
