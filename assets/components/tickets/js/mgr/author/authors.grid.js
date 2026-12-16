@@ -154,11 +154,15 @@ Ext.extend(Tickets.grid.Authors, MODx.grid.Grid, {
             if (!add.hasOwnProperty(i)) {
                 continue;
             }
+            // Two-icon headers (and the default-sorted rating
+            // column with its sort arrow) overflow a 35px column
+            // and get clipped in the grid header.
+            const headerIcons = ((add[i].header || '').match(/<i /g) || []).length;
             columns.push(Ext.apply({
                     header: _('ticket_author_' + i),
                     tooltip: _('ticket_author_' + i),
                     dataIndex: i,
-                    width: 35,
+                    width: (headerIcons > 1 || i === 'rating') ? 64 : 35,
                     sortable: true,
                 },
                 add[i]
@@ -171,6 +175,9 @@ Ext.extend(Tickets.grid.Authors, MODx.grid.Grid, {
     getTopBar: function () {
         return [{
             text: '<i class="icon icon-refresh"></i> ' + _('ticket_authors_rebuild'),
+            // Explicit width: Ext auto-measures the button before
+            // the icon font loads, clipping the trailing text.
+            width: 220,
             handler: this.rebuildRating,
             scope: this,
         }, '->', {
@@ -194,6 +201,20 @@ Ext.extend(Tickets.grid.Authors, MODx.grid.Grid, {
 
     getListeners: function () {
         return {};
+    },
+
+    _getSelectedIds: function () {
+        const ids = [];
+        const selected = this.getSelectionModel().getSelections();
+
+        for (const i in selected) {
+            if (!selected.hasOwnProperty(i)) {
+                continue;
+            }
+            ids.push(selected[i]['id']);
+        }
+
+        return ids;
     },
 
     getMenu: function (grid, rowIndex) {
