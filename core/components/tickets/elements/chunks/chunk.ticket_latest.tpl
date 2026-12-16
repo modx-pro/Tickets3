@@ -1,13 +1,13 @@
-<div class="tickets-latest-row">
-    <span class="user"><i class="glyphicon glyphicon-user"></i> {$fullname}</span> <span
-            class="date">{$date_ago}</span>
+<div class="latest-item">
+    <span class="latest-item__user"><i class="glyphicon glyphicon-user"></i> {$fullname}</span> <span
+            class="latest-item__date">{$date_ago}</span>
     <br/>
-    <span class="section">
+    <span class="latest-item__section">
         <i class="glyphicon glyphicon-folder-open"></i> <a href="[[~[[+section.id]]]]">[[+section.pagetitle]]</a> <span
-                class="arrow">&rarr;</span>
+                class="latest-item__arrow">&rarr;</span>
     </span>
-    <span class="ticket">
+    <span class="latest-item__ticket">
         <a href="[[~{$id}]]">{$pagetitle}</a>
     </span>
-    <nobr><a href="[[~{$id}]][[+comments_anchor:default=`#comments`]]"><i class="glyphicon glyphicon-comment"></i> <span class="comments">{$comments}</span></a></nobr>
+    <nobr><a href="[[~{$id}]][[+comments_anchor:default=`#comments`]]"><i class="glyphicon glyphicon-comment"></i> <span class="latest-item__comments">{$comments}</span></a></nobr>
 </div>

@@ -15,12 +15,20 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
+- Фронтенд-разметка переписана на BEM: блоки `comment`, `vote`, `star`, `ticket-item`, `ticket-meta`, `section-item`, `latest-item`, `subscribe`, `ticket-form`, `comment-form`, `upload`/`file`, `tpanel`, `messages`, `editor`; суффиксы модификаторов и HTML-фрагменты для голосований, звёзд и captcha отдаёт PHP (`decorateVoteStar()`, `decorateFileItem()`), JS-хуки переведены с классов на `data-*` атрибуты (`data-action`, `data-vote-target`, `data-star-target`, `data-comment-*`, `data-upload-*`, `data-preview-placeholder` и др.). Кастомные чанки/CSS сайтов под старые классы (`ticket-comment-*`, `ticket-rating`, `ticket-star`) потребуется обновить.
 - Чанки конвертированы под Fenom: простые плейсхолдеры `[[+field]]` → `{$field}`, `[[+field:htmlent]]` → `{$field|escape}`; точечные плейсхолдеры, `[[%lexicon]]` и условные модификаторы остаются на поддерживаемом parser-fallback.
 - `Ticket Delete/Undelete` на фронтенде сохраняют прежнее правило автора/удалившего поверх core-процессоров MODX 3; `section/create|update` и `ticket/create|update` используют MODX 3 Resource-процессоры с закреплённым `getInstance()`.
 - Загрузка файлов: процессор больше не оставляет колонку `thumb` записи файла незаполненной — на строгом MySQL 8 insert без неё падал, и файл не сохранялся в БД, хотя интерфейс рапортовал успешную загрузку (#281).
 
 ### Fixed
 
+- Голосование и звёзды на фронте не работали: JS слушал `.ticket-comment-rating.active > .vote`, а чанки печатали `ticket-comment-rating1` (bool-плейсхолдеры Fenom превращает в `1`), кнопок `.star` в разметке не было вовсе. Теперь единый делегат `[data-action="vote"|"star"]`, состояние — модификаторы `vote--active|--inactive`, `star__button--stared|--unstared`.
+- Гостевые комментарии получали класс `ticket-comment-body1` вместо гостевого модификатора (автор не красился в серый); теперь `comment--guest`.
+- Join-условия с FQCN в двойных кавычках (`Total.class = "tickets\Model\Ticket"`): MySQL съедал обратные слэши, join никогда не матчился — `getTickets`/`getComments`/`getTicketsSections` показывали пустые comments/views/rating/stars, а `TicketAuthor` считал статистику по пустым join'ам. Слэши экранированы для SQL; заодно исправлены JS-строки `classKey` в обработчиках дерева менеджера.
+- Чекбокс подписки на тред в чанке комментариев печатал `1` вместо `checked` (bool в `{$subscribed}`) и рассинхронизировался с сервером.
+- `forms.reply()` вставлял форму через `form.parentNode` вместо родителя блока действий — `NotFoundError` при ответе на комментарий.
+- Загрузка файлов на фронте была сломана в vanilla-порте: `FileUploaded` использовал необъявленную переменную `uploader`, а `Init` падал на `classList` элемента, который plupload заменяет своим объектом; плюс Fenom не рендерит `{$description|escape}` для `NULL`, и чанк файла отдавался сырым текстом. Теперь элементы резолвятся по `data-upload-*`, null-значения нормализуются в `decorateFileItem()`.
+- Панель обновления тредов (tpanel) никогда не показывалась: CSS прячет панель, а JS снимал инлайн-стиль вместо `display: block`.
 - Иконка меню Tickets в менеджере использовала несуществующий класс `icon-comments-0` (теперь `icon-comments`).
 - MySQL 8 `ONLY_FULL_GROUP_BY`: листинги `TicketComments`, `getTickets`, `getComments` группируются по PK при агрегатах `MAX(Star.id)`/`MAX(Thread.id)`.
 - `Thread\Get` больше не выбирает только `raw/email/ip` (exclude-режим `getSelectColumns`) и сортирует по квалифицированному PK — устранена утечка скрытых полей и пустой список.

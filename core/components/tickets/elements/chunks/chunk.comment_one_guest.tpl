@@ -1,35 +1,32 @@
-<li class="ticket-comment" id="comment-{$id}">
-    <div class="ticket-comment-body{$bad}">
-        <div class="ticket-comment-header">
-            <div class="ticket-comment-dot-wrapper">
-                <div class="ticket-comment-dot"></div>
+<li class="comment{$guest}" id="comment-{$id}" data-comment-id="{$id}" data-id="{$id}">
+    <div class="comment__body{$bad_class}" data-comment-body>
+        <div class="comment__header">
+            <div class="comment__dot-wrapper">
+                <div class="comment__dot"></div>
             </div>
-            <img src="{$avatar}" class="ticket-avatar" alt=""/>
-            <span class="ticket-comment-author">{$fullname|escape}</span>
-            <span class="ticket-comment-createdon">{$date_ago}</span>
-            <span class="ticket-comment-link"><a href="{$url}#comment-{$id}">#</a></span>
+            <img src="{$avatar}" class="comment__avatar" alt=""/>
+            <span class="comment__author">{$fullname|escape}</span>
+            <span class="comment__date">{$date_ago}</span>{$edited_mark}
+            <span class="comment__link"><a href="{$url}#comment-{$id}">#</a></span>
 
-            {$has_parent}
-            <span class="ticket-comment-down"><button type="button" data-child="" aria-label="&darr;">&darr;</button></span>
+            {$parent_link}
+            <span class="comment__down" data-comment-down><button type="button" data-action="goto-child" data-child="" aria-label="&darr;">&darr;</button></span>
 
-            <span class="ticket-comment-rating inactive">
-                <span class="rating{$rating_positive}{$rating_negative}">
+            <span class="vote comment__vote vote--inactive" data-vote-target="comment">
+                <span class="vote__value{$vote_value_class}" data-vote-value>
                     {$rating}
                 </span>
-                <span class="plus" title="[[%ticket_like]]">
+                <span class="vote__button vote__button--plus" title="[[%ticket_like]]">
                     <i class="glyphicon glyphicon-arrow-up"></i>
                 </span>
-                <span class="minus" title="[[%ticket_dislike]]">
+                <span class="vote__button vote__button--minus" title="[[%ticket_dislike]]">
                     <i class="glyphicon glyphicon-arrow-down"></i>
                 </span>
             </span>
         </div>
-        <div class="ticket-comment-text">
+        <div class="comment__text">
             {$text}
         </div>
     </div>
-    <ol class="comments-list">{$children}</ol>
+    <ol class="comment__children" data-comment-children>{$children}</ol>
 </li>
-<!--tickets_rating_positive  positive-->
-<!--tickets_rating_negative  negative-->
-<!--tickets_has_parent <span class="ticket-comment-up"><a href="{$url}#comment-{$parent}" data-id="{$id}" data-parent="{$parent}">&uarr;</a></span>-->

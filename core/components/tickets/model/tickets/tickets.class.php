@@ -900,6 +900,7 @@ class Tickets
                 $item = $item->toArray();
                 $item['size'] = round($item['size'] / 1024, 2);
                 $item['new'] = empty($item['parent']);
+                $item = $this->decorateFileItem($item);
                 $tpl = $item['type'] == 'image'
                     ? $this->config['tplImage']
                     : $this->config['tplFile'];
@@ -1146,8 +1147,8 @@ class Tickets
         } elseif ($node['rating'] < 0) {
             $node['rating_negative'] = 1;
             $node['bad'] = $node['rating'] >= -5
-                ? ' bad bad' . abs($node['rating'])
-                : ' bad bad5';
+                ? ' comment__body--bad comment__body--bad' . abs($node['rating'])
+                : ' comment__body--bad comment__body--bad5';
         } else {
             $node['bad'] = '';
         }
@@ -1189,7 +1190,8 @@ class Tickets
         if (empty($node['fullname']) && !empty($node['name'])) {
             $node['fullname'] = $node['name'];
         }
-        $node['guest'] = empty($node['createdby']);
+        $node['guest'] = empty($node['createdby']) ? ' comment--guest' : '';
+        $node['bad_class'] = $node['bad'] ?? '';
         // --
 
         if (!empty($children) || !empty($node['has_children'])) {
@@ -1215,6 +1217,29 @@ class Tickets
             $node['comment_first_unread'] = true;
             $this->first_unread_marked[$unreadKey] = true;
         }
+
+        // BEM class suffixes and ready HTML fragments for the default
+        // chunks. The Fenom pipeline renders {$field} directly, so
+        // the legacy <!--tickets_*--> nested-chunk definitions are
+        // not expanded there; fragments are built here instead.
+        $node['comment_new_class'] = !empty($node['comment_new']) ? ' comment--new' : '';
+        $node['first_unread_mark'] = !empty($node['comment_first_unread'])
+            ? '<span id="first_unread" data-first-unread></span>'
+            : '';
+        $node['edited_mark'] = $node['comment_was_edited']
+            ? '<span class="comment__edited">(' . $this->modx->lexicon('ticket_comment_was_edited') . ')</span>'
+            : '';
+        $node['parent_link'] = '';
+        if (!empty($node['has_parent']) && !empty($node['url'])) {
+            $node['parent_link'] = '<span class="comment__up"><a href="' . $node['url'] . '#comment-' . (int)$node['parent']
+                . '" data-action="goto-parent" data-id="' . (int)$node['id'] . '" data-parent="' . (int)$node['parent'] . '">&uarr;</a></span>';
+        }
+        $node['edit_button'] = '';
+        if (!empty($node['comment_edit_link'])) {
+            $node['edit_button'] = '<button type="button" class="comment__edit" data-action="edit">'
+                . $this->modx->lexicon('ticket_comment_edit') . '</button>';
+        }
+        $node = $this->decorateVoteStar($node, 'comment');
 
         return $this->getChunk($tpl, $node, $this->config['fastMode']);
     }
@@ -1243,6 +1268,93 @@ class Tickets
 
             return $data;
         }
+    }
+
+
+    /**
+     * Adds BEM class-suffix placeholders and ready HTML fragments
+     * for the vote/star controls of a comment or a ticket row.
+     * Legacy boolean placeholders (can_vote, stared, ...) are kept
+     * for custom chunks; the default chunks use the *_class
+     * suffixes, {$star_button} and {$vote_middle} fragments, and
+     * data-* attributes as JS hooks.
+     *
+     * @param array $data Row placeholders (can_vote/cant_vote/
+     *                    voted_plus/voted_minus/rating_positive/
+     *                    rating_negative/can_star/stared/id/rating)
+     * @param string $target 'comment' or 'ticket'
+     *
+     * @return array
+     */
+    public function decorateVoteStar(array $data, $target = 'ticket')
+    {
+        $canVote = !empty($data['can_vote']);
+        $cantVote = !empty($data['cant_vote']);
+        $data['vote_class'] = $canVote ? ' vote--active' : ($cantVote ? ' vote--inactive' : '');
+        $data['vote_value_class'] = !empty($data['rating_positive'])
+            ? ' vote__value--positive'
+            : (!empty($data['rating_negative']) ? ' vote__value--negative' : '');
+        $data['voted_plus_class'] = !empty($data['voted_plus']) ? ' vote__button--voted' : '';
+        $data['voted_minus_class'] = !empty($data['voted_minus']) ? ' vote__button--voted' : '';
+        $data['star_class'] = !empty($data['can_star']) ? ' star--active' : '';
+        $data['star_button'] = '';
+        if (!empty($data['can_star'])) {
+            $stared = !empty($data['stared']);
+            $data['star_button'] = '<button type="button" class="star__button star__button--' . ($stared ? 'stared' : 'unstared')
+                . '" data-action="star" data-state="' . ($stared ? 'stared' : 'unstared') . '" data-id="' . (int)($data['id'] ?? 0)
+                . '" aria-label="' . htmlspecialchars($this->modx->lexicon('ticket_author_stars'), ENT_QUOTES, 'UTF-8')
+                . '"><i class="glyphicon glyphicon-star"></i></button>';
+        }
+        // Middle element of a ticket vote control: the refrain
+        // button while voting is allowed, the rating value
+        // afterwards. CSS shows/hides both by vote--active.
+        $ratingTitle = $this->modx->lexicon('ticket_rating_total') . ' ' . (int)($data['rating_total'] ?? 0)
+            . ': ↑' . (int)($data['rating_plus'] ?? 0) . ' ' . $this->modx->lexicon('ticket_rating_and')
+            . ' ↓' . (int)($data['rating_minus'] ?? 0);
+        $data['vote_title'] = $ratingTitle;
+        if ($canVote) {
+            $data['vote_middle'] = '<button type="button" class="vote__button vote__button--refrain" data-action="vote" data-value="0" data-id="'
+                . (int)($data['id'] ?? 0) . '" title="' . htmlspecialchars($this->modx->lexicon('ticket_refrain'), ENT_QUOTES, 'UTF-8')
+                . '" aria-label="' . htmlspecialchars($this->modx->lexicon('ticket_refrain'), ENT_QUOTES, 'UTF-8')
+                . '"><i class="glyphicon glyphicon-minus"></i></button>';
+        } else {
+            $data['vote_middle'] = '<span class="vote__value' . $data['vote_value_class'] . '" data-vote-value title="'
+                . htmlspecialchars($ratingTitle, ENT_QUOTES, 'UTF-8') . '">' . ($data['rating'] ?? 0) . '</span>';
+        }
+
+        return $data;
+    }
+
+
+    /**
+     * Adds BEM class suffix and preview fragment to a file item
+     * row rendered by the form file/image chunks.
+     *
+     * @param array $item File row (deleted/new/thumb/file/name)
+     *
+     * @return array
+     */
+    public function decorateFileItem(array $item)
+    {
+        // Fenom cannot render {$field|escape} for null values (the
+        // whole chunk falls back to raw template text), and file
+        // rows carry NULL description/thumb by default.
+        foreach ($item as $key => $value) {
+            if ($value === null) {
+                $item[$key] = '';
+            }
+        }
+        $item['file_class'] = (!empty($item['deleted']) ? ' file--deleted' : '')
+            . (!empty($item['new']) ? ' file--new' : '');
+        if (!empty($item['thumb'])) {
+            $item['file_preview'] = '<img src="' . htmlspecialchars($item['thumb'], ENT_QUOTES, 'UTF-8')
+                . '" class="file__image" data-file-image alt="'
+                . htmlspecialchars($item['description'] ?? '', ENT_QUOTES, 'UTF-8') . '"/>';
+        } else {
+            $item['file_preview'] = htmlspecialchars($item['file'] ?? ($item['name'] ?? ''), ENT_QUOTES, 'UTF-8');
+        }
+
+        return $item;
     }
 
 
@@ -1884,6 +1996,7 @@ class Tickets
         $file = $response->getObject();
         $file['size'] = round($file['size'] / 1024, 2);
         $file['new'] = empty($file['new']);
+        $file = $this->decorateFileItem($file);
 
         $tpl = $file['type'] == 'image'
             ? $this->config['tplImage']
@@ -1918,6 +2031,7 @@ class Tickets
         $file = $response->getObject();
         $file['size'] = round($file['size'] / 1024, 2);
         $file['new'] = empty($file['new']);
+        $file = $this->decorateFileItem($file);
 
         $tpl = $file['type'] == 'image'
             ? $this->config['tplImage']

@@ -1,39 +1,28 @@
-<div class="ticket-comment-row ticket-comment" id="comment-{$id}" data-id="{$id}">
-    <div class="ticket-comment-body{$guest}">
-        <div class="ticket-comment-header">
-            <img src="{$avatar}" class="ticket-avatar" alt=""/>
-            <span class="ticket-comment-author">{$fullname|escape}</span>
-            <span class="ticket-comment-createdon">{$date_ago}</span>{$comment_was_edited}
-            <span class="ticket-comment-link"><a href="{$url}#comment-{$id}">#</a></span>
-            <span class="ticket-comment-star{$can_star}">{$stared}{$unstared}</span>
+<div class="comment comment--row{$comment_new_class}{$guest}" id="comment-{$id}" data-comment-id="{$id}" data-id="{$id}">
+    <div class="comment__body{$bad_class}" data-comment-body>
+        <div class="comment__header">
+            <img src="{$avatar}" class="comment__avatar" alt=""/>
+            <span class="comment__author">{$fullname|escape}</span>
+            <span class="comment__date">{$date_ago}</span>{$edited_mark}
+            <span class="comment__link"><a href="{$url}#comment-{$id}">#</a></span>
+            <span class="star comment__star{$star_class}" data-star-target="comment">{$star_button}</span>
 
-            <span class="ticket-comment-rating{$can_vote}{$cant_vote}">
-                <span class="rating{$rating_positive}{$rating_negative}"
+            <span class="vote comment__vote{$vote_class}" data-vote-target="comment" data-id="{$id}">
+                <span class="vote__value{$vote_value_class}" data-vote-value
                       title="[[%ticket_rating_total]] {$rating_total}: ↑{$rating_plus} [[%ticket_rating_and]] ↓{$rating_minus}">{$rating}</span>
-                <button type="button" class="vote plus{$voted_plus}" title="[[%ticket_like]]" aria-label="[[%ticket_like]]"><i
+                <button type="button" class="vote__button vote__button--plus{$voted_plus_class}" data-action="vote" data-value="1" data-id="{$id}" title="[[%ticket_like]]" aria-label="[[%ticket_like]]"><i
                             class="glyphicon glyphicon-arrow-up"></i></button>
-                <button type="button" class="vote minus{$voted_minus}" title="[[%ticket_dislike]]" aria-label="[[%ticket_dislike]]"><i
+                <button type="button" class="vote__button vote__button--minus{$voted_minus_class}" data-action="vote" data-value="-1" data-id="{$id}" title="[[%ticket_dislike]]" aria-label="[[%ticket_dislike]]"><i
                             class="glyphicon glyphicon-arrow-down"></i></button>
             </span>
         </div>
-        <div class="ticket-comment-text">
+        <div class="comment__text">
             {$text}
         </div>
     </div>
 
-    <a href="[[~[[+section.id]]]]" class="ticket-comment-section"><i class="glyphicon glyphicon-folder-open"></i>
+    <a href="[[~[[+section.id]]]]" class="comment__section"><i class="glyphicon glyphicon-folder-open"></i>
         [[+section.pagetitle]]</a> &rarr;
-    <a href="[[~[[+ticket.id]]]]" class="ticket-comment-ticket">[[+ticket.pagetitle]]</a> &nbsp;
-    <span class="ticket-comment-comments"><i class="glyphicon glyphicon-comment"></i> {$comments}</span>
+    <a href="[[~[[+ticket.id]]]]" class="comment__ticket">[[+ticket.pagetitle]]</a> &nbsp;
+    <span class="comment__comments-count"><i class="glyphicon glyphicon-comment"></i> {$comments}</span>
 </div>
-<!--tickets_comment_was_edited <span class="ticket-comment-edited">([[%ticket_comment_was_edited]])</span>-->
-<!--tickets_can_vote  active-->
-<!--tickets_cant_vote  inactive-->
-<!--tickets_rating_positive  positive-->
-<!--tickets_rating_negative  negative-->
-<!--tickets_voted_plus  voted-->
-<!--tickets_voted_minus  voted-->
-<!--tickets_guest  ticket-comment-guest-->
-<!--tickets_can_star  active-->
-<!--tickets_stared <button type="button" class="stared star" aria-label="[[%ticket_author_stars]]"><i class="glyphicon glyphicon-star"></i></button>-->
-<!--tickets_unstared <button type="button" class="unstared star" aria-label="[[%ticket_author_stars]]"><i class="glyphicon glyphicon-star"></i></button>-->

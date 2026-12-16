@@ -1,22 +1,22 @@
-.markItUp * {margin:0px; padding:0px;outline:none;}
-.markItUp a:link,.markItUp a:visited {color:#000;text-decoration:none;}
-.markItUp  {margin:5px 0;}
-.markItUpContainer  {font:11px Verdana, Arial, Helvetica, sans-serif;}
-.markItUpFooter {width:100%;}
-.markItUpHeader {display: block; float:left; width:100%;}
-.markItUpHeader ul li {
+.editor * {margin:0px; padding:0px;outline:none;}
+.editor a:link,.editor a:visited {color:#000;text-decoration:none;}
+.editor  {margin:5px 0;}
+.editor__container  {font:11px Verdana, Arial, Helvetica, sans-serif;}
+.editor__footer {width:100%;}
+.editor__toolbar {display: block; float:left; width:100%;}
+.editor__toolbar ul li {
 	list-style:none;
 	float:left;
 	position:relative;
 }
-.markItUpHeader ul .markItUpSeparator {
+.editor__toolbar ul .editor__separator {
 	margin:0 10px;
 	width:1px;
 	height:18px;
 	overflow:hidden;
 	background-color:#CCC;
 }
-.markItUpHeader ul a, .markItUpHeader ul button {
+.editor__toolbar ul a, .editor__toolbar ul button {
 	display:block;
 	background-image:url(editor.png);
 	width:20px;
@@ -30,22 +30,22 @@
 only screen and (-moz-min-device-pixel-ratio: 1.5),
 only screen and (-o-min-device-pixel-ratio: 3/2),
 only screen and (min-device-pixel-ratio: 1.5) {
-	.markItUpHeader ul a, .markItUpHeader ul button {
+	.editor__toolbar ul a, .editor__toolbar ul button {
 		background-image: url(editor2x.png);
 	}
 }
-.markItUp .btn-bold a, .markItUp .btn-bold button {background-position: 0px 0px;}
-.markItUp .btn-italic a, .markItUp .btn-italic button {background-position: -20px 0px;}
-.markItUp .btn-underline a, .markItUp .btn-underline button {background-position: -40px 0px;}
-.markItUp .btn-stroke a, .markItUp .btn-stroke button {background-position: -60px 0px;}
-.markItUp .btn-bulleted a, .markItUp .btn-bulleted button {background-position: -80px 0px;}
-.markItUp .btn-numeric a, .markItUp .btn-numeric button {background-position: -100px 0px;}
-.markItUp .btn-code a, .markItUp .btn-code button {background-position: -120px 0px;}
-.markItUp .btn-link a, .markItUp .btn-link button {background-position: -140px 0px;}
-.markItUp .btn-picture a, .markItUp .btn-picture button {background-position: -160px 0px;}
-.markItUp .btn-cut a, .markItUp .btn-cut button {background-position: -180px 0px;}
-.markItUp .btn-quote a, .markItUp .btn-quote button {background-position: -200px 0px;}
+.editor .btn-bold a, .editor .btn-bold button {background-position: 0px 0px;}
+.editor .btn-italic a, .editor .btn-italic button {background-position: -20px 0px;}
+.editor .btn-underline a, .editor .btn-underline button {background-position: -40px 0px;}
+.editor .btn-stroke a, .editor .btn-stroke button {background-position: -60px 0px;}
+.editor .btn-bulleted a, .editor .btn-bulleted button {background-position: -80px 0px;}
+.editor .btn-numeric a, .editor .btn-numeric button {background-position: -100px 0px;}
+.editor .btn-code a, .editor .btn-code button {background-position: -120px 0px;}
+.editor .btn-link a, .editor .btn-link button {background-position: -140px 0px;}
+.editor .btn-picture a, .editor .btn-picture button {background-position: -160px 0px;}
+.editor .btn-cut a, .editor .btn-cut button {background-position: -180px 0px;}
+.editor .btn-quote a, .editor .btn-quote button {background-position: -200px 0px;}
 
-.markItUpHeader ul button {border:0; cursor:pointer; background-color:transparent; padding:0;}
-.tickets-editor-prompt {clear:both; margin:4px 0; padding:6px; background:#f5f5f5; border:1px solid #ccc;}
-.tickets-editor-prompt-input {margin:0 6px;}
+.editor__toolbar ul button {border:0; cursor:pointer; background-color:transparent; padding:0;}
+.editor__prompt {clear:both; margin:4px 0; padding:6px; background:#f5f5f5; border:1px solid #ccc;}
+.editor__prompt-input {margin:0 6px;}

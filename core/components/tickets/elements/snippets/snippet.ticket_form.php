@@ -124,6 +124,7 @@ if (!empty($allowFiles)) {
             $item = $item->toArray();
             $item['size'] = round($item['size'] / 1024, 2);
             $item['new'] = empty($item['parent']);
+            $item = $Tickets->decorateFileItem($item);
             $tpl = $item['type'] == 'image'
                 ? $tplImage
                 : $tplFile;
