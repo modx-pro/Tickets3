@@ -17,6 +17,7 @@ class Ticket extends \MODX\Revolution\modResource
     public $allowChildrenResources = false;
     private $_oldAuthor = 0;
     private $_jevixSaving = false;
+    private $_uriIdFixed = false;
 
 
     /**
@@ -753,10 +754,25 @@ class Ticket extends \MODX\Revolution\modResource
         $enabled = $this->get('published') && !$this->get('deleted');
         $new_parent = $this->isDirty('parent');
         $new_author = $this->isDirty('createdby');
-        if ($new_parent || $this->isDirty('alias') || $this->isDirty('published') || ($this->get('uri_override') && !$this->get('uri'))) {
+        // Custom section-template URIs apply to new tickets and
+        // to tickets whose URI is frozen (uri_override). When the
+        // freeze was explicitly removed in the manager, do not
+        // re-freeze and overwrite the URI here: modResource::save
+        // regenerates the standard URI from alias/parent instead.
+        if (($isNew || $this->get('uri_override')) && ($new_parent || $this->isDirty('alias') || $this->isDirty('published') || ($this->get('uri_override') && !$this->get('uri')))) {
             $this->setUri($this->get('alias'));
         }
         $save = parent::save();
+        // %id in the section URI template is substituted before
+        // the insert assigns an id, leaving a literal '%id' in
+        // the URI of frontend/mgr-created tickets. Replace it
+        // with the real id and persist (addAction is upsert-based,
+        // so the second save is idempotent).
+        if ($save && $isNew && !$this->_uriIdFixed && strpos((string)$this->get('uri'), '%id') !== false) {
+            $this->_uriIdFixed = true;
+            $this->set('uri', str_replace('%id', $this->get('id'), $this->get('uri')));
+            $this->save();
+        }
 
         /** @var TicketAuthor $profile */
         if ($new_author && $profile = $this->xpdo->getObject('tickets\Model\TicketAuthor', $this->_oldAuthor)) {
