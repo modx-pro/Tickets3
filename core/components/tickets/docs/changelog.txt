@@ -39,6 +39,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Удалённый в MODX 3 `xPDOObject::getProperties()` заменён на `get('properties')`; `TicketFile`/`TicketQueue` используют FQCN почты и медиа-источников MODX 3.
 - `bootstrap.php` регистрирует пакет `tickets\Model` на каждом запросе (processor-only запросы коннектора иначе не загружали классы модели).
 - На странице секции в менеджере не показывался грид тикетов с кнопкой «Создать тикет»: порт заменял элемент `modx-resource-content` в плоском списке полей, а MODX 3 `getFields()` возвращает вкладки. Панель теперь добавляется в основную вкладку секции.
+- `TicketMeta` не показывал голос текущего пользователя: pdoTools3 резолвит `select => 'value'` в короткое имя класса `TicketVote` и падает на namespaced-классе. Поле теперь квалифицировано как `TicketVote.value`.
+- Чтение виртуальных полей (`rating`, `views`, `stars`, `comments`) у ещё не сохранённого `Ticket` вставляло мусорную строку `modx_tickets_totals` с `id=0`, а следующее чтение падало на дубликате ключа. Для тикета без id возвращаются пустые значения.
 
 ## [1.15.0] - 2026-12-15
 

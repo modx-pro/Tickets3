@@ -413,6 +413,12 @@ class Ticket extends \MODX\Revolution\modResource
         if ($total = $this->getOne('Total')) {
             return $total->get(TicketTotal::fieldsFor('tickets\Model\Ticket'));
         }
+        if (!$this->get('id')) {
+            // Unsaved ticket: there is nothing to aggregate yet, and a
+            // stub row would be inserted with id 0 (then collide on the
+            // next call).
+            return TicketTotal::emptyValues('tickets\Model\Ticket');
+        }
 
         return TicketTotal::createAndFetch($this->xpdo, $this->id, 'tickets\Model\Ticket');
     }
