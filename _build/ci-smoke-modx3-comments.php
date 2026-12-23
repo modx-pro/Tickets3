@@ -1,8 +1,10 @@
 <?php
 /**
  * HTTP-level gate smoke for the MODX 3 spike (#262 Phase A): renders
- * a real page with TicketComments over php -S on MODX 3, then posts
- * a guest comment through action.php and verifies persistence.
+ * a real page with TicketComments over php -S on MODX 3, posts a
+ * guest comment through action.php, then logs in and verifies that
+ * the authenticated Vote/Star joins render the current user's state
+ * (#26) and filter rows of other users.
  */
 
 use MODX\Revolution\modX;
@@ -91,8 +93,13 @@ $pageId = (int)$page->get('id');
 $threadName = 'resource-' . $pageId;
 $markerSeed = 'Modx3SeedMarker' . bin2hex(random_bytes(3));
 $markerPosted = 'Modx3PostedMarker' . bin2hex(random_bytes(3));
+$smokeFixtures = array();
 
-$cleanup = function () use ($modx, $pageId, $threadName, $markerSeed, $markerPosted) {
+$cleanup = function () use ($modx, &$smokeFixtures, $pageId, $threadName, $markerSeed, $markerPosted) {
+    foreach ($smokeFixtures as $fixture) {
+        $fixture->remove();
+    }
+    $smokeFixtures = array();
     foreach (array($markerSeed, $markerPosted) as $marker) {
         if ($comment = $modx->getObject('tickets\\Model\\TicketComment', array('raw' => $marker))) {
             $comment->remove();
@@ -147,6 +154,7 @@ if (!$reloaded || (int)$reloaded->get('published') !== 1 || (int)$reloaded->get(
     $cleanup();
     $fail('seed comment not readable from DB');
 }
+$seedCommentId = (int)$reloaded->get('id');
 
 // Built-in server with a minimal router (friendly URLs off).
 $socket = stream_socket_server('tcp://127.0.0.1:0');
@@ -191,8 +199,9 @@ register_shutdown_function(function () use (&$server, &$router, &$jar) {
     @unlink($jar);
 });
 
-$pageUrl = "http://127.0.0.1:{$port}/index.php?id={$pageId}";
-$actionUrl = "http://127.0.0.1:{$port}/assets/components/tickets/action.php";
+$root = "http://127.0.0.1:{$port}";
+$pageUrl = $root . "/index.php?id={$pageId}";
+$actionUrl = $root . '/assets/components/tickets/action.php';
 
 $http = function ($method, $url, $post = null) use ($jar) {
     $ch = curl_init($url);
@@ -273,6 +282,117 @@ if (!$modx->getObject('tickets\\Model\\TicketComment', array('raw' => $markerPos
     $fail('posted comment row not found in DB');
 }
 echo "SMOKE3 guest comment posted and persisted\n";
+
+// #26: the authenticated Vote/Star joins must match the FQCN class
+// values stored by the vote/star processors, so the current user's
+// state renders in the comment chunk. fromArray() skips primary
+// keys by default and these tables have composite PKs.
+$smokeVote = $modx->newObject('tickets\\Model\\TicketVote');
+$smokeVote->fromArray(array(
+    'id' => $seedCommentId,
+    'class' => 'tickets\\Model\\TicketComment',
+    'owner' => 0,
+    'value' => 1,
+    'createdon' => date('Y-m-d H:i:s'),
+    'createdby' => 1,
+    'ip' => '127.0.0.1',
+), '', true);
+if (!$smokeVote->save()) {
+    $cleanup();
+    $fail('seed comment vote save failed');
+}
+$smokeFixtures[] = $smokeVote;
+$smokeStar = $modx->newObject('tickets\\Model\\TicketStar');
+$smokeStar->fromArray(array(
+    'id' => $seedCommentId,
+    'class' => 'tickets\\Model\\TicketComment',
+    'owner' => 0,
+    'createdon' => date('Y-m-d H:i:s'),
+    'createdby' => 1,
+), '', true);
+if (!$smokeStar->save()) {
+    $cleanup();
+    $fail('seed comment star save failed');
+}
+$smokeFixtures[] = $smokeStar;
+
+// Web-context login so the snippet renders the authenticated chunk.
+list($code, $body) = $http('POST', $root . '/connectors/index.php', array(
+    'action' => 'Security/Login',
+    'username' => 'admin',
+    'password' => 'AdminAdmin1',
+    'login_context' => 'web',
+));
+$decoded = json_decode($body, true);
+if (empty($decoded['success'])) {
+    $cleanup();
+    $fail('web login over HTTP failed (HTTP ' . $code . '): ' . substr(preg_replace('/\s+/', ' ', strip_tags((string)$body)), 0, 400));
+}
+
+// Seed-comment fragment: assertions are scoped to this comment so
+// other comments on the page cannot satisfy them by accident.
+$seedFragment = function ($html) use ($seedCommentId) {
+    $pos = strpos($html, 'id="comment-' . $seedCommentId . '"');
+
+    return $pos === false ? '' : substr($html, $pos, 2000);
+};
+
+list($code, $html) = $http('GET', $pageUrl);
+$fragment = $seedFragment($html);
+if ($code !== 200
+    || strpos($fragment, 'vote__button--plus vote__button--voted') === false
+    || strpos($fragment, 'star__button--stared') === false
+) {
+    $cleanup();
+    $fail('current user vote/star state not rendered (HTTP ' . $code . ', #26)');
+}
+echo "SMOKE3 current user vote/star rendered\n";
+
+// Negative: rows of another user must not leak into this user's
+// state (the joins filter by class and createdby).
+foreach ($smokeFixtures as $i => $fixture) {
+    $fixture->remove();
+    unset($smokeFixtures[$i]);
+}
+$otherVote = $modx->newObject('tickets\\Model\\TicketVote');
+$otherVote->fromArray(array(
+    'id' => $seedCommentId,
+    'class' => 'tickets\\Model\\TicketComment',
+    'owner' => 0,
+    'value' => -1,
+    'createdon' => date('Y-m-d H:i:s'),
+    'createdby' => 2,
+    'ip' => '127.0.0.1',
+), '', true);
+if (!$otherVote->save()) {
+    $cleanup();
+    $fail('other user vote save failed');
+}
+$smokeFixtures[] = $otherVote;
+$otherStar = $modx->newObject('tickets\\Model\\TicketStar');
+$otherStar->fromArray(array(
+    'id' => $seedCommentId,
+    'class' => 'tickets\\Model\\TicketComment',
+    'owner' => 0,
+    'createdon' => date('Y-m-d H:i:s'),
+    'createdby' => 2,
+), '', true);
+if (!$otherStar->save()) {
+    $cleanup();
+    $fail('other user star save failed');
+}
+$smokeFixtures[] = $otherStar;
+
+list($code, $html) = $http('GET', $pageUrl);
+$fragment = $seedFragment($html);
+if ($code !== 200
+    || strpos($fragment, 'vote__button--voted') !== false
+    || strpos($fragment, 'star__button--unstared') === false
+) {
+    $cleanup();
+    $fail('other user vote/star leaked into the current user state (HTTP ' . $code . ', #26)');
+}
+echo "SMOKE3 other user vote/star filtered\n";
 
 $cleanup();
 @unlink($jar);

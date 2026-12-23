@@ -103,11 +103,13 @@ $leftJoin = array(
 if ($Tickets->authenticated) {
     $leftJoin['Vote'] = array(
         'class' => 'tickets\Model\TicketVote',
-        'on' => '`Vote`.`id` = `TicketComment`.`id` AND `Vote`.`class` = "TicketComment" AND `Vote`.`createdby` = ' . $modx->user->id,
+        // Stored class values are FQCNs (vote/star processors); the
+        // escaped backslashes keep MySQL from eating them.
+        'on' => '`Vote`.`id` = `TicketComment`.`id` AND `Vote`.`class` = "tickets\\\\Model\\\\TicketComment" AND `Vote`.`createdby` = ' . $modx->user->id,
     );
     $leftJoin['Star'] = array(
         'class' => 'tickets\Model\TicketStar',
-        'on' => '`Star`.`id` = `TicketComment`.`id` AND `Star`.`class` = "TicketComment" AND `Star`.`createdby` = ' . $modx->user->id,
+        'on' => '`Star`.`id` = `TicketComment`.`id` AND `Star`.`class` = "tickets\\\\Model\\\\TicketComment" AND `Star`.`createdby` = ' . $modx->user->id,
     );
 }
 // Fields to select
