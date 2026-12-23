@@ -58,12 +58,16 @@ $_SESSION['mgrValidated'] = 1;
 
 $modx->addPackage('tickets\Model', MODX_CORE_PATH . 'components/tickets/model/', null);
 
-$created = array('file' => null, 'comment' => null, 'thread' => null, 'ticket' => null, 'section' => null);
+$created = array('file' => null, 'comment' => null, 'thread' => null, 'ticket' => null, 'section' => null, 'author' => null);
 $cleanup = function () use ($modx, &$created) {
-    foreach (array('file', 'comment', 'thread', 'ticket', 'section') as $key) {
+    foreach (array('file', 'comment', 'thread', 'ticket', 'section', 'author') as $key) {
         if ($created[$key] && $obj = $modx->getObject($created[$key]['class'], $created[$key]['id'])) {
             $obj->remove();
         }
+    }
+    if ($created['author']) {
+        $modx->removeCollection('tickets\Model\TicketAuthorAction', array('owner' => (int)$created['author']['id']));
+        $created['author'] = null;
     }
     $modx->cacheManager->refresh();
 };
@@ -269,14 +273,80 @@ $response = $run('Tickets\Processors\Web\Comment\Vote', array('id' => (int)$comm
 $check(!$response->isError(), 'Comment Vote processor runs: ' . $response->getMessage());
 
 // modResource::beforeSave forces createdby to the current user
-// on insert; flip the fixture to a guest author so the admin's
+// on insert; flip the fixture to another author so the admin's
 // vote is not rejected as voting for one's own ticket.
 $ticketRow = $modx->getObject('tickets\Model\Ticket', (int)$ticket->get('id'));
-$ticketRow->set('createdby', 0);
+$ticketRow->set('createdby', 2);
 $ticketRow->save();
+$authorExisted = (bool)$modx->getObject('tickets\Model\TicketAuthor', 2);
+if (!$authorExisted) {
+    $author = $modx->newObject('tickets\Model\TicketAuthor');
+    $author->fromArray(array('id' => 2), '', true);
+    $author->save();
+    $created['author'] = array('class' => 'tickets\Model\TicketAuthor', 'id' => 2);
+}
+
+$authorRow = $modx->getObject('tickets\Model\TicketAuthor', 2);
+$authorRatingBefore = $authorRow ? (int)$authorRow->get('rating') : 0;
 
 $response = $run('Tickets\Processors\Web\Ticket\Vote', array('id' => (int)$ticket->get('id'), 'value' => 1));
 $check(!$response->isError(), 'Ticket Vote processor runs: ' . $response->getMessage());
+
+// #29: removing a vote must repair TicketTotal and the author rating.
+$ticketId = (int)$ticket->get('id');
+$total = $modx->getObject('tickets\Model\TicketTotal', array('id' => $ticketId, 'class' => 'tickets\Model\Ticket'));
+$ratingBefore = $total ? (int)$total->get('rating') : 0;
+$actionRow = $modx->getObject('tickets\Model\TicketAuthorAction',
+    array('id' => $ticketId, 'action' => 'vote_ticket', 'owner' => 2, 'createdby' => 1));
+$check($actionRow !== null && (int)$actionRow->get('rating') > 0, 'ticket vote created an author action');
+$voteRow = $modx->getObject('tickets\Model\TicketVote',
+    array('id' => $ticketId, 'class' => 'tickets\Model\Ticket', 'createdby' => 1));
+$check($voteRow !== null, 'ticket vote row exists');
+if ($voteRow && $actionRow) {
+    $actionRating = (int)$actionRow->get('rating');
+    $voteRow->remove();
+    $total = $modx->getObject('tickets\Model\TicketTotal', array('id' => $ticketId, 'class' => 'tickets\Model\Ticket'));
+    $ratingAfter = $total ? (int)$total->get('rating') : 0;
+    $check($ratingAfter === $ratingBefore - $actionRating,
+        'removing a vote repairs TicketTotal rating (' . $ratingBefore . ' -> ' . $ratingAfter . ')');
+    $authorRow = $modx->getObject('tickets\Model\TicketAuthor', 2);
+    $check($authorRow && (int)$authorRow->get('rating') === $authorRatingBefore,
+        'removing a vote repairs the author rating');
+}
+
+// #29: removeExpired() deletes out-of-window votes through the model.
+$sectionProperties = $section->get('properties') ?: array();
+$section->set('properties', array_merge($sectionProperties, array('ratings' => array('days_ticket_vote' => 1))));
+$section->save();
+$ticketRow = $modx->getObject('tickets\Model\Ticket', $ticketId);
+$originalCreatedon = $ticketRow->get('createdon');
+$ticketRow->set('createdon', time() - 10 * 86400);
+$ticketRow->save();
+
+$expiredVote = $modx->newObject('tickets\Model\TicketVote');
+$expiredVote->fromArray(array(
+    'id' => $ticketId,
+    'class' => 'tickets\Model\Ticket',
+    'owner' => 2,
+    'value' => 1,
+    'createdon' => date('Y-m-d H:i:s'),
+    'createdby' => 3,
+    'ip' => '127.0.0.1',
+), '', true);
+$check((bool)$expiredVote->save(), 'expired vote fixture saved');
+$removed = \tickets\Model\TicketVote::removeExpired($modx);
+$check($removed >= 1, 'removeExpired() removed the out-of-window vote (removed=' . $removed . ')');
+$check($modx->getObject('tickets\Model\TicketVote',
+    array('id' => $ticketId, 'class' => 'tickets\Model\Ticket', 'createdby' => 3)) === null,
+    'expired vote row is gone');
+$check($modx->getObject('tickets\Model\TicketAuthorAction',
+    array('id' => $ticketId, 'action' => 'vote_ticket', 'owner' => 2, 'createdby' => 3)) === null,
+    'expired vote action is gone');
+
+$ticketRow->set('createdon', $originalCreatedon);
+$ticketRow->save();
+$section->set('properties', $sectionProperties);
+$section->save();
 
 $response = $run('Tickets\Processors\Web\Comment\Star', array('id' => (int)$comment->get('id')));
 $check(!$response->isError(), 'Comment Star processor runs: ' . $response->getMessage());

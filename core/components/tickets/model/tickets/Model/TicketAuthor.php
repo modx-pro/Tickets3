@@ -106,24 +106,32 @@ class TicketAuthor extends \xPDO\Om\xPDOObject
         );
         /** @var TicketAuthorAction $action */
         if ($action = $this->xpdo->getObject('tickets\Model\TicketAuthorAction', $key)) {
-            if ($section = $action->getOne('Section')) {
-                if ($ticket = $action->getOne('Ticket')) {
-                    $this->_updateTotal($type, $ticket, $section, 0, true);
-                }
-            }
-
+            // Read the weight and related objects before anything is
+            // removed: the ticket/section rating must drop by the value
+            // the action actually contributed, and only if the action
+            // removal succeeds.
             $rating = $action->get('rating');
+            $section = $action->getOne('Section');
+            $ticket = $action->getOne('Ticket');
+
             if ($action->remove()) {
+                if ($section && $ticket) {
+                    $this->_updateTotal($type, $ticket, $section, $rating, true);
+                }
                 if (!empty($rating)) {
                     $this->set('rating', $this->get('rating') - $rating);
                 }
                 if ($field = $this->_getTotalField($type)) {
                     if (strpos($type, 'vote_') === 0) {
                         $this->set($field, $this->get($field) - $rating);
-                        $field .= $rating > 0
-                            ? '_up'
-                            : '_down';
-                        $this->set($field, $this->get($field) - 1);
+                        // A zero-weight vote has no up/down side.
+                        if ($rating > 0) {
+                            $field .= '_up';
+                            $this->set($field, $this->get($field) - 1);
+                        } elseif ($rating < 0) {
+                            $field .= '_down';
+                            $this->set($field, $this->get($field) - 1);
+                        }
                     } else {
                         // Counters move even when the rating weight is
                         // configured as 0 (mirrors addAction()).

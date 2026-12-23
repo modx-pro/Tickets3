@@ -1,6 +1,7 @@
 <?php
 namespace tickets\Model;
 
+use PDO;
 use xPDO\xPDO;
 
 /**
@@ -11,6 +12,128 @@ use xPDO\xPDO;
  */
 class TicketVote extends \xPDO\Om\xPDOObject
 {
+
+
+    /**
+     * Removes votes cast outside the voting window of their section and
+     * repairs the aggregates they contributed to (ticket/section totals,
+     * author ratings and comment ratings).
+     *
+     * @param xPDO $xpdo
+     *
+     * @return int Number of removed votes
+     */
+    public static function removeExpired(xPDO $xpdo)
+    {
+        $removed = 0;
+        $affectedComments = array();
+        $affectedTickets = array();
+
+        $sections = $xpdo->getIterator('tickets\\Model\\TicketsSection',
+            array('class_key' => 'tickets\\Model\\TicketsSection'));
+        /** @var TicketsSection $section */
+        foreach ($sections as $section) {
+            $ratings = $section->getProperties('ratings');
+            $sectionId = (int)$section->get('id');
+            if (isset($ratings['days_ticket_vote']) && $ratings['days_ticket_vote'] !== '') {
+                $removed += self::_removeExpiredVotes(
+                    $xpdo,
+                    'tickets\\Model\\Ticket',
+                    'Ticket',
+                    'Ticket.createdon',
+                    $sectionId,
+                    (float)$ratings['days_ticket_vote'] * 86400,
+                    $affectedComments,
+                    $affectedTickets
+                );
+            }
+            if (isset($ratings['days_comment_vote']) && $ratings['days_comment_vote'] !== '') {
+                $removed += self::_removeExpiredVotes(
+                    $xpdo,
+                    'tickets\\Model\\TicketComment',
+                    'Comment',
+                    'UNIX_TIMESTAMP(Comment.createdon)',
+                    $sectionId,
+                    (float)$ratings['days_comment_vote'] * 86400,
+                    $affectedComments
+                );
+            }
+        }
+
+        foreach (array_unique($affectedComments) as $commentId) {
+            if ($comment = $xpdo->getObject('tickets\\Model\\TicketComment', $commentId)) {
+                $comment->updateRating();
+            }
+        }
+        // Recompute from the source data: repairs totals of legacy
+        // votes that have no author action left to remove.
+        foreach (array_unique($affectedTickets) as $ticketId) {
+            if ($total = $xpdo->getObject('tickets\\Model\\TicketTotal',
+                array('id' => $ticketId, 'class' => 'tickets\\Model\\Ticket'))
+            ) {
+                $total->fetchValues();
+                $total->save();
+            }
+        }
+
+        return $removed;
+    }
+
+
+    /**
+     * @param xPDO $xpdo
+     * @param string $class Class of the voted object
+     * @param string $alias Join alias of the voted object
+     * @param string $createdonSql SQL expression of its creation date
+     * @param int $sectionId
+     * @param float $max Voting window in seconds
+     * @param array $affectedComments Comment ids whose rating needs a recount
+     * @param array $affectedTickets Ticket ids whose totals need a recount
+     *
+     * @return int
+     */
+    protected static function _removeExpiredVotes(xPDO $xpdo, $class, $alias, $createdonSql, $sectionId, $max, array &$affectedComments = array(), array &$affectedTickets = array())
+    {
+        $removed = 0;
+        $q = $xpdo->newQuery('tickets\\Model\\TicketVote');
+        $q->innerJoin($class, $alias, $alias . '.id = TicketVote.id');
+        if ($class === 'tickets\\Model\\TicketComment') {
+            $q->innerJoin('tickets\\Model\\TicketThread', 'Thread', 'Thread.id = ' . $alias . '.thread');
+            $q->innerJoin('tickets\\Model\\Ticket', 'Ticket',
+                'Ticket.id = Thread.resource AND Ticket.class_key = "tickets\\\\Model\\\\Ticket"');
+        }
+        $q->where(array(
+            'TicketVote.class' => $class,
+            'Ticket.parent' => $sectionId,
+        ));
+        // Same window rule as the vote processors: a vote cast after
+        // the window closed is invalid. $createdonSql is a fixed
+        // column expression chosen by the caller, never request data;
+        // only the window is interpolated, as an integer.
+        $q->where('UNIX_TIMESTAMP(TicketVote.createdon) > (' . $createdonSql . ' + ' . (int)$max . ')');
+        $q->select('TicketVote.id, TicketVote.class, TicketVote.createdby');
+
+        if ($q->prepare() && $q->stmt->execute()) {
+            // Fetch first: remove() runs further queries, so do not
+            // keep the cursor open while deleting.
+            $rows = $q->stmt->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($rows as $row) {
+                /** @var TicketVote $vote */
+                if ($vote = $xpdo->getObject('tickets\\Model\\TicketVote', $row)) {
+                    if ($class === 'tickets\\Model\\TicketComment') {
+                        $affectedComments[] = (int)$row['id'];
+                    } else {
+                        $affectedTickets[] = (int)$row['id'];
+                    }
+                    if ($vote->remove()) {
+                        $removed++;
+                    }
+                }
+            }
+        }
+
+        return $removed;
+    }
 
 
     /**

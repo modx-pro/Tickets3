@@ -14,42 +14,16 @@ $modx->error->message = null;
 
 $time = time();
 
-$sections = $modx->getIterator('tickets\\Model\\TicketsSection', array('class_key' => 'tickets\\Model\\TicketsSection'));
-/** @var TicketsSection $section */
-foreach ($sections as $section) {
-    $ratings = $section->getProperties('ratings');
-    if (isset($ratings['days_ticket_vote']) && $ratings['days_ticket_vote'] != '') {
-        $max = (float)$ratings['days_ticket_vote'] * 86400;
-        $sql = "
-            DELETE Vote FROM {$modx->getTableName('tickets\\Model\\TicketVote')} Vote
-            JOIN {$modx->getTableName('tickets\\Model\\Ticket')} Ticket
-            ON (Ticket.id = Vote.id AND Vote.class = 'tickets\\Model\\Ticket')
-            WHERE Ticket.parent = {$section->id} AND UNIX_TIMESTAMP(Vote.createdon) > (Ticket.createdon + {$max});
-        ";
-        $c = $modx->prepare($sql);
-        $c->execute();
-    }
-    if (isset($ratings['days_comment_vote']) && $ratings['days_comment_vote'] != '') {
-        $max = (float)$ratings['days_comment_vote'] * 86400;
-        $sql = "
-            DELETE Vote FROM {$modx->getTableName('tickets\\Model\\TicketVote')} Vote
-            JOIN {$modx->getTableName('tickets\\Model\\TicketComment')} Comment
-            ON (Comment.id = Vote.id AND Vote.class = 'tickets\\Model\\TicketComment')
-            JOIN {$modx->getTableName('tickets\\Model\\TicketThread')} Thread
-            ON (Thread.id = Comment.thread)
-            JOIN {$modx->getTableName('tickets\\Model\\Ticket')} Ticket
-            ON (Ticket.id = Thread.resource)
-            WHERE Ticket.parent = {$section->id} AND UNIX_TIMESTAMP(Vote.createdon) > (UNIX_TIMESTAMP(Comment.createdon) + {$max});
-        ";
-        $c = $modx->prepare($sql);
-        $c->execute();
-    }
+// Removes votes cast outside the section voting window through the
+// model, so tickets_author_actions, tickets_totals and author ratings
+// stay in sync (a raw DELETE used to leave them stale), and recounts
+// the rating of the affected comments only.
+try {
+    $removed = \tickets\Model\TicketVote::removeExpired($modx);
+    echo 'Removed ' . $removed . " expired votes.\n";
+} catch (\Throwable $throwable) {
+    $modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR,
+        '[Tickets] remove_votes failed with ' . get_class($throwable) . ': ' . $throwable->getMessage());
+    echo "remove_votes failed: " . $throwable->getMessage() . "\n";
 }
-
-$comments = $modx->getIterator('tickets\\Model\\TicketComment');
-/** @var TicketComment $comment */
-foreach ($comments as $comment) {
-    $comment->updateRating();
-}
-
 echo "Done in " . (time() - $time) . " sec.\n\n";
