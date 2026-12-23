@@ -169,6 +169,42 @@ class CommentJevixContractTest extends TestCase
         $this->assertSame(1, $this->tickets->jevixCalls);
     }
 
+    public function testCreateProcessorDoesNotPersistServiceRequestFields(): void
+    {
+        $this->processorProperties['csrf_token'] = 'secret-token';
+        $this->processorProperties['form_key'] = 'form-key';
+        $this->processorProperties['action'] = 'comment/save';
+
+        $processor = $this->makeProcessor('Tickets\\Processors\\Web\\Comment\\Create');
+
+        $this->assertTrue($processor->process());
+        $properties = $processor->object->savedValues['properties'];
+        foreach (\Tickets\Tickets::COMMENT_SERVICE_KEYS as $key) {
+            $this->assertArrayNotHasKey($key, $properties, 'service field persisted: ' . $key);
+        }
+    }
+
+    public function testUpdateProcessorPreservesCustomPropertiesAndDropsServiceKeys(): void
+    {
+        $processor = $this->makeProcessor('Tickets\\Processors\\Web\\Comment\\Update');
+        $processor->object->values['properties'] = array(
+            'threadUrl' => 'https://example.test/thread',
+            'csrf_token' => 'legacy-secret',
+            'was_published' => false,
+        );
+        $processor->properties['custom_field'] = 'new value';
+        $processor->properties['csrf_token'] = 'secret-token';
+        $processor->properties['form_key'] = 'form-key';
+
+        $this->assertTrue($processor->process());
+        $properties = $processor->object->savedValues['properties'];
+        $this->assertSame('https://example.test/thread', $properties['threadUrl']);
+        $this->assertSame('new value', $properties['custom_field']);
+        $this->assertFalse($properties['was_published']);
+        $this->assertArrayNotHasKey('csrf_token', $properties);
+        $this->assertArrayNotHasKey('form_key', $properties);
+    }
+
     /**
      * @dataProvider processorProvider
      */

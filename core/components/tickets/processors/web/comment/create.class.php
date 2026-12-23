@@ -168,7 +168,10 @@ class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
         $this->setProperty('published', (bool)$autoPublish);
         unset($this->properties['rating'], $this->properties['rating_plus'], $this->properties['rating_minus']);
 
-        // Additional properties
+        // Additional properties: service request fields must never be
+        // persisted in the comment properties JSON (they are not part
+        // of the schema, so the generic loop below would keep them).
+        $this->properties = \Tickets\Tickets::filterCommentServiceKeys($this->properties);
         $properties = $this->getProperties();
         $add = array();
         $meta = $this->modx->getFieldMeta('tickets\Model\TicketComment');
@@ -180,7 +183,6 @@ class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
         if (!$this->getProperty('published')) {
             $add['was_published'] = false;
         }
-        unset($properties['requiredFields'], $add['date']);
         $ip = $this->modx->request->getClientIp();
         $this->setProperties(array(
             'text' => $text,
