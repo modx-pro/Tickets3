@@ -286,13 +286,14 @@ if (!$authorExisted) {
     $created['author'] = array('class' => 'tickets\Model\TicketAuthor', 'id' => 2);
 }
 
+$authorRow = $modx->getObject('tickets\Model\TicketAuthor', 2);
+$authorRatingBefore = $authorRow ? (int)$authorRow->get('rating') : 0;
+
 $response = $run('Tickets\Processors\Web\Ticket\Vote', array('id' => (int)$ticket->get('id'), 'value' => 1));
 $check(!$response->isError(), 'Ticket Vote processor runs: ' . $response->getMessage());
 
 // #29: removing a vote must repair TicketTotal and the author rating.
 $ticketId = (int)$ticket->get('id');
-$authorRow = $modx->getObject('tickets\Model\TicketAuthor', 2);
-$authorRatingBefore = $authorRow ? (int)$authorRow->get('rating') : 0;
 $total = $modx->getObject('tickets\Model\TicketTotal', array('id' => $ticketId, 'class' => 'tickets\Model\Ticket'));
 $ratingBefore = $total ? (int)$total->get('rating') : 0;
 $actionRow = $modx->getObject('tickets\Model\TicketAuthorAction',
