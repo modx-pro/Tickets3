@@ -22,6 +22,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- Web-действия удаления/восстановления тикета принимали любой ресурс: `checkPermissions()` проверял только автора (`createdby`/`deletedby`), но не тип ресурса, поэтому автор мог удалить и восстановить свою статью или страницу в обход core ACL. Теперь Delete/Undelete принимают только `tickets\Model\Ticket` (общий `TicketGate`), а `ticket_delete` (member-право «удалять свой тикет») больше не используется как пропуск для чужих тикетов; модерация из менеджера остаётся через mgr-сессию (#27).
 - Голосование и звёзды на фронте не работали: JS слушал `.ticket-comment-rating.active > .vote`, а чанки печатали `ticket-comment-rating1` (bool-плейсхолдеры Fenom превращает в `1`), кнопок `.star` в разметке не было вовсе. Теперь единый делегат `[data-action="vote"|"star"]`, состояние — модификаторы `vote--active|--inactive`, `star__button--stared|--unstared`.
 - Гостевые комментарии получали класс `ticket-comment-body1` вместо гостевого модификатора (автор не красился в серый); теперь `comment--guest`.
 - Join-условия с FQCN в двойных кавычках (`Total.class = "tickets\Model\Ticket"`): MySQL съедал обратные слэши, join никогда не матчился — `getTickets`/`getComments`/`getTicketsSections` показывали пустые comments/views/rating/stars, а `TicketAuthor` считал статистику по пустым join'ам. Слэши экранированы для SQL; заодно исправлены JS-строки `classKey` в обработчиках дерева менеджера.
