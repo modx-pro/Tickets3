@@ -94,12 +94,22 @@ $threadName = 'resource-' . $pageId;
 $markerSeed = 'Modx3SeedMarker' . bin2hex(random_bytes(3));
 $markerPosted = 'Modx3PostedMarker' . bin2hex(random_bytes(3));
 $smokeFixtures = array();
+// The web login below makes the OnLoadWebDocument plugin create a
+// TicketAuthor row for admin; later smokes seed author id=1 too.
+// Remember the initial state and restore it on cleanup.
+$authorExisted = null;
 
-$cleanup = function () use ($modx, &$smokeFixtures, $pageId, $threadName, $markerSeed, $markerPosted) {
+$cleanup = function () use ($modx, &$smokeFixtures, &$authorExisted, $pageId, $threadName, $markerSeed, $markerPosted) {
     foreach ($smokeFixtures as $fixture) {
         $fixture->remove();
     }
     $smokeFixtures = array();
+    if ($authorExisted === false) {
+        if ($author = $modx->getObject('tickets\\Model\\TicketAuthor', 1)) {
+            $author->remove();
+        }
+        $authorExisted = null;
+    }
     foreach (array($markerSeed, $markerPosted) as $marker) {
         if ($comment = $modx->getObject('tickets\\Model\\TicketComment', array('raw' => $marker))) {
             $comment->remove();
@@ -317,6 +327,7 @@ if (!$smokeStar->save()) {
 $smokeFixtures[] = $smokeStar;
 
 // Web-context login so the snippet renders the authenticated chunk.
+$authorExisted = (bool)$modx->getObject('tickets\\Model\\TicketAuthor', 1);
 list($code, $body) = $http('POST', $root . '/connectors/index.php', array(
     'action' => 'Security/Login',
     'username' => 'admin',
