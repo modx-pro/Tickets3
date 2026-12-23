@@ -277,6 +277,58 @@ if (!$reloaded || $reloaded->get('pagetitle') !== $ticketMarker . 'Updated') {
 }
 echo "SMOKE3FT ticket updated via action.php ticket/save\n";
 
+// #27: web Delete/Undelete must reject resources that are not
+// Tickets, even when the current user authored (or deleted) them.
+$assertRejected = function ($action, $resourceId, $label) use ($http, $root, $token, $cleanup, $fail) {
+    list($code, $body) = $http('POST', $root . '/assets/components/tickets/action.php', array(
+        'action' => $action,
+        'tid' => $resourceId,
+        'csrf_token' => $token,
+    ));
+    $decoded = json_decode($body, true);
+    if (!is_array($decoded) || !empty($decoded['success'])) {
+        $cleanup();
+        $fail($label . ' was not rejected (HTTP ' . $code . '): '
+            . substr(preg_replace('/\s+/', ' ', strip_tags((string)$body)), 0, 300));
+    }
+};
+
+// The page fixture is a plain modDocument owned by the same user.
+$assertRejected('ticket/delete', $pageId, 'ticket/delete on a non-ticket resource');
+echo "SMOKE3FT non-ticket delete rejected\n";
+
+// Positive path: the author deletes and restores their own ticket.
+foreach (array('ticket/delete' => 1, 'ticket/undelete' => 0) as $action => $expectedDeleted) {
+    list($code, $body) = $http('POST', $root . '/assets/components/tickets/action.php', array(
+        'action' => $action,
+        'tid' => $ticketId,
+        'csrf_token' => $token,
+    ));
+    $decoded = json_decode($body, true);
+    $reloaded = $modx->getObject('tickets\Model\Ticket', $ticketId, false);
+    if (!is_array($decoded) || empty($decoded['success']) || !$reloaded
+        || (int)$reloaded->get('deleted') !== $expectedDeleted
+    ) {
+        $cleanup();
+        $fail($action . ' on own ticket failed (HTTP ' . $code . '): '
+            . substr(preg_replace('/\s+/', ' ', strip_tags((string)$body)), 0, 300));
+    }
+}
+echo "SMOKE3FT own ticket deleted and undeleted\n";
+
+// Non-ticket undelete: soft-delete the page as the same user first,
+// so only the class gate can reject the restore.
+$page->set('deleted', 1);
+$page->set('deletedby', 1);
+$page->set('deletedon', time());
+$page->save();
+$assertRejected('ticket/undelete', $pageId, 'ticket/undelete on a non-ticket resource');
+$page->set('deleted', 0);
+$page->set('deletedby', 0);
+$page->set('deletedon', 0);
+$page->save();
+echo "SMOKE3FT non-ticket undelete rejected\n";
+
 $cleanup();
 @unlink($jar);
 echo "SMOKE3_FRONTEND_TICKET_OK\n";
