@@ -279,6 +279,7 @@ list($code, $body) = $http('POST', $actionUrl, array(
     'text' => $markerPosted,
     'name' => 'Smoke Guest',
     'email' => 'smoke@example.com',
+    'form_key' => 'smoke-form-key',
     'csrf_token' => $token,
 ));
 $decoded = json_decode($body, true);
@@ -287,9 +288,18 @@ if (empty($decoded['success'])) {
     $fail('guest comment/save over HTTP failed (HTTP ' . $code . '): ' . substr(preg_replace('/\s+/', ' ', strip_tags((string)$body)), 0, 400));
 }
 $modx->cacheManager->refresh();
-if (!$modx->getObject('tickets\\Model\\TicketComment', array('raw' => $markerPosted))) {
+$posted = $modx->getObject('tickets\\Model\\TicketComment', array('raw' => $markerPosted));
+if (!$posted) {
     $cleanup();
     $fail('posted comment row not found in DB');
+}
+$postedProperties = $posted->get('properties');
+$unexpectedProperties = is_array($postedProperties)
+    ? array_diff(array_keys($postedProperties), array('was_published'))
+    : array('properties is not an array');
+if (!empty($unexpectedProperties)) {
+    $cleanup();
+    $fail('unexpected keys stored in comment properties (#28): ' . json_encode($postedProperties));
 }
 echo "SMOKE3 guest comment posted and persisted\n";
 

@@ -22,6 +22,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- Служебные поля запроса (\`csrf_token\`, \`form_key\`, \`requiredFields\`, \`allowGuest\`, \`captcha\`, \`action\` и др.) сохранялись в JSON \`properties\` комментария, а правка комментария затирала его прежние свойства. Теперь служебные ключи отфильтровываются (включая унаследованные от старых записей), а \`properties\` при правке сливаются со старыми (#28).
 - `TicketComments` не показывал пользователю его собственный голос и звезду: джойны `Vote`/`Star` сравнивали `class` с коротким `"TicketComment"` вместо FQCN `tickets\Model\TicketComment`, которым эти строки сохраняются процессорами (#26).
 - Web-действия удаления/восстановления тикета принимали любой ресурс: `checkPermissions()` проверял только автора (`createdby`/`deletedby`), но не тип ресурса, поэтому автор мог удалить и восстановить свою статью или страницу в обход core ACL. Теперь Delete/Undelete принимают только `tickets\Model\Ticket` (общий `TicketGate`), а `ticket_delete` (member-право «удалять свой тикет») больше не используется как пропуск для чужих тикетов; модерация из менеджера остаётся через mgr-сессию (#27).
 - Голосование и звёзды на фронте не работали: JS слушал `.ticket-comment-rating.active > .vote`, а чанки печатали `ticket-comment-rating1` (bool-плейсхолдеры Fenom превращает в `1`), кнопок `.star` в разметке не было вовсе. Теперь единый делегат `[data-action="vote"|"star"]`, состояние — модификаторы `vote--active|--inactive`, `star__button--stared|--unstared`.

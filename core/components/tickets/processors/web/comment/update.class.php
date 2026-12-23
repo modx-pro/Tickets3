@@ -153,7 +153,10 @@ class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
             return $this->modx->lexicon('ticket_comment_err_no_email');
         }
 
-        // Additional properties
+        // Additional properties: service request fields must never be
+        // persisted in the comment properties JSON (they are not part
+        // of the schema, so the generic loop below would keep them).
+        $this->properties = \Tickets\Tickets::filterCommentServiceKeys($this->properties);
         $properties = $this->getProperties();
         $add = array();
         $meta = $this->modx->getFieldMeta('tickets\Model\TicketComment');
@@ -163,15 +166,23 @@ class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
             }
         }
 
+        // Merge with what the comment already carries: a plain text
+        // edit must not drop earlier custom fields (or was_published).
+        // Legacy rows may already contain service keys - drop them
+        // here so an edit cleans them instead of keeping them forever.
+        $oldProperties = $this->object->get('properties');
+        if (!is_array($oldProperties)) {
+            $decoded = is_string($oldProperties) ? json_decode($oldProperties, true) : null;
+            $oldProperties = is_array($decoded) ? $decoded : array();
+        }
+        $oldProperties = \Tickets\Tickets::filterCommentServiceKeys($oldProperties);
+
         $this->properties = array(
             'text' => $text,
             'name' => $this->getProperty('name'),
             'email' => $this->getProperty('email'),
-            'properties' => !empty($add)
-                ? $add
-                : $this->object->get('properties'),
+            'properties' => array_replace($oldProperties, $add),
         );
-        $this->unsetProperty('action');
         $this->unsetProperty('raw');
 
         return parent::beforeSet();

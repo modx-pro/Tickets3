@@ -25,6 +25,21 @@ class Tickets
     public $modx;
     /** @var pdoFetch $pdoTools */
     public $pdoTools;
+
+    /**
+     * Request fields that are service data, never custom comment
+     * properties (comment create/update, preview).
+     */
+    const COMMENT_SERVICE_KEYS = array(
+        'action',
+        'csrf_token',
+        'form_key',
+        'requiredFields',
+        'allowGuest',
+        'allowGuestEdit',
+        'captcha',
+        'date',
+    );
     public $initialized = array();
     public $authenticated = false;
     /** @var array */
@@ -273,6 +288,24 @@ class Tickets
         $preview = $this->pdoTools->fastProcess($preview);
 
         return $this->success($message, array('preview' => $preview));
+    }
+
+
+    /**
+     * Strips service request fields from comment data before it is
+     * stored in the properties JSON.
+     *
+     * @param array $data
+     *
+     * @return array
+     */
+    public static function filterCommentServiceKeys(array $data)
+    {
+        foreach (self::COMMENT_SERVICE_KEYS as $key) {
+            unset($data[$key]);
+        }
+
+        return $data;
     }
 
 
@@ -584,7 +617,7 @@ class Tickets
      */
     public function previewComment($data = array())
     {
-        unset($data['action']);
+        $data = self::filterCommentServiceKeys($data);
 
         // Additional properties
         $properties = array();
