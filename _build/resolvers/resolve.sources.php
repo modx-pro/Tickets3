@@ -109,20 +109,50 @@ if ($transport->xpdo) {
                 }
                 $source->set('properties', $default);
             }
-            $source->save();
+            if (!$source->save()) {
+                $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not save Tickets Files media source.');
+            }
 
             if ($setting = $modx->getObject('MODX\Revolution\modSystemSetting', array('key' => 'tickets.source_default'))) {
                 if (!$setting->get('value')) {
                     $setting->set('value', $source->get('id'));
-                    $setting->save();
+                    if (!$setting->save()) {
+                        $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not save tickets.source_default setting.');
+                    }
                 }
             }
 
-            @mkdir(MODX_ASSETS_PATH . 'images/');
-            @mkdir(MODX_ASSETS_PATH . 'images/tickets/');
+            if (!@mkdir(MODX_ASSETS_PATH . 'images/', 0777, true) && !is_dir(MODX_ASSETS_PATH . 'images/')) {
+                $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not create assets/images directory.');
+            }
+            if (!@mkdir(MODX_ASSETS_PATH . 'images/tickets/', 0777, true) && !is_dir(MODX_ASSETS_PATH . 'images/tickets/')) {
+                $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not create assets/images/tickets directory.');
+            }
             break;
 
         case xPDOTransport::ACTION_UNINSTALL:
+            if ($source = $modx->getObject('MODX\Revolution\Sources\modMediaSource', array('name' => 'Tickets Files'))) {
+                if (!$source->remove()) {
+                    $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not remove Tickets Files media source.');
+                }
+            }
+            $dir = MODX_ASSETS_PATH . 'images/tickets/';
+            if (is_dir($dir)) {
+                $files = new RecursiveIteratorIterator(
+                    new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS),
+                    RecursiveIteratorIterator::CHILD_FIRST
+                );
+                foreach ($files as $file) {
+                    if ($file->isDir()) {
+                        @rmdir($file->getRealPath());
+                    } else {
+                        @unlink($file->getRealPath());
+                    }
+                }
+                if (!@rmdir($dir)) {
+                    $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not remove directory: ' . $dir);
+                }
+            }
             break;
     }
 }
