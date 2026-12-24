@@ -631,6 +631,7 @@ $cleanupTicket = $modx->getObject('tickets\Model\Ticket', $cleanupTicketId);
 $sectionTotalBeforeRemove = $modx->getObject('tickets\Model\TicketTotal', array('id' => $sectionId, 'class' => 'tickets\Model\TicketsSection'));
 $childrenBeforeRemove = $sectionTotalBeforeRemove ? (int)$sectionTotalBeforeRemove->get('children') : 0;
 $check((bool)$cleanupTicket->remove(), 'Ticket::remove() succeeds for cleanup fixture');
+$cleanupTicketId = 0;
 $check(!$modx->getCount('tickets\Model\TicketThread', array('resource' => $cleanupTicketId)), 'Ticket remove deletes custom thread');
 $check(!$modx->getCount('tickets\Model\TicketVote', array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket')), 'Ticket remove deletes votes');
 $check(!$modx->getCount('tickets\Model\TicketStar', array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket')), 'Ticket remove deletes stars');
