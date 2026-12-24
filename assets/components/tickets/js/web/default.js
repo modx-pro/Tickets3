@@ -1506,6 +1506,9 @@ Tickets.Star = {
  * @returns {string} `#thread-id` or an empty string
  */
 Tickets.threadId = function (element) {
+    if (typeof element === 'string') {
+        element = document.querySelector(element);
+    }
     const holder = element && element.closest ? element.closest('[data-thread]') : null;
     const id = holder ? holder.id : '';
     if (!id) {
