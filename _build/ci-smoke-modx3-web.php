@@ -269,8 +269,38 @@ $check(!$response->isError(), 'Thread Get processor runs: ' . $response->getMess
 $excerpt('ThreadGet', $response->getResponse());
 $check(strpos($response->getResponse(), $commentMarker) !== false, 'Thread Get returns seeded comment');
 
-$response = $run('Tickets\Processors\Web\Comment\Vote', array('id' => (int)$comment->get('id'), 'value' => 1));
-$check(!$response->isError(), 'Comment Vote processor runs: ' . $response->getMessage());
+$response = $run('Tickets\Processors\Web\Comment\Vote', array('id' => (int)$comment->get('id'), 'value' => 0));
+$check(!$response->isError(), 'Comment Vote accepts value 0 as abstain: ' . $response->getMessage());
+$abstainRow = $modx->getObject('tickets\Model\TicketVote', array('id' => (int)$comment->get('id'), 'class' => 'tickets\Model\TicketComment', 'createdby' => 1));
+$check($abstainRow && (int)$abstainRow->get('value') === 0, 'abstain comment vote row stores value 0');
+
+// #30: rating_minus is a positive counter, like Ticket::getRating().
+$negativeVote = $modx->newObject('tickets\Model\TicketVote');
+$negativeVote->fromArray(array(
+    'id' => (int)$comment->get('id'),
+    'class' => 'tickets\Model\TicketComment',
+    'owner' => 0,
+    'value' => -1,
+    'createdon' => date('Y-m-d H:i:s'),
+    'createdby' => 2,
+    'ip' => '127.0.0.1',
+), '', true);
+$check((bool)$negativeVote->save(), 'negative comment vote fixture saved');
+$comment->updateRating();
+$commentReloaded = $modx->getObject('tickets\Model\TicketComment', (int)$comment->get('id'), false);
+$check($commentReloaded && (int)$commentReloaded->get('rating_minus') === 1,
+    'comment rating_minus is stored as a positive count');
+// #30: the rendered comment must not print a negative rating_minus.
+$response = $run('Tickets\Processors\Web\Thread\Get', array('thread' => $threadName));
+$check(!$response->isError(), 'Thread Get runs with comment votes: ' . $response->getMessage());
+$out = (string)$response->getResponse();
+$check(strpos($out, '↓-1') === false,
+    'thread HTML does not render ↓-1 for the comment rating');
+$negativeVote->remove();
+$comment->updateRating();
+$commentReloaded = $modx->getObject('tickets\Model\TicketComment', (int)$comment->get('id'), false);
+$check($commentReloaded && (int)$commentReloaded->get('rating_minus') === 0,
+    'comment rating_minus drops back after vote removal');
 
 // modResource::beforeSave forces createdby to the current user
 // on insert; flip the fixture to another author so the admin's

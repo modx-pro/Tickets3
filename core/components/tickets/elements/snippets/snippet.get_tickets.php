@@ -222,7 +222,8 @@ if (!empty($rows) && is_array($rows)) {
         } elseif ($row['rating'] < 0) {
             $row['rating_negative'] = 1;
         }
-        $row['rating_total'] = abs((int)$row['rating_plus']) + abs((int)$row['rating_minus']);
+        $row['rating_minus'] = abs((int)$row['rating_minus']);
+        $row['rating_total'] = abs((int)$row['rating_plus']) + $row['rating_minus'];
         // Handle rating
         if (isset($row['section.properties']['ratings']['days_ticket_vote'])) {
             if ($row['section.properties']['ratings']['days_ticket_vote'] !== '') {

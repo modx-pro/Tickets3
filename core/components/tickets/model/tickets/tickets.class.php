@@ -561,7 +561,7 @@ class Tickets
                 $data['title'] = $this->modx->lexicon('ticket_rating_total')
                     . " {$rating}: ↑{$data['rating_plus']} "
                     . $this->modx->lexicon('ticket_rating_and')
-                    . " ↓{$data['rating_minus']}";
+                    . ' ↓' . abs((int)$data['rating_minus']);
                 if ($data['rating'] > 0) {
                     $data['rating'] = '+' . $data['rating'];
                     $data['status'] = 1;
@@ -794,7 +794,7 @@ class Tickets
         $data = array('id' => $id, 'value' => $value);
 
         /** @var modProcessorResponse $response */
-        if (!empty($id) && !empty($value)) {
+        if (!empty($id)) {
             $response = $this->runProcessor('Tickets\\Processors\\Web\\Comment\\Vote', $data);
             if ($response->isError()) {
                 return $this->error($response->getMessage());
@@ -805,7 +805,7 @@ class Tickets
                 $data['title'] = $this->modx->lexicon('ticket_rating_total')
                     . " {$rating}: ↑{$data['rating_plus']} "
                     . $this->modx->lexicon('ticket_rating_and')
-                    . " ↓{$data['rating_minus']}";
+                    . ' ↓' . abs((int)$data['rating_minus']);
                 if ($data['rating'] > 0) {
                     $data['rating'] = '+' . $data['rating'];
                     $data['status'] = 1;
@@ -1186,7 +1186,10 @@ class Tickets
         } else {
             $node['bad'] = '';
         }
-        $node['rating_total'] = abs($node['rating_plus']) + abs($node['rating_minus']);
+        // Legacy rows stored rating_minus as a negative number; the
+        // chunk prints it raw, so normalize it to a count here.
+        $node['rating_minus'] = abs((int)$node['rating_minus']);
+        $node['rating_total'] = abs($node['rating_plus']) + $node['rating_minus'];
 
         // Handle stars
         if ($this->authenticated && array_key_exists('star', $node)) {

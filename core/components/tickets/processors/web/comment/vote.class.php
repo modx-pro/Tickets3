@@ -65,9 +65,13 @@ class Vote extends \MODX\Revolution\Processors\Model\CreateProcessor
         $ip = $this->modx->request->getClientIp();
 
         $value = $this->getProperty('value');
-        $value = $value > 0
-            ? 1
-            : -1;
+        if ($value > 0) {
+            $value = 1;
+        } elseif ($value < 0) {
+            $value = -1;
+        } else {
+            $value = 0;
+        }
 
         $this->object->set('id', $this->comment->get('id'));
         $this->object->set('owner', $this->comment->get('createdby'));
