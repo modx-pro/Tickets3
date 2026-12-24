@@ -429,7 +429,7 @@ $check(empty($props['subscribers']), 'Subscribe Multiple removed subscriber');
 $uriSection = $modx->newObject('tickets\Model\TicketsSection');
 $uriSection->fromArray(array(
     'pagetitle' => 'UriSection' . bin2hex(random_bytes(3)),
-    'alias' => "sec-quote",
+    'alias' => 'sec-quote',
     'uri' => "sec'quote/",
     'published' => 1,
     'parent' => 0,
@@ -464,11 +464,19 @@ $uriTicket->fromArray(array(
 if (!$uriTicket->save()) {
     $fail('uri ticket fixture save failed');
 }
+// Force quoted URIs in DB to make the smoke independent of MODX uri normalization.
+$modx->exec("UPDATE " . $modx->getTableName('tickets\Model\TicketsSection')
+    . " SET uri = " . $modx->quote("sec'quote/") . " WHERE id = " . (int)$uriSection->get('id'));
+$modx->exec("UPDATE " . $modx->getTableName('tickets\Model\Ticket')
+    . " SET uri = " . $modx->quote("sec'quote/child.html") . " WHERE id = " . (int)$uriTicket->get('id'));
+$uriSection = $modx->getObject('tickets\Model\TicketsSection', (int)$uriSection->get('id'), false);
+$uriTicket = $modx->getObject('tickets\Model\Ticket', (int)$uriTicket->get('id'), false);
 $uriSection->set('uri', "sec\"mix'quote/");
 $count = $uriSection->updateChildrenURIs();
-$check((int)$count >= 1, 'updateChildrenURIs updates child with quoted uri');
-$uriTicketReloaded = $modx->getObject('tickets\Model\Ticket', (int)$uriTicket->get('id'));
-$check($uriTicketReloaded && $uriTicketReloaded->get('uri') === "sec\"mix'quote/child.html", 'updateChildrenURIs rewrites quoted uri safely');
+$check((int)$count >= 1, 'updateChildrenURIs updates child with quoted uri (count=' . (int)$count . ')');
+$uriTicketReloaded = $modx->getObject('tickets\Model\Ticket', (int)$uriTicket->get('id'), false);
+$check($uriTicketReloaded && $uriTicketReloaded->get('uri') === "sec\"mix'quote/child.html",
+    'updateChildrenURIs rewrites quoted uri safely (got=' . ($uriTicketReloaded ? $uriTicketReloaded->get('uri') : 'null') . ')');
 
 $qaSection = $modx->newObject('tickets\Model\TicketsSection');
 $qaSection->fromArray(array(
