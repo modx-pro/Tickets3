@@ -310,6 +310,37 @@ class Tickets
 
 
     /**
+     * Checks whether current user can manage a ticket/file by owner id.
+     *
+     * @param int $ownerId
+     * @return bool
+     */
+    public function canManageFileByOwner($ownerId)
+    {
+        $user = $this->modx->user;
+        if (!$user) {
+            return false;
+        }
+        if ($user->get('sudo') || $user->isMember('Administrator') || $this->modx->hasPermission('edit_document')) {
+            return true;
+        }
+
+        return (int)$ownerId === (int)$user->get('id');
+    }
+
+    /**
+     * Checks whether current user can manage a ticket file.
+     *
+     * @param \tickets\Model\TicketFile $file
+     * @return bool
+     */
+    public function canManageFile($file)
+    {
+        return $this->canManageFileByOwner((int)$file->get('createdby'));
+    }
+
+
+    /**
      * Stores a form config in session with bounded size/TTL and returns
      * the form key to embed into the rendered form.
      *

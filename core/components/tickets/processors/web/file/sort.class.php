@@ -23,10 +23,12 @@ class Sort extends \MODX\Revolution\Processors\ModelProcessor
     public function process()
     {
         $rank = $this->getProperty('rank');
+        $Tickets = $this->modx->getService('tickets');
         foreach ($rank as $idx => $id) {
             if (!$file = $this->modx->getObject($this->classKey, (int)$id)) {
                 return $this->failure($this->modx->lexicon('ticket_err_file_ns'));
-            } elseif ($file->createdby != $this->modx->user->id && !$this->modx->user->isMember('Administrator')) {
+            }
+            if (!($Tickets instanceof \Tickets\Tickets) || !$Tickets->canManageFile($file)) {
                 return $this->failure($this->modx->lexicon('ticket_err_file_owner'));
             }
             $file->set('rank', (int)$idx);
