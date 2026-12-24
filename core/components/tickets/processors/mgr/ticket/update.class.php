@@ -335,86 +335,14 @@ class Update extends \MODX\Revolution\Processors\Resource\Update
      */
     public function processFiles()
     {
-        $q = $this->modx->newQuery('tickets\Model\TicketFile');
-        $q->where(array('class' => 'tickets\Model\Ticket'));
-        $q->andCondition(array('parent' => $this->object->id, 'createdby' => $this->modx->user->id), null, 1);
-        //$q->orCondition(array('parent' => $this->object->id), null, 1);
-        $q->sortby('createdon', 'ASC');
-        $collection = $this->modx->getIterator('tickets\Model\TicketFile', $q);
-
-        $replace = array();
-        $count = 0;
-        /** @var TicketFile $item */
-        foreach ($collection as $item) {
-            if ($item->get('deleted')) {
-                $replace[$item->get('url')] = '';
-                $item->remove();
-            } else {
-                $old_url = $item->get('url');
-                $item->set('parent', $this->object->id);
-                $item->save();
-                $replace[$old_url] = array(
-                    'url' => $item->get('url'),
-                    'thumb' => $item->get('thumb'),
-                    'thumbs' => $item->get('thumbs'),
-                );
-                $count++;
-            }
-        }
-
-        // Update ticket links
-        if (!empty($replace)) {
-            $array = array(
-                'introtext' => $this->object->get('introtext'),
-                'content' => $this->object->get('content'),
-            );
-            $update = false;
-            foreach ($array as $field => $text) {
-                $pcre = '#<a.*?>.*?</a>|<img.*?>#s';
-                preg_match_all($pcre, $text, $matches);
-                $src = $dst = array();
-                foreach ($matches[0] as $tag) {
-                    foreach ($replace as $from => $to) {
-                        if (strpos($tag, $from) !== false) {
-                            if (is_array($to)) {
-                                $src[] = $from;
-                                $dst[] = $to['url'];
-                                if (empty($to['thumbs'])) {
-                                    $to['thumbs'] = array($to['thumb']);
-                                }
-                                foreach ($to['thumbs'] as $key => $thumb) {
-                                    if (strpos($thumb, '/' . $key . '/') === false) {
-                                        // Old thumbnails
-                                        $src[] = preg_replace('#\.[a-z]+$#i', '_thumb$0', $from);
-                                        $dst[] = preg_replace('#\.[a-z]+$#i', '_thumb$0', $thumb);
-                                    } else {
-                                        // New thumbnails
-                                        $src[] = str_replace('/' . $this->object->id . '/', '/0/', $thumb);
-                                        $dst[] = str_replace('/0/', '/' . $this->object->id . '/', $thumb);
-                                    }
-                                }
-                            } else {
-                                $src[] = $tag;
-                                $dst[] = '';
-                            }
-                            break;
-                        }
-                    }
-                }
-                if (!empty($src)) {
-                    $text = str_replace($src, $dst, $text);
-                    if ($text != $this->object->$field) {
-                        $this->object->set($field, $text);
-                        $update = true;
-                    }
-                }
-            }
-            if ($update) {
-                $this->object->save();
-            }
-        }
-
-        return $count;
+        return \tickets\Model\TicketFile::attachFilesToObject(
+            $this->modx,
+            'tickets\Model\Ticket',
+            array('parent' => $this->object->id, 'createdby' => $this->modx->user->id),
+            (int)$this->object->id,
+            $this->object,
+            array('introtext', 'content')
+        );
     }
 
 }
