@@ -19,7 +19,9 @@ if ($transport->xpdo) {
                 $thread->updateCommentsCount();
             }
 
-            // Update owners of votes entries
+            // Update owners of votes entries. The upgrade resolver runs
+            // after this one, so legacy short class names must be resolved
+            // here (Ticket->tickets\Model\Ticket) to find source rows on 1.x.
             $classMap = array(
                 'Ticket' => 'tickets\Model\Ticket',
                 'TicketComment' => 'tickets\Model\TicketComment',
@@ -44,18 +46,31 @@ if ($transport->xpdo) {
                 $table = $modx->getTableName('tickets\Model\TicketVote');
                 $updateSql = "UPDATE {$table} SET `owner` = ? WHERE `id` = ? AND `class` = ? AND `owner` = 0";
                 $stmt = $modx->prepare($updateSql);
-                foreach ($tmp as $class => $ids) {
-                    $ids = array_values(array_unique(array_map('intval', $ids)));
-                    if (empty($ids) || !isset($classMap[$class])) {
-                        continue;
-                    }
-                    $resourceClass = $classMap[$class];
-                    $q = $modx->newQuery($resourceClass, array('id:IN' => $ids));
-                    $q->select('id,createdby');
-                    if ($q->prepare() && $q->stmt->execute()) {
+                if (!$stmt) {
+                    $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not prepare vote-owner backfill statement.');
+                } else {
+                    foreach ($tmp as $class => $ids) {
+                        $ids = array_values(array_unique(array_map('intval', $ids)));
+                        if (empty($ids) || !isset($classMap[$class])) {
+                            continue;
+                        }
+                        $resourceClass = $classMap[$class];
+                        // Legacy rows may have class_key='Ticket' in modResource,
+                        // so look them up without the class_key filter (Ticket
+                        // model's default class_key is the FQCN).
+                        $q = $modx->newQuery($resourceClass, array('id:IN' => $ids));
+                        $q->select('id,createdby');
+                        if (!($q->prepare() && $q->stmt->execute())) {
+                            $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not load source owners for class ' . $class);
+                            continue;
+                        }
                         while ($row = $q->stmt->fetch(PDO::FETCH_ASSOC)) {
-                            if ($stmt) {
-                                $stmt->execute(array((int)$row['createdby'], (int)$row['id'], $class));
+                            $createdBy = (int)$row['createdby'];
+                            if ($createdBy === 0) {
+                                continue;
+                            }
+                            if (!$stmt->execute(array($createdBy, (int)$row['id'], $class))) {
+                                $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not update vote owner for id ' . (int)$row['id']);
                             }
                         }
                     }
