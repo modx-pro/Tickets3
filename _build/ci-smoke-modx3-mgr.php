@@ -592,25 +592,40 @@ $check((bool)$view->save(), 'cleanup view fixture saved');
 $cleanupFile = $modx->newObject('tickets\Model\TicketFile');
 $cleanupFile->fromArray(array('class' => 'tickets\Model\Ticket', 'parent' => $cleanupTicketId, 'source' => 0, 'path' => '', 'file' => 'orphan.txt', 'name' => 'orphan.txt', 'createdon' => $now, 'createdby' => 1, 'deleted' => 0, 'rank' => 0, 'size' => 0, 'thumb' => '', 'type' => 'file', 'hash' => '', 'properties' => array(), 'url' => ''));
 $check((bool)$cleanupFile->save(), 'cleanup file fixture saved');
-$cleanupTotal = $modx->newObject('tickets\Model\TicketTotal');
-$cleanupTotal->fromArray(array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket', 'tickets' => 0, 'comments' => 0, 'views' => 0, 'stars' => 0, 'rating' => 0, 'rating_plus' => 0, 'rating_minus' => 0), '', true);
-$check((bool)$cleanupTotal->save(), 'cleanup total fixture saved');
-$voteAction = $modx->newObject('tickets\Model\TicketAuthorAction');
-$voteAction->fromArray(array(
+$cleanupTotal = $modx->getObject('tickets\Model\TicketTotal', array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket'));
+if (!$cleanupTotal) {
+    $cleanupTotal = $modx->newObject('tickets\Model\TicketTotal');
+    $cleanupTotal->fromArray(array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket', 'tickets' => 0, 'comments' => 0, 'views' => 0, 'stars' => 0, 'rating' => 0, 'rating_plus' => 0, 'rating_minus' => 0), '', true);
+    $check((bool)$cleanupTotal->save(), 'cleanup total fixture saved');
+} else {
+    $check(true, 'cleanup total fixture exists');
+}
+$voteAction = $modx->getObject('tickets\Model\TicketAuthorAction', array(
     'id' => $cleanupTicketId,
     'action' => 'vote_ticket',
     'owner' => 1,
-    'rating' => 1,
-    'multiplier' => 1,
-    'ticket' => $cleanupTicketId,
-    'section' => $sectionId,
     'createdby' => 2,
-    'createdon' => $now,
-    'year' => (int)date('Y'),
-    'month' => (int)date('n'),
-    'day' => (int)date('j'),
-), '', true);
-$check((bool)$voteAction->save(), 'cleanup vote action fixture saved');
+));
+if (!$voteAction) {
+    $voteAction = $modx->newObject('tickets\Model\TicketAuthorAction');
+    $voteAction->fromArray(array(
+        'id' => $cleanupTicketId,
+        'action' => 'vote_ticket',
+        'owner' => 1,
+        'rating' => 1,
+        'multiplier' => 1,
+        'ticket' => $cleanupTicketId,
+        'section' => $sectionId,
+        'createdby' => 2,
+        'createdon' => $now,
+        'year' => (int)date('Y'),
+        'month' => (int)date('n'),
+        'day' => (int)date('j'),
+    ), '', true);
+    $check((bool)$voteAction->save(), 'cleanup vote action fixture saved');
+} else {
+    $check(true, 'cleanup vote action fixture exists');
+}
 
 $cleanupTicket = $modx->getObject('tickets\Model\Ticket', $cleanupTicketId);
 $sectionTotalBeforeRemove = $modx->getObject('tickets\Model\TicketTotal', array('id' => $sectionId, 'class' => 'tickets\Model\TicketsSection'));
