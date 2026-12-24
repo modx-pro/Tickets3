@@ -28,6 +28,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - В `default.js` `threadId()` теперь принимает строку-селектор (резолвит в элемент), поэтому ответ/правка открываются в том треде, где нажата кнопка (#46).
 - В `default.js` черновик тикета больше не удаляется из localStorage при неуспешном сохранении; `release()` вызывается только в ветке `response.success` (#47).
 - `files.js`: слушатели drag&drop не копятся при повторной инициализации uploader; проверка `TicketsConfig.source` предотвращает TypeError; при ошибке парсинга ответа показывается сообщение об ошибке (#48).
+- `section.common.js`: `syncsite` больше не сбрасывается из-за `parseInt(boolean)`; чекбокс `uri_override` сразу показывает/скрывает поле URI (#49).
 - Добавлен статический анализ PHPStan (level 5, baseline) и job в CI; команда `composer phpstan` запускается локально (#39).
 - Унифицирована проверка прав в файловых процессорах (`delete/desc/sort`) через `Tickets::canManageFile()`: владелец, sudo, `Administrator` или `edit_document` дают одинаковый результат (#38).
 - Дедуплицирован `processFiles` для тикетов/комментариев: единая реализация в `TicketFile::attachFilesToObject()` и одинаковое обновление ссылок (включая старые thumbnails) при создании/правке (#37).
