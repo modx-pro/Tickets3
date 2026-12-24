@@ -20,32 +20,45 @@ if ($transport->xpdo) {
             }
 
             // Update owners of votes entries
+            $classMap = array(
+                'Ticket' => 'tickets\Model\Ticket',
+                'TicketComment' => 'tickets\Model\TicketComment',
+                'tickets\Model\Ticket' => 'tickets\Model\Ticket',
+                'tickets\Model\TicketComment' => 'tickets\Model\TicketComment',
+            );
             $tmp = array();
             $q = $modx->newQuery('tickets\Model\TicketVote', array('owner' => 0));
             $q->select('class,id');
             if ($q->prepare() && $q->stmt->execute()) {
                 while ($row = $q->stmt->fetch(PDO::FETCH_ASSOC)) {
-                    if (empty($tmp[$row['class']])) {
-                        $tmp[$row['class']] = array($row['id']);
-                    } else {
-                        $tmp[$row['class']][] = $row['id'];
+                    $class = (string)$row['class'];
+                    $id = (int)$row['id'];
+                    if (!isset($tmp[$class])) {
+                        $tmp[$class] = array();
                     }
+                    $tmp[$class][] = $id;
                 }
-                if (!empty($tmp)) {
-                    foreach ($tmp as $k => $v) {
-                        $q = $modx->newQuery($k, array('id:IN' => $v));
-                        $q->select('id,createdby');
+            }
 
-                        $table = $modx->getTableName('tickets\Model\TicketVote');
-                        $sql = "";
-                        if ($q->prepare() && $q->stmt->execute()) {
-                            while ($row = $q->stmt->fetch(PDO::FETCH_ASSOC)) {
-                                $sql .= "UPDATE {$table} SET `owner` = {$row['createdby']} WHERE `id` = {$row['id']} AND `class` = '{$k}';\n";
+            if (!empty($tmp)) {
+                $table = $modx->getTableName('tickets\Model\TicketVote');
+                $updateSql = "UPDATE {$table} SET `owner` = ? WHERE `id` = ? AND `class` = ? AND `owner` = 0";
+                $stmt = $modx->prepare($updateSql);
+                foreach ($tmp as $class => $ids) {
+                    $ids = array_values(array_unique(array_map('intval', $ids)));
+                    if (empty($ids) || !isset($classMap[$class])) {
+                        continue;
+                    }
+                    $resourceClass = $classMap[$class];
+                    $q = $modx->newQuery($resourceClass, array('id:IN' => $ids));
+                    $q->select('id,createdby');
+                    if ($q->prepare() && $q->stmt->execute()) {
+                        while ($row = $q->stmt->fetch(PDO::FETCH_ASSOC)) {
+                            if ($stmt) {
+                                $stmt->execute(array((int)$row['createdby'], (int)$row['id'], $class));
                             }
                         }
-                        $modx->exec($sql);
                     }
-
                 }
             }
             break;
