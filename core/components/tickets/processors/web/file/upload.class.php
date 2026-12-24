@@ -198,13 +198,17 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
 
         $this->mediaSource->createContainer($uploaded_file->get('path'), '/');
         $this->mediaSource->errors = array();
-        if ($this->mediaSource instanceof \MODX\Revolution\Sources\modFileMediaSource) {
-            $upload = $this->mediaSource->createObject($uploaded_file->get('path'), $uploaded_file->get('file'), file_get_contents($data['tmp_name']));
-        } else {
-            $data['name'] = $filename;
-            $upload = $this->mediaSource->uploadObjectsToContainer($uploaded_file->get('path'), array($data));
+        $upload = false;
+        try {
+            if ($this->mediaSource instanceof \MODX\Revolution\Sources\modFileMediaSource) {
+                $upload = $this->mediaSource->createObject($uploaded_file->get('path'), $uploaded_file->get('file'), file_get_contents($data['tmp_name']));
+            } else {
+                $data['name'] = $filename;
+                $upload = $this->mediaSource->uploadObjectsToContainer($uploaded_file->get('path'), array($data));
+            }
+        } finally {
+            @unlink($data['tmp_name']);
         }
-        @unlink($data['tmp_name']);
 
         if ($upload) {
             $url = $this->mediaSource->getObjectUrl($uploaded_file->get('path') . $uploaded_file->get('file'));
@@ -227,18 +231,18 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
      */
     public function handleFile()
     {
-        $tf = tempnam(MODX_BASE_PATH, 'tkt_');
-
+        $name = '';
+        $tf = '';
         // Only real HTTP uploads are accepted here. Fetching local
         // files or URLs based on a request property would allow
         // reading arbitrary files (config, /etc/passwd) and SSRF.
         if (!empty($_FILES['file']) && is_uploaded_file($_FILES['file']['tmp_name'])) {
             $name = preg_replace('/[\x00-\x1F\x7F"\'<>`]/', '_', basename($_FILES['file']['name']));
-            move_uploaded_file($_FILES['file']['tmp_name'], $tf);
+            $tf = $_FILES['file']['tmp_name'];
         }
 
         clearstatcache(true, $tf);
-        if (file_exists($tf) && !empty($name) && $size = filesize($tf)) {
+        if ($name !== '' && $tf !== '' && is_file($tf) && ($size = filesize($tf))) {
             $res = fopen($tf, 'r');
             $hash = sha1(fread($res, 8192));
             fclose($res);
@@ -265,11 +269,13 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
             }
 
             return $data;
-        } else {
-            unlink($tf);
-
-            return false;
         }
+
+        if ($tf !== '' && is_file($tf)) {
+            @unlink($tf);
+        }
+
+        return false;
     }
 
 }
