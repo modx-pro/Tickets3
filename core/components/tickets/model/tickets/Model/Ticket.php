@@ -811,23 +811,51 @@ class Ticket extends \MODX\Revolution\modResource
         $latestVersion++;
         $this->xpdo->cacheManager->set('tickets/latest.version', $latestVersion);
 
-        $collection = $this->xpdo->getIterator('tickets\Model\TicketThread', array('name' => 'resource-' . $this->id));
-        /** @var TicketThread $item */
-        foreach ($collection as $item) {
-            $item->remove();
+        $id = (int)$this->id;
+        $parent = (int)$this->parent;
+        $ticketClass = 'tickets\Model\Ticket';
+
+        // Remove files (and physical media) before the record is gone.
+        $files = $this->xpdo->getIterator('tickets\Model\TicketFile', array('class' => $ticketClass, 'parent' => $id));
+        /** @var TicketFile $file */
+        foreach ($files as $file) {
+            $file->remove();
         }
 
-        /** @var TicketAuthor $profile */
-        if ($profile = $this->xpdo->getObject('tickets\Model\TicketAuthor', $this->get('createdby'))) {
-            $profile->removeAction('ticket', $this->id, $this->get('createdby'));
+        // Remove all threads of this resource (including custom names).
+        $threads = $this->xpdo->getIterator('tickets\Model\TicketThread', array('resource' => $id));
+        /** @var TicketThread $thread */
+        foreach ($threads as $thread) {
+            $thread->remove();
         }
+
+        // Remove votes/stars/views rows for this ticket.
+        $this->xpdo->removeCollection('tickets\Model\TicketVote', array('id' => $id, 'class' => $ticketClass));
+        $this->xpdo->removeCollection('tickets\Model\TicketStar', array('id' => $id, 'class' => $ticketClass));
+        $this->xpdo->removeCollection('tickets\Model\TicketView', array('parent' => $id));
+
+        // Remove author actions tied to this ticket (ticket action plus
+        // voters/starrers actions) so ratings/totals are not orphaned.
+        $q = $this->xpdo->newQuery('tickets\Model\TicketAuthorAction', array('ticket' => $id));
+        $q->select($this->xpdo->getSelectColumns('tickets\Model\TicketAuthorAction', 'TicketAuthorAction', '', array('id', 'action', 'owner', 'createdby')));
+        $actions = array();
+        if ($q->prepare() && $q->stmt->execute()) {
+            $actions = $q->stmt->fetchAll(PDO::FETCH_ASSOC) ?: array();
+        }
+        foreach ($actions as $row) {
+            /** @var TicketAuthor $profile */
+            if ($profile = $this->xpdo->getObject('tickets\Model\TicketAuthor', (int)$row['owner'])) {
+                $profile->removeAction($row['action'], (int)$row['id'], (int)$row['createdby']);
+            }
+        }
+        $this->xpdo->removeCollection('tickets\Model\TicketAuthorAction', array('ticket' => $id));
 
         /** @var TicketTotal $total */
-        if ($total = $this->xpdo->getObject('tickets\Model\TicketTotal', array('id' => $this->id, 'class' => 'tickets\Model\Ticket'))) {
+        if ($total = $this->xpdo->getObject('tickets\Model\TicketTotal', array('id' => $id, 'class' => $ticketClass))) {
             $total->remove();
         }
-        if ($total = $this->xpdo->getObject('tickets\Model\TicketTotal', array('id' => $this->parent, 'class' => 'tickets\Model\TicketsSection'))) {
-            $total->set('children', $total->get('children') - 1);
+        if ($total = $this->xpdo->getObject('tickets\Model\TicketTotal', array('id' => $parent, 'class' => 'tickets\Model\TicketsSection'))) {
+            $total->set('children', max(0, (int)$total->get('children') - 1));
             $total->save();
         }
 
