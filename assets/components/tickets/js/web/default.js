@@ -187,7 +187,6 @@ window.Tickets = {
         if (TicketsConfig.csrfToken && !body.has('csrf_token')) {
             body.append('csrf_token', TicketsConfig.csrfToken);
         }
-        const self = this;
         fetch(TicketsConfig.actionUrl, {
             method: 'POST',
             body: body,
@@ -251,7 +250,7 @@ window.Tickets = {
                 let data = {};
                 Array.prototype.forEach.call(form.elements, function (field) {
                     if (field.name && field.type !== 'submit' && field.type !== 'button'
-                        && field.dataset.autosave !== 'off' && field.dataset.autosave !== 'off' && !field.classList.contains('disable-sisyphus')) {
+                        && field.dataset.autosave !== 'off' && !field.classList.contains('disable-sisyphus')) {
                         data[field.name] = field.value;
                     }
                 });
@@ -707,7 +706,7 @@ window.Tickets = {
             thread_id = thread_id || Tickets.threadId(form) || '';
             Tickets._trigger('tickets_before_comment_save', [form, button]);
             Tickets.submitForm(form, {action: 'comment/save'}, function () {
-                clearInterval(window.timer);
+                clearInterval(form._ticketsTimer);
                 Tickets.findAll('[data-error]', form).forEach(function (element) {
                     element.textContent = '';
                 });
@@ -970,7 +969,7 @@ window.Tickets = {
                 newLink.style.display = '';
             }
 
-            clearInterval(window.timer);
+            clearInterval(form._ticketsTimer);
             const form = document.querySelector(thread_id + ' [data-comment-form]');
             if (!form) {
                 return false;
@@ -1054,7 +1053,7 @@ window.Tickets = {
             if (focus !== false) {
                 focus = true;
             }
-            clearInterval(window.timer);
+            clearInterval(form._ticketsTimer);
 
             const newLink = document.querySelector(thread_id + ' [data-comment-create-link]');
             if (newLink) {
@@ -1127,7 +1126,7 @@ window.Tickets = {
                 if (!response.success) {
                     Tickets.Message.error(response.message);
                 } else {
-                    clearInterval(window.timer);
+                    clearInterval(form._ticketsTimer);
                     Tickets.findAll(thread_id + ' [data-comment-actions] a, ' + thread_id + ' [data-comment-actions] button').forEach(function (link) {
                         link.style.display = '';
                     });
@@ -1185,14 +1184,14 @@ window.Tickets = {
                     }
 
                     let time = response.data.time;
-                    window.timer = setInterval(function () {
+                    form._ticketsTimer = setInterval(function () {
                         if (time > 0) {
                             time -= 1;
                             if (timeLeft) {
                                 timeLeft.textContent = Tickets.utils.timer(time);
                             }
                         } else {
-                            clearInterval(window.timer);
+                            clearInterval(form._ticketsTimer);
                             if (timeLeft) {
                                 timeLeft.textContent = '';
                             }

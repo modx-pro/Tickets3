@@ -315,7 +315,7 @@ Ext.extend(Tickets.panel.Ticket, MODx.panel.Resource, {
                 name: 'alias_visible',
                 boxLabel: _('resource_alias_visible'),
                 description: _('resource_alias_visible_help'),
-                id: 'modx-'+id+'-alias-visible'
+                id: 'modx-'+config.record.id+'-alias-visible'
             },
             richtext: {},
             hidemenu: {
