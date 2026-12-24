@@ -26,6 +26,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Сборка пакета теперь падает при ошибках (отсутствующие файлы/резолверы/file vehicles, устаревшая модель по schema stamp), логирует сбой резолвера как ERROR и пишет корректный `created` timestamp (#40).
 - Удаление Tickets удаляет медиа-источник Tickets Files и каталог assets/images/tickets, ошибки save()/mkdir()/remove() логируются (#45).
 - В `default.js` `threadId()` теперь принимает строку-селектор (резолвит в элемент), поэтому ответ/правка открываются в том треде, где нажата кнопка (#46).
+- В `default.js` черновик тикета больше не удаляется из localStorage при неуспешном сохранении; `release()` вызывается только в ветке `response.success` (#47).
 - Добавлен статический анализ PHPStan (level 5, baseline) и job в CI; команда `composer phpstan` запускается локально (#39).
 - Унифицирована проверка прав в файловых процессорах (`delete/desc/sort`) через `Tickets::canManageFile()`: владелец, sudo, `Administrator` или `edit_document` дают одинаковый результат (#38).
 - Дедуплицирован `processFiles` для тикетов/комментариев: единая реализация в `TicketFile::attachFilesToObject()` и одинаковое обновление ссылок (включая старые thumbnails) при создании/правке (#37).

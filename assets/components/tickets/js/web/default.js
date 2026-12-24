@@ -605,11 +605,11 @@ window.Tickets = {
             }, function (response) {
                 Tickets._trigger('tickets_ticket_save', [response]);
                 const createForm = document.querySelector('[data-ticket-form]');
-                if (createForm && createForm.dataset.mode === 'create') {
-                    Tickets.autosave.release(createForm);
-                }
 
                 if (response.success) {
+                    if (createForm && createForm.dataset.mode === 'create') {
+                        Tickets.autosave.release(createForm);
+                    }
                     if (response.message) {
                         Tickets.Message.success(response.message);
                     }
