@@ -164,8 +164,7 @@ if (!empty($allowFiles)) {
 }
 
 $output = $Tickets->getChunk($tplWrapper, $data);
-$key = md5(json_encode($Tickets->config));
-$_SESSION['TicketForm'][$key] = $Tickets->config;
+$key = \Tickets\Tickets::storeFormConfig($Tickets->config);
 $output = str_ireplace('</form>',
     "\n<input type=\"hidden\" name=\"form_key\" value=\"{$key}\" class=\"disable-sisyphus\" />\n</form>", $output);
 
