@@ -31,7 +31,9 @@ class Delete extends \MODX\Revolution\Processors\ModelProcessor
         /** @var \tickets\Model\TicketFile $file */
         if (!$file = $this->modx->getObject($this->classKey, $id)) {
             return $this->failure($this->modx->lexicon('ticket_err_file_ns'));
-        } elseif ($file->createdby != $this->modx->user->id && !$this->modx->user->isMember('Administrator')) {
+        }
+        $Tickets = $this->modx->getService('tickets');
+        if (!($Tickets instanceof \Tickets\Tickets) || !$Tickets->canManageFile($file)) {
             return $this->failure($this->modx->lexicon('ticket_err_file_owner'));
         }
 
