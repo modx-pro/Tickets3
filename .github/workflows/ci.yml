@@ -116,6 +116,11 @@ jobs:
         env:
           MODX_TEST_BASE: ${{ github.workspace }}/modx/
         run: php _build/ci-verify-modx3-install.php
+      - name: Schema parity check
+        if: ${{ hashFiles('modx/core/components/tickets/model/tickets/mysql/*.map.inc.php') != '' }}
+        env:
+          MODX_TEST_BASE: ${{ github.workspace }}/modx/
+        run: php _build/ci-check-schema-parity.php ${{ github.workspace }}/modx/core/components/tickets/model/tickets/mysql ${{ github.workspace }} ${{ github.workspace }}/modx/core/vendor/autoload.php
       - name: Comments HTTP smoke (MODX 3)
         env:
           MODX_TEST_BASE: ${{ github.workspace }}/modx/

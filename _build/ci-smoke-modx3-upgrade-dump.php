@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/ci-tables.php';
 /**
  * Real-dump data-upgrade smoke (#262 gate condition): imports
  * _build/fixtures/legacy-1.15-dump.sql (generated from a real
@@ -56,11 +57,7 @@ if (!is_file($fixture)) {
 // Clean slate for imported tables/rows (stand DBs are fresh, but
 // be explicit so reruns in a dirty DB stay deterministic).
 $prefix = $modx->getOption('table_prefix', null, 'modx_');
-foreach (array(
-    'tickets_votes', 'tickets_stars', 'tickets_files', 'tickets_comments',
-    'tickets_threads', 'tickets_views', 'tickets_totals', 'tickets_authors',
-    'tickets_author_actions', 'tickets_mail_queues',
-) as $table) {
+foreach (ciTicketsTables() as $table) {
     $modx->query("DELETE FROM {$prefix}{$table}");
 }
 $modx->query("DELETE FROM {$prefix}site_content WHERE id IN (9001, 9002)");
