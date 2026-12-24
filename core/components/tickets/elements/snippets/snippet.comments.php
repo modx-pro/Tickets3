@@ -336,8 +336,7 @@ if (!empty($allowFiles)) {
     }
 }
 
-$key = md5(json_encode($Tickets->config));
-$_SESSION['TicketForm'][$key] = $Tickets->config;
+$key = \Tickets\Tickets::storeFormConfig($Tickets->config);
 $pls['formkey'] = $key;
 
 if (!$Tickets->authenticated && empty($allowGuest)) {

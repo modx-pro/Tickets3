@@ -26,16 +26,17 @@ $modx->addPackage('tickets\\Model', $corePath . 'model/', null);
 // Get properties
 $properties = array();
 /** @var TicketThread $thread */
+$formKey = isset($_REQUEST['form_key']) ? (string)$_REQUEST['form_key'] : '';
+$formConfig = \Tickets\Tickets::getFormConfig($formKey);
 if (!empty($_REQUEST['thread']) && $thread = $modx->getObject('tickets\Model\TicketThread', array('name' => $_REQUEST['thread']))) {
     $properties = $thread->get('properties');
-    if (!empty($_REQUEST['form_key']) && isset($_SESSION['TicketForm'][$_REQUEST['form_key']])) {
-        $properties = array_merge($_SESSION['TicketForm'][$_REQUEST['form_key']], $properties);
+    if (is_array($formConfig)) {
+        $properties = array_merge($formConfig, $properties);
     }
-} elseif (!empty($_REQUEST['form_key']) && isset($_SESSION['TicketForm'][$_REQUEST['form_key']])) {
-    $properties = $_SESSION['TicketForm'][$_REQUEST['form_key']];
-} elseif (!empty($_SESSION['TicketForm'])) {
-    $properties = $_SESSION['TicketForm'];
+} elseif (is_array($formConfig)) {
+    $properties = $formConfig;
 }
+// Unknown/missing form_key: use default config, never dump the whole session map.
 
 // Switch context
 $context = 'web';

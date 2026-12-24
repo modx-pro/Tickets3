@@ -310,6 +310,78 @@ class Tickets
 
 
     /**
+     * Stores a form config in session with bounded size/TTL and returns
+     * the form key to embed into the rendered form.
+     *
+     * @param array $config
+     * @return string
+     */
+    public static function storeFormConfig(array $config)
+    {
+        $key = md5(json_encode($config));
+        if (!isset($_SESSION['TicketForm']) || !is_array($_SESSION['TicketForm'])) {
+            $_SESSION['TicketForm'] = array();
+        }
+        // Move the current key to the end so it is treated as recent.
+        unset($_SESSION['TicketForm'][$key]);
+        $_SESSION['TicketForm'][$key] = array('config' => $config, 'ts' => time(), 'v' => 2);
+
+        $ttl = 86400;
+        $max = 20;
+        $now = time();
+        foreach ($_SESSION['TicketForm'] as $k => $entry) {
+            $ts = is_array($entry) && isset($entry['ts']) ? (int)$entry['ts'] : 0;
+            if ($ts > 0 && ($now - $ts) > $ttl) {
+                unset($_SESSION['TicketForm'][$k]);
+            }
+        }
+        while (count($_SESSION['TicketForm']) > $max) {
+            reset($_SESSION['TicketForm']);
+            $oldest = key($_SESSION['TicketForm']);
+            if ($oldest === null) {
+                break;
+            }
+            unset($_SESSION['TicketForm'][$oldest]);
+        }
+
+        return $key;
+    }
+
+
+    /**
+     * Returns a form config previously stored by storeFormConfig().
+     * Returns null when the key is missing/expired/invalid.
+     *
+     * @param mixed $key
+     * @return array|null
+     */
+    public static function getFormConfig($key)
+    {
+        if (!is_string($key) || $key === '' || !is_array($_SESSION['TicketForm'] ?? null)) {
+            return null;
+        }
+        $entry = $_SESSION['TicketForm'][$key] ?? null;
+        if (!is_array($entry)) {
+            return null;
+        }
+        if (isset($entry['v'], $entry['config']) && $entry['v'] === 2 && is_array($entry['config'])) {
+            $ts = isset($entry['ts']) ? (int)$entry['ts'] : 0;
+            if ($ts > 0 && (time() - $ts) > 86400) {
+                unset($_SESSION['TicketForm'][$key]);
+                return null;
+            }
+            return $entry['config'];
+        }
+        // Legacy format: config stored directly as an array.
+        if (!isset($entry['ts'])) {
+            return $entry;
+        }
+
+        return null;
+    }
+
+
+    /**
      * Delete/unDelete ticket through processor and redirect to link
      *
      * @param array $data id, redirect

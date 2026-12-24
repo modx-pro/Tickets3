@@ -229,6 +229,26 @@ $out = (string)$modx->runSnippet('TicketLatest', array('action' => 'comments'));
 $excerpt('TicketLatestComments', $out);
 $check(strpos($out, $ticketMarker) !== false && strpos($out, 'Smoke Guest') !== false, 'TicketLatest(comments) renders seeded comment');
 
+// #32: TicketForm session must stay bounded and never leak the whole map.
+require_once MODX_CORE_PATH . 'components/tickets/model/tickets/tickets.class.php';
+$_SESSION['TicketForm'] = array();
+for ($i = 0; $i < 30; $i++) {
+    \Tickets\Tickets::storeFormConfig(array('tid' => $i, 'ctx' => 'web'));
+}
+$check(count($_SESSION['TicketForm']) <= 20, 'TicketForm session is bounded (count=' . count($_SESSION['TicketForm']) . ')');
+$missing = \Tickets\Tickets::getFormConfig('no-such-key');
+$check($missing === null, 'Unknown form_key returns null (no session map leak)');
+$knownKey = \Tickets\Tickets::storeFormConfig(array('tid' => 99, 'ctx' => 'web'));
+$knownCfg = \Tickets\Tickets::getFormConfig($knownKey);
+$check(is_array($knownCfg) && ($knownCfg['tid'] ?? null) === 99, 'Stored form config is readable by key');
+$_SESSION['TicketForm']['legacy'] = array('old' => 1);
+$legacy = \Tickets\Tickets::getFormConfig('legacy');
+$check(is_array($legacy) && ($legacy['old'] ?? null) === 1, 'Legacy form config format is still readable');
+$_SESSION['TicketForm']['expired'] = array('config' => array('old' => 1), 'ts' => time() - 90000, 'v' => 2);
+$expired = \Tickets\Tickets::getFormConfig('expired');
+$check($expired === null, 'Expired form config is rejected');
+$_SESSION['TicketForm'] = array();
+
 $out = (string)$modx->runSnippet('TicketForm', array(
     'parents' => 0,
     'resources' => '',
