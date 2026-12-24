@@ -7,10 +7,23 @@
  */
 function getSnippetContent($filename)
 {
-    $file = trim(file_get_contents($filename));
-    preg_match('#\<\?php(.*)#is', $file, $data);
+    if (!is_file($filename)) {
+        throw new RuntimeException('Snippet file not found: ' . $filename);
+    }
+    $file = file_get_contents($filename);
+    if ($file === false) {
+        throw new RuntimeException('Could not read snippet file: ' . $filename);
+    }
+    if (!preg_match('#<\?php\s*(.*)#is', $file, $data)) {
+        throw new RuntimeException('No PHP block found in snippet file: ' . $filename);
+    }
 
-    return rtrim(rtrim(trim($data[1]), '?>'));
+    $content = trim($data[1]);
+    if (substr($content, -2) === '?>') {
+        $content = rtrim(substr($content, 0, -2));
+    }
+
+    return $content;
 }
 
 
