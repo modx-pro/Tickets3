@@ -138,6 +138,30 @@ switch ($modx->event->name) {
         foreach ($modx->getIterator('tickets\Model\TicketThread', array('resource:IN' => $ids)) as $thread) {
             $thread->remove();
         }
+        $ticketClass = 'tickets\Model\Ticket';
+        foreach ($ids as $id) {
+            foreach ($modx->getIterator('tickets\Model\TicketFile', array('class' => $ticketClass, 'parent' => $id)) as $file) {
+                $file->remove();
+            }
+            $modx->removeCollection('tickets\Model\TicketVote', array('id' => $id, 'class' => $ticketClass));
+            $modx->removeCollection('tickets\Model\TicketStar', array('id' => $id, 'class' => $ticketClass));
+            $modx->removeCollection('tickets\Model\TicketView', array('parent' => $id));
+
+            $q = $modx->newQuery('tickets\Model\TicketAuthorAction', array('ticket' => $id));
+            $q->select($modx->getSelectColumns('tickets\Model\TicketAuthorAction', 'TicketAuthorAction', '', array('id', 'action', 'owner', 'createdby')));
+            $actions = array();
+            if ($q->prepare() && $q->stmt->execute()) {
+                $actions = $q->stmt->fetchAll(PDO::FETCH_ASSOC) ?: array();
+            }
+            foreach ($actions as $row) {
+                $profile = $modx->getObject('tickets\Model\TicketAuthor', (int)$row['owner']);
+                if ($profile) {
+                    $profile->removeAction($row['action'], (int)$row['id'], (int)$row['createdby']);
+                }
+            }
+            $modx->removeCollection('tickets\Model\TicketAuthorAction', array('ticket' => $id));
+            $modx->removeCollection('tickets\Model\TicketTotal', array('id' => $id, 'class' => $ticketClass));
+        }
         break;
 
     case 'OnResourceDuplicate':

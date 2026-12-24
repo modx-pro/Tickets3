@@ -553,6 +553,80 @@ if ($qaTicketObj) {
     $check($qaActionReloaded2 && (float)$qaActionReloaded2->get('rating') === 2.0, 'Ticket::updateAuthorsActions handles quoted action name');
 }
 
+// #35: Ticket::remove() must clean threads/files/votes/stars/views/actions/totals.
+$sectionTotalBefore = $modx->getObject('tickets\Model\TicketTotal', array('id' => $sectionId, 'class' => 'tickets\Model\TicketsSection'));
+$childrenBefore = $sectionTotalBefore ? (int)$sectionTotalBefore->get('children') : 0;
+$cleanupTicket = $modx->newObject('tickets\Model\Ticket');
+$cleanupTicket->fromArray(array(
+    'pagetitle' => 'CleanupTicket' . bin2hex(random_bytes(3)),
+    'alias' => 'cleanup-ticket-' . bin2hex(random_bytes(3)),
+    'published' => 1,
+    'parent' => $sectionId,
+    'context_key' => 'web',
+    'content' => '',
+    'content_type' => 1,
+    'createdby' => 1,
+    'createdon' => $now,
+    'publishedon' => $now,
+    'hidemenu' => 0,
+    'deleted' => 0,
+));
+if (!$cleanupTicket->save()) {
+    $fail('cleanup ticket fixture save failed');
+}
+$cleanupTicketId = (int)$cleanupTicket->get('id');
+$customThread = $modx->newObject('tickets\Model\TicketThread');
+$customThread->fromArray(array('name' => 'my-custom-thread-' . $cleanupTicketId, 'resource' => $cleanupTicketId, 'createdby' => 1, 'createdon' => $now, 'deleted' => 0, 'closed' => 0));
+if (!$customThread->save()) {
+    $fail('custom thread fixture save failed');
+}
+$vote = $modx->newObject('tickets\Model\TicketVote');
+$vote->fromArray(array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket', 'owner' => 1, 'value' => 1, 'createdon' => $now, 'createdby' => 2, 'ip' => '127.0.0.1'), '', true);
+$check((bool)$vote->save(), 'cleanup vote fixture saved');
+$star = $modx->newObject('tickets\Model\TicketStar');
+$star->fromArray(array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket', 'owner' => 1, 'createdon' => $now, 'createdby' => 2), '', true);
+$check((bool)$star->save(), 'cleanup star fixture saved');
+$view = $modx->newObject('tickets\Model\TicketView');
+$view->fromArray(array('parent' => $cleanupTicketId, 'uid' => 2, 'guest_key' => '', 'timestamp' => date('Y-m-d H:i:s')), '', true);
+$check((bool)$view->save(), 'cleanup view fixture saved');
+$cleanupFile = $modx->newObject('tickets\Model\TicketFile');
+$cleanupFile->fromArray(array('class' => 'tickets\Model\Ticket', 'parent' => $cleanupTicketId, 'source' => 0, 'path' => '', 'file' => 'orphan.txt', 'name' => 'orphan.txt', 'createdon' => $now, 'createdby' => 1, 'deleted' => 0, 'rank' => 0, 'size' => 0, 'thumb' => '', 'type' => 'file', 'hash' => '', 'properties' => array(), 'url' => ''));
+$check((bool)$cleanupFile->save(), 'cleanup file fixture saved');
+$cleanupTotal = $modx->newObject('tickets\Model\TicketTotal');
+$cleanupTotal->fromArray(array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket', 'tickets' => 0, 'comments' => 0, 'views' => 0, 'stars' => 0, 'rating' => 0, 'rating_plus' => 0, 'rating_minus' => 0), '', true);
+$check((bool)$cleanupTotal->save(), 'cleanup total fixture saved');
+$voteAction = $modx->newObject('tickets\Model\TicketAuthorAction');
+$voteAction->fromArray(array(
+    'id' => $cleanupTicketId,
+    'action' => 'vote_ticket',
+    'owner' => 1,
+    'rating' => 1,
+    'multiplier' => 1,
+    'ticket' => $cleanupTicketId,
+    'section' => $sectionId,
+    'createdby' => 2,
+    'createdon' => $now,
+    'year' => (int)date('Y'),
+    'month' => (int)date('n'),
+    'day' => (int)date('j'),
+), '', true);
+$check((bool)$voteAction->save(), 'cleanup vote action fixture saved');
+
+$cleanupTicket = $modx->getObject('tickets\Model\Ticket', $cleanupTicketId);
+$sectionTotalBeforeRemove = $modx->getObject('tickets\Model\TicketTotal', array('id' => $sectionId, 'class' => 'tickets\Model\TicketsSection'));
+$childrenBeforeRemove = $sectionTotalBeforeRemove ? (int)$sectionTotalBeforeRemove->get('children') : 0;
+$check((bool)$cleanupTicket->remove(), 'Ticket::remove() succeeds for cleanup fixture');
+$check(!$modx->getCount('tickets\Model\TicketThread', array('resource' => $cleanupTicketId)), 'Ticket remove deletes custom thread');
+$check(!$modx->getCount('tickets\Model\TicketVote', array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket')), 'Ticket remove deletes votes');
+$check(!$modx->getCount('tickets\Model\TicketStar', array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket')), 'Ticket remove deletes stars');
+$check(!$modx->getCount('tickets\Model\TicketView', array('parent' => $cleanupTicketId)), 'Ticket remove deletes views');
+$check(!$modx->getCount('tickets\Model\TicketFile', array('class' => 'tickets\Model\Ticket', 'parent' => $cleanupTicketId)), 'Ticket remove deletes file rows');
+$check(!$modx->getCount('tickets\Model\TicketAuthorAction', array('ticket' => $cleanupTicketId)), 'Ticket remove deletes author actions');
+$check(!$modx->getObject('tickets\Model\TicketTotal', array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket')), 'Ticket remove deletes ticket total');
+$sectionTotalAfter = $modx->getObject('tickets\Model\TicketTotal', array('id' => $sectionId, 'class' => 'tickets\Model\TicketsSection'));
+$childrenAfter = $sectionTotalAfter ? (int)$sectionTotalAfter->get('children') : 0;
+$check($childrenAfter === max(0, $childrenBeforeRemove - 1), 'Ticket remove decrements section children without going below zero');
+
 if (!empty($failures)) {
     $errorLog = MODX_CORE_PATH . 'cache/logs/error.log';
     if (is_file($errorLog)) {
