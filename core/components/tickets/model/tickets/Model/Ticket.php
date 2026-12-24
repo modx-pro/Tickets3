@@ -846,12 +846,12 @@ class Ticket extends \MODX\Revolution\modResource
 
         $ratings = $section->getProperties('ratings');
         $table = $this->xpdo->getTableName('tickets\Model\TicketAuthorAction');
-        foreach ($ratings as $action => $rating) {
-            $sql = "
-                UPDATE {$table} SET `rating` = `multiplier` * {$rating}, `section` = {$section->id}
-                WHERE `ticket` = {$this->id} AND `action` = '{$action}';
-            ";
-            $this->xpdo->exec($sql);
+        $sql = "UPDATE {$table} SET `rating` = `multiplier` * ?, `section` = ? WHERE `ticket` = ? AND `action` = ?";
+        $stmt = $this->xpdo->prepare($sql);
+        if ($stmt) {
+            foreach ($ratings as $action => $rating) {
+                $stmt->execute(array((float)$rating, (int)$section->id, (int)$this->id, (string)$action));
+            }
         }
 
         $c = $this->xpdo->newQuery('tickets\Model\TicketAuthorAction', array('ticket' => $this->id));

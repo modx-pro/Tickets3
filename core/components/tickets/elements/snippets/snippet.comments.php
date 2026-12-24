@@ -93,7 +93,7 @@ if (empty($showUnpublished)) {
 $innerJoin = array(
     'Thread' => array(
         'class' => 'tickets\Model\TicketThread',
-        'on' => '`Thread`.`id` = `TicketComment`.`thread` AND `Thread`.`name` = "' . $thread->get('name') . '"',
+        'on' => '`Thread`.`id` = `TicketComment`.`thread` AND `Thread`.`name` = ' . $modx->quote((string)$thread->get('name')),
     ),
 );
 $leftJoin = array(
@@ -105,11 +105,11 @@ if ($Tickets->authenticated) {
         'class' => 'tickets\Model\TicketVote',
         // Stored class values are FQCNs (vote/star processors); the
         // escaped backslashes keep MySQL from eating them.
-        'on' => '`Vote`.`id` = `TicketComment`.`id` AND `Vote`.`class` = "tickets\\\\Model\\\\TicketComment" AND `Vote`.`createdby` = ' . $modx->user->id,
+        'on' => '`Vote`.`id` = `TicketComment`.`id` AND `Vote`.`class` = "tickets\\\\Model\\\\TicketComment" AND `Vote`.`createdby` = ' . (int)$modx->user->id,
     );
     $leftJoin['Star'] = array(
         'class' => 'tickets\Model\TicketStar',
-        'on' => '`Star`.`id` = `TicketComment`.`id` AND `Star`.`class` = "tickets\\\\Model\\\\TicketComment" AND `Star`.`createdby` = ' . $modx->user->id,
+        'on' => '`Star`.`id` = `TicketComment`.`id` AND `Star`.`class` = "tickets\\\\Model\\\\TicketComment" AND `Star`.`createdby` = ' . (int)$modx->user->id,
     );
 }
 // Fields to select
