@@ -95,7 +95,14 @@ Ext.extend(Tickets.panel.SectionSettings, Ext.Panel, {
                 description: _('resource_alias_visible_help'),
                 id: 'tickets-settings-alias-visible'
             },
-            uri_override: {id: 'tickets-settings-uri-override'}
+            uri_override: {id: 'tickets-settings-uri-override', listeners: {
+                change: function (checkbox, newValue) {
+                    const uriField = Ext.getCmp('tickets-settings-uri');
+                    if (uriField) {
+                        uriField.setVisible(newValue === true || newValue === 1);
+                    }
+                }
+            }}
         };
 
         for (const i in tmp) {
@@ -108,7 +115,7 @@ Ext.extend(Tickets.panel.SectionSettings, Ext.Panel, {
                         id: 'tickets-settings-' + i,
                         inputValue: 1,
                         hideLabel: true,
-                        checked: parseInt(config.record[i]),
+                        checked: !!config.record[i],
                         listeners: config.listeners
                     },
                     tmp[i]
