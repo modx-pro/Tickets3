@@ -8,6 +8,9 @@
  * @param {number} [comment_id] - when editing, files attach to this comment
  */
 Tickets.StartPlupload = function (comment_id = 0) {
+    if (!TicketsConfig || !TicketsConfig.source) {
+        return;
+    }
     let form = document.querySelector('[data-comment-form]');
     if (!form) {
         form = document.querySelector('[data-ticket-form]');
@@ -64,6 +67,10 @@ Tickets.StartPlupload = function (comment_id = 0) {
                         return;
                     }
                     element.classList.add('upload__list--droppable');
+                    if (element._ticketsUploadListeners) {
+                        return;
+                    }
+                    element._ticketsUploadListeners = true;
                     element.addEventListener('dragover', function () {
                         element.classList.add('upload__list--dragover');
                     });
@@ -141,7 +148,7 @@ Tickets.StartPlupload = function (comment_id = 0) {
                 try {
                     parsed = JSON.parse(response.response);
                 } catch (e) {
-                    Tickets.Message.error('');
+                    Tickets.Message.error('Invalid server response');
                     return;
                 }
                 if (parsed.success) {
