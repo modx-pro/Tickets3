@@ -22,6 +22,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- Резолвер `tables_values` корректно заполняет `owner` у голосов на данных 1.x (старые class-имена) и использует подготовленные запросы вместо SQL-интерполяции (#41).
 - Сборка пакета теперь падает при ошибках (отсутствующие файлы/резолверы/file vehicles, устаревшая модель по schema stamp), логирует сбой резолвера как ERROR и пишет корректный `created` timestamp (#40).
 - Добавлен статический анализ PHPStan (level 5, baseline) и job в CI; команда `composer phpstan` запускается локально (#39).
 - Унифицирована проверка прав в файловых процессорах (`delete/desc/sort`) через `Tickets::canManageFile()`: владелец, sudo, `Administrator` или `edit_document` дают одинаковый результат (#38).
