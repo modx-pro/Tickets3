@@ -291,4 +291,109 @@ class TicketFile extends \xPDO\Om\xPDOSimpleObject
 
         return parent::remove($ancestors);
     }
+
+    /**
+     * Attach uploaded files to a target object and update file links in its fields.
+     *
+     * @param \xPDO\xPDO $xpdo
+     * @param string $class
+     * @param array $where
+     * @param int $targetId
+     * @param \xPDO\Om\xPDOObject $target
+     * @param array $fields
+     * @return int
+     */
+    public static function attachFilesToObject($xpdo, $class, array $where, $targetId, $target, array $fields)
+    {
+        $q = $xpdo->newQuery('tickets\Model\TicketFile');
+        $q->where(array('class' => $class));
+        $q->andCondition($where, null, 1);
+        $q->sortby('createdon', 'ASC');
+        $collection = $xpdo->getIterator('tickets\Model\TicketFile', $q);
+
+        $replace = array();
+        $count = 0;
+        /** @var TicketFile $item */
+        foreach ($collection as $item) {
+            if ($item->get('deleted')) {
+                $replace[$item->get('url')] = '';
+                $item->remove();
+            } else {
+                $old_url = $item->get('url');
+                $item->set('parent', $targetId);
+                $item->save();
+                $replace[$old_url] = array(
+                    'url' => $item->get('url'),
+                    'thumb' => $item->get('thumb'),
+                    'thumbs' => $item->get('thumbs'),
+                );
+                $count++;
+            }
+        }
+
+        if (!empty($replace)) {
+            $update = false;
+            foreach ($fields as $field) {
+                $original = (string)$target->get($field);
+                $text = self::rewriteFileLinks($original, $replace, $targetId);
+                if ($text !== $original) {
+                    $target->set($field, $text);
+                    $update = true;
+                }
+            }
+            if ($update) {
+                $target->save();
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * Replace file URLs/thumb URLs in HTML text.
+     *
+     * @param string $text
+     * @param array $replace
+     * @param int $targetId
+     * @return string
+     */
+    public static function rewriteFileLinks($text, array $replace, $targetId)
+    {
+        $pcre = '#<a.*?>.*?</a>|<img.*?>#s';
+        preg_match_all($pcre, $text, $matches);
+        $src = $dst = array();
+        foreach ($matches[0] as $tag) {
+            foreach ($replace as $from => $to) {
+                if (strpos($tag, $from) !== false) {
+                    if (is_array($to)) {
+                        $src[] = $from;
+                        $dst[] = $to['url'];
+                        if (empty($to['thumbs'])) {
+                            $to['thumbs'] = array($to['thumb']);
+                        }
+                        foreach ($to['thumbs'] as $key => $thumb) {
+                            if (strpos($thumb, '/' . $key . '/') === false) {
+                                // Old thumbnails
+                                $src[] = preg_replace('#\.[a-z]+$#i', '_thumb$0', $from);
+                                $dst[] = preg_replace('#\.[a-z]+$#i', '_thumb$0', $to['url']);
+                            } else {
+                                // New thumbnails
+                                $src[] = str_replace('/' . $targetId . '/', '/0/', $thumb);
+                                $dst[] = str_replace('/0/', '/' . $targetId . '/', $thumb);
+                            }
+                        }
+                    } else {
+                        $src[] = $tag;
+                        $dst[] = '';
+                    }
+                    break;
+                }
+            }
+        }
+        if (!empty($src)) {
+            $text = str_replace($src, $dst, $text);
+        }
+
+        return $text;
+    }
 }
