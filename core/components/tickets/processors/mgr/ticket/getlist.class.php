@@ -19,12 +19,10 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
     {
         $c->leftJoin('MODX\Revolution\modUser', 'CreatedBy');
         $c->leftJoin('MODX\Revolution\modUserProfile', 'UserProfile', 'UserProfile.internalKey = Ticket.createdby');
-        $c->leftJoin('tickets\Model\TicketThread', 'Thread', 'Thread.resource = Ticket.id');
         $c->select($this->modx->getSelectColumns('tickets\Model\Ticket', 'Ticket'));
         $c->select(array(
             'username' => 'CreatedBy.username',
             'author' => 'UserProfile.fullname',
-            'comments' => 'Thread.comments',
         ));
         $c->where(array(
             'class_key' => 'tickets\Model\Ticket',
@@ -48,6 +46,37 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
                 'OR:CreatedBy.username:LIKE' => "%{$query}%",
                 'OR:UserProfile.fullname:LIKE' => "%{$query}%",
             ));
+        }
+
+        return $c;
+    }
+
+
+    /**
+     * @param \xPDO\Om\xPDOQuery $c
+     *
+     * @return \xPDO\Om\xPDOQuery
+     */
+    public function prepareQueryAfterCount(\xPDO\Om\xPDOQuery $c)
+    {
+        // Count published comments across all threads of the ticket.
+        // A subselect keeps the result set free of thread-join duplicates
+        // and gives the grid a sortable "comments" alias.
+        $commentTable = $this->modx->getTableName('tickets\Model\TicketComment');
+        $threadTable = $this->modx->getTableName('tickets\Model\TicketThread');
+        $c->select(array(
+            "(SELECT COUNT(`tc`.`id`) FROM {$commentTable} AS `tc` "
+            . "INNER JOIN {$threadTable} AS `tt` ON `tt`.`id` = `tc`.`thread` "
+            . "WHERE `tt`.`resource` = `Ticket`.`id` AND `tc`.`published` = 1 AND `tc`.`deleted` = 0) AS `comments`",
+        ));
+
+        // "comments" is a subselect alias, not a Ticket field, so the
+        // default sort resolver cannot map it through getSelectColumns().
+        if ((string)$this->getProperty('sort') === 'comments') {
+            $dir = strtoupper((string)$this->getProperty('dir', 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
+            $c->sortby('comments', $dir);
+            $this->setProperty('sort', $this->defaultSortField);
+            $this->setProperty('dir', $this->defaultSortDirection);
         }
 
         return $c;

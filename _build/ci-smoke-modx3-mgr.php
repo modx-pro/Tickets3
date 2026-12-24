@@ -154,6 +154,57 @@ if (!$comment->save()) {
 $commentId = (int)$comment->get('id');
 $thread->updateLastComment();
 
+// #31: a second thread on the same ticket must not duplicate the ticket
+// in the mgr grid and must not skew the comments counter.
+$threadAlt = $modx->newObject('tickets\Model\TicketThread');
+$threadAlt->fromArray(array(
+    'name' => 'custom-' . $ticketId,
+    'resource' => $ticketId,
+    'createdby' => 1,
+    'createdon' => $now,
+    'deleted' => 0,
+    'closed' => 0,
+));
+if (!$threadAlt->save()) {
+    $fail('alt thread fixture save failed');
+}
+$commentAlt = $modx->newObject('tickets\Model\TicketComment');
+$commentAlt->fromArray(array(
+    'thread' => (int)$threadAlt->get('id'),
+    'parent' => 0,
+    'text' => $commentMarker . 'Alt',
+    'raw' => $commentMarker . 'Alt',
+    'name' => 'Mgr Admin',
+    'email' => 'admin@example.com',
+    'ip' => '127.0.0.1',
+    'createdby' => 1,
+    'createdon' => $now,
+    'published' => 1,
+    'deleted' => 0,
+));
+if (!$commentAlt->save()) {
+    $fail('alt comment fixture save failed');
+}
+// Unpublished comment must not be counted in the mgr grid.
+$commentAltHidden = $modx->newObject('tickets\Model\TicketComment');
+$commentAltHidden->fromArray(array(
+    'thread' => (int)$threadAlt->get('id'),
+    'parent' => 0,
+    'text' => $commentMarker . 'Hidden',
+    'raw' => $commentMarker . 'Hidden',
+    'name' => 'Mgr Admin',
+    'email' => 'admin@example.com',
+    'ip' => '127.0.0.1',
+    'createdby' => 1,
+    'createdon' => $now,
+    'published' => 0,
+    'deleted' => 0,
+));
+if (!$commentAltHidden->save()) {
+    $fail('hidden alt comment fixture save failed');
+}
+$threadAlt->updateLastComment();
+
 $author = $modx->newObject('tickets\Model\TicketAuthor');
 $author->fromArray(array('id' => 1, 'rating' => 5), '', true);
 if (!$author->save()) {
@@ -239,7 +290,15 @@ if ($createdTicketId) {
 $response = $runOk('Tickets\Processors\Mgr\Ticket\GetList', array(
     'parent' => $sectionId, 'limit' => 0,
 ), 'Ticket GetList');
-$check(strpos($response->getResponse(), $ticketMarker) !== false, 'Ticket GetList returns seeded ticket');
+$list = json_decode($response->getResponse(), true);
+$rows = is_array($list) && isset($list['results']) ? $list['results'] : array();
+$matches = array_values(array_filter($rows, function ($row) use ($ticketId) {
+    return (int)($row['id'] ?? 0) === $ticketId;
+}));
+$check(count($matches) === 1, 'Ticket GetList returns the ticket once (no duplicate rows from extra threads)');
+$check((int)($list['total'] ?? -1) === count($rows), 'Ticket GetList total matches row count');
+$check(!empty($matches) && (int)$matches[0]['comments'] === 2,
+    'Ticket GetList comments column counts published comments across threads');
 
 // --- Comment processors ---
 $response = $runOk('Tickets\Processors\Mgr\Comment\Create', array(
