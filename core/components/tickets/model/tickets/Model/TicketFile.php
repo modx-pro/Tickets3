@@ -136,25 +136,31 @@ class TicketFile extends \xPDO\Om\xPDOSimpleObject
         $phpThumb = new modPhpThumb($this->xpdo);
         $phpThumb->initialize();
 
-        $tf = tempnam(MODX_BASE_PATH, 'tkt_');
-        file_put_contents($tf, $info['content']);
-        $phpThumb->setSourceFilename($tf);
-        foreach ($options as $k => $v) {
-            $phpThumb->setParameter($k, $v);
+        $tf = tempnam(sys_get_temp_dir(), 'tkt_');
+        if ($tf === false) {
+            $tf = tempnam(MODX_CORE_PATH . 'cache/', 'tkt_');
+        }
+        if ($tf === false) {
+            return false;
         }
 
-        if ($phpThumb->GenerateThumbnail()) {
-            if ($phpThumb->RenderOutput()) {
-                @unlink($phpThumb->sourceFilename);
-                @unlink($tf);
+        try {
+            file_put_contents($tf, $info['content']);
+            $phpThumb->setSourceFilename($tf);
+            foreach ($options as $k => $v) {
+                $phpThumb->setParameter($k, $v);
+            }
+
+            if ($phpThumb->GenerateThumbnail() && $phpThumb->RenderOutput()) {
                 $this->xpdo->log(\MODX\Revolution\modX::LOG_LEVEL_INFO, '[Tickets] phpThumb messages for "' . $this->get('url') . '". ' .
                     print_r($phpThumb->debugmessages, 1));
 
                 return $phpThumb->outputImageData;
             }
+        } finally {
+            @unlink($phpThumb->sourceFilename);
+            @unlink($tf);
         }
-        @unlink($phpThumb->sourceFilename);
-        @unlink($tf);
 
         $this->xpdo->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not generate thumbnail for "' .
             $this->get('url') . '". ' . print_r($phpThumb->debugmessages, 1));
