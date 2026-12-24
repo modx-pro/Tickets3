@@ -38,10 +38,20 @@ $generator = $manager->getGenerator();
 
 // The generated model is committed (tickets\Model\* under
 // model/tickets/Model/, hand-merged with the custom entity classes).
-// Regenerate only when it is absent (fresh schema iteration);
-// blind regeneration would overwrite the merged custom methods.
+// Regeneration is explicit: a stale schema stamp fails the build instead
+// of silently packaging old model code.
 $metadataPath = $sources['model'] . 'tickets/Model/metadata.mysql.php';
+$schemaStampPath = $sources['model'] . 'tickets/Model/.schema.sha256';
+$schemaHash = is_file($sources['xml']) ? hash_file('sha256', $sources['xml']) : '';
 if (file_exists($metadataPath)) {
+    $stamp = is_file($schemaStampPath) ? trim((string)file_get_contents($schemaStampPath)) : '';
+    if ($schemaHash !== '' && $stamp !== $schemaHash) {
+        $modx->log(modX::LOG_LEVEL_ERROR,
+            'Schema changed but model was not regenerated. Regenerate model from ' . $sources['xml']
+            . ' and update ' . $schemaStampPath . ' (expected ' . $schemaHash . ', got ' . ($stamp !== '' ? $stamp : 'missing') . ').'
+        );
+        exit(1);
+    }
     $modx->log(modX::LOG_LEVEL_ERROR, 'Model already generated at ' . $metadataPath . ', skipping regeneration.');
     return;
 }
@@ -54,3 +64,6 @@ rrmdir($sources['model'] . 'Tickets');
 // metadata format differs and TicketAuthor is looked up by its id
 // (which is the user id by design) instead of a modUser relation.
 $generator->parseSchema($sources['xml'], $sources['model']);
+if ($schemaHash !== '') {
+    file_put_contents($schemaStampPath, $schemaHash . "\n");
+}

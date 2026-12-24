@@ -216,20 +216,35 @@ $attr = array(
 $vehicle = $builder->createVehicle($category, $attr);
 
 /* now pack in resolvers */
-$vehicle->resolve('file', array(
+if (!is_dir($sources['source_assets'])) {
+    $modx->log(modX::LOG_LEVEL_ERROR, 'Missing source_assets directory: ' . $sources['source_assets']);
+    exit(1);
+}
+if (!is_dir($sources['source_core'])) {
+    $modx->log(modX::LOG_LEVEL_ERROR, 'Missing source_core directory: ' . $sources['source_core']);
+    exit(1);
+}
+if (!$vehicle->resolve('file', array(
     'source' => $sources['source_assets'],
     'target' => "return MODX_ASSETS_PATH . 'components/';",
-));
-$vehicle->resolve('file', array(
+))) {
+    $modx->log(modX::LOG_LEVEL_ERROR, 'Could not add assets file vehicle.');
+    exit(1);
+}
+if (!$vehicle->resolve('file', array(
     'source' => $sources['source_core'],
     'target' => "return MODX_CORE_PATH . 'components/';",
-));
+))) {
+    $modx->log(modX::LOG_LEVEL_ERROR, 'Could not add core file vehicle.');
+    exit(1);
+}
 
 foreach ($BUILD_RESOLVERS as $resolver) {
     if ($vehicle->resolve('php', array('source' => $sources['resolvers'] . 'resolve.' . $resolver . '.php'))) {
         $modx->log(modX::LOG_LEVEL_INFO, 'Added resolver "' . $resolver . '" to category.');
     } else {
-        $modx->log(modX::LOG_LEVEL_INFO, 'Could not add resolver "' . $resolver . '" to category.');
+        $modx->log(modX::LOG_LEVEL_ERROR, 'Could not add resolver "' . $resolver . '" to category.');
+        exit(1);
     }
 }
 
@@ -258,15 +273,31 @@ if (defined('BUILD_MENU_UPDATE')) {
 }
 
 /* now pack in the license file, readme and setup options */
+$docs = array(
+    'changelog' => $sources['docs'] . 'changelog.txt',
+    'license' => $sources['docs'] . 'license.txt',
+    'readme' => $sources['docs'] . 'readme.txt',
+);
+foreach ($docs as $key => $path) {
+    if (!is_file($path)) {
+        $modx->log(modX::LOG_LEVEL_ERROR, 'Missing package doc file: ' . $path);
+        exit(1);
+    }
+}
 $package_attributes = array(
-    'changelog' => file_get_contents($sources['docs'] . 'changelog.txt'),
-    'license' => file_get_contents($sources['docs'] . 'license.txt'),
-    'readme' => file_get_contents($sources['docs'] . 'readme.txt'),
     'requires' => array(
         'php' => '>=8.2.0',
         'modx' => '>=3.2.0',
     ),
 );
+foreach ($docs as $key => $path) {
+    $content = file_get_contents($path);
+    if ($content === false) {
+        $modx->log(modX::LOG_LEVEL_ERROR, 'Could not read package doc file: ' . $path);
+        exit(1);
+    }
+    $package_attributes[$key] = $content;
+}
 
 $builder->setPackageAttributes($package_attributes);
 $modx->log(modX::LOG_LEVEL_INFO, 'Added package attributes and setup options.');
@@ -292,7 +323,7 @@ if (defined('PKG_AUTO_INSTALL') && PKG_AUTO_INSTALL) {
         $package = $modx->newObject(modTransportPackage::class);
         $package->set('signature', $signature);
         $package->fromArray(array(
-            'created' => date('Y-m-d h:i:s'),
+            'created' => date('Y-m-d H:i:s'),
             'updated' => null,
             'state' => 1,
             'workspace' => 1,
