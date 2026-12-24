@@ -105,7 +105,7 @@ class Vote extends \MODX\Revolution\Processors\Model\CreateProcessor
                     if ($value > 0) {
                         $rating['rating_plus'] += $value;
                     } elseif ($value < 0) {
-                        $rating['rating_minus'] += $value;
+                        $rating['rating_minus'] += abs($value);
                     }
                 }
                 $this->ticket->setProperties($rating, 'tickets', true);

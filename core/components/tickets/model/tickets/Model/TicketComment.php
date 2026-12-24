@@ -159,12 +159,15 @@ class TicketComment extends \xPDO\Om\xPDOSimpleObject
         $q = $this->xpdo->newQuery('tickets\Model\TicketVote', array('id' => $this->id, 'class' => 'tickets\Model\TicketComment'));
         $q->select('value');
         if ($q->prepare() && $q->stmt->execute()) {
-            while ($value = $q->stmt->fetch(PDO::FETCH_COLUMN)) {
+            // A zero vote is a value, not the end of the result set.
+            $rows = $q->stmt->fetchAll(PDO::FETCH_COLUMN);
+            foreach ($rows as $value) {
                 $rating['rating'] += $value;
                 if ($value > 0) {
                     $rating['rating_plus'] += $value;
-                } else {
-                    $rating['rating_minus'] += $value;
+                } elseif ($value < 0) {
+                    // Positive counter, like Ticket::getRating().
+                    $rating['rating_minus'] += abs($value);
                 }
             }
             $this->fromArray($rating);

@@ -110,7 +110,8 @@ if ($data['rating'] > 0) {
 } elseif ($data['rating'] < 0) {
     $data['rating_negative'] = 1;
 }
-$data['rating_total'] = abs((int)$data['rating_plus']) + abs((int)$data['rating_minus']);
+$data['rating_minus'] = abs((int)$data['rating_minus']);
+$data['rating_total'] = abs((int)$data['rating_plus']) + $data['rating_minus'];
 
 /** @var \tickets\Model\TicketsSection $section */
 if ($section = $modx->getObject('tickets\Model\TicketsSection', array('id' => $ticket->parent))) {
