@@ -124,6 +124,7 @@ Ext.extend(Tickets.grid.Section, MODx.grid.Grid, {
         }
         tbar.push({
             text: '<i class="icon icon-trash-o action-red"></i>',
+            tooltip: _('tickets_empty_recycle_bin_tickets'),
             handler: this._emptyRecycleBin,
             scope: this,
         });
@@ -292,12 +293,16 @@ Ext.extend(Tickets.grid.Section, MODx.grid.Grid, {
     },
 
     _emptyRecycleBin: function () {
+        // Tickets must never wipe the whole site recycle bin.
+        // Use the ticket-only multiple-delete processor instead.
         MODx.msg.confirm({
-            title: _('empty_recycle_bin'),
-            text: _('empty_recycle_bin_confirm'),
+            title: _('tickets_action_delete'),
+            text: _('tickets_empty_recycle_bin_tickets_confirm'),
             url: MODx.config.connector_url,
             params: {
-                action: 'resource/emptyRecycleBin',
+                action: 'Tickets\Processors\Mgr\Ticket\Multiple',
+                method: 'delete',
+                ids: JSON.stringify(this.getStore().collectData('id') || [])
             },
             listeners: {
                 success: {
