@@ -30,6 +30,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - `files.js`: слушатели drag&drop не копятся при повторной инициализации uploader; проверка `TicketsConfig.source` предотвращает TypeError; при ошибке парсинга ответа показывается сообщение об ошибке (#48).
 - `section.common.js`: `syncsite` больше не сбрасывается из-за `parseInt(boolean)`; чекбокс `uri_override` сразу показывает/скрывает поле URI (#49).
 - В гриде тикетов менеджера кнопка корзины больше не вызывает `resource/emptyRecycleBin` (удаляет все ресурсы сайта); удаление только тикетов через `ticket/multiple` с подтверждением (#50).
+- `mgr/misc/utils.js`: экранируются `title`/`value` при сборке HTML действий, устранена дублирующая ветка `title = a['title'] ? a['title'] : a['title']` (#51).
+- `mgr/ticket/ticket.common.js`: исправлено обращение к необъявленной `id` в `alias-visible` (`config.record.id`).
+- `web/default.js`: удалён дублирующийся `dataset.autosave !== 'off'`, неиспользуемая переменная `self`, глобальный `window.timer` заменён на per-form таймер.
+- `tickets-editor.js`: `insertAtCaret` генерирует событие `input` для autosave/dirty-tracking; жёсткие русские строки заменены на fallback 'Formatting'/'Upload file'/'OK'/'Cancel'.
 - Добавлен статический анализ PHPStan (level 5, baseline) и job в CI; команда `composer phpstan` запускается локально (#39).
 - Унифицирована проверка прав в файловых процессорах (`delete/desc/sort`) через `Tickets::canManageFile()`: владелец, sudo, `Administrator` или `edit_document` дают одинаковый результат (#38).
 - Дедуплицирован `processFiles` для тикетов/комментариев: единая реализация в `TicketFile::attachFilesToObject()` и одинаковое обновление ссылок (включая старые thumbnails) при создании/правке (#37).

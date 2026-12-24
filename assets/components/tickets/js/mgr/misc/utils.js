@@ -70,14 +70,14 @@ Tickets.utils.getMenu = function (actions, grid, selected) {
 
         cls = a['cls'] ? a['cls'] : '';
         icon = a['icon'] ? a['icon'] : '';
-        title = a['title'] ? a['title'] : a['title'];
+        title = a['title'] ? a['title'] : '';
         action = a['action'] ? grid[a['action']] : '';
 
         menu.push({
             handler: action,
             text: String.format(
                 '<span class="{0}"><i class="x-menu-item-icon {1}"></i>{2}</span>',
-                cls, icon, title
+                cls, icon, Ext.util.Format.htmlEncode(title)
             ),
         });
     }
@@ -106,7 +106,7 @@ Tickets.utils.renderActions = function (value, props, row) {
         //noinspection HtmlUnknownAttribute
         item = String.format(
             '<li class="{0}"><button class="btn btn-default {1}" action="{2}" title="{3}"></button></li>',
-            cls, icon, action, title
+            cls, icon, action, Ext.util.Format.htmlEncode(title)
         );
 
         res.push(item);

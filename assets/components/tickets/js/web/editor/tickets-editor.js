@@ -100,6 +100,7 @@
         const start = textarea.selectionStart || 0;
         const end = textarea.selectionEnd || 0;
         textarea.value = textarea.value.substring(0, start) + text + textarea.value.substring(end);
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
         textarea.focus();
         const caret = start + text.length;
         textarea.selectionStart = caret;
@@ -366,7 +367,7 @@
         const header = document.createElement('div');
         header.className = 'editor__toolbar';
         header.setAttribute('role', 'toolbar');
-        header.setAttribute('aria-label', (window.TicketsConfig && TicketsConfig.editorLabels && TicketsConfig.editorLabels.toolbar) || 'Форматирование текста');
+        header.setAttribute('aria-label', (window.TicketsConfig && TicketsConfig.editorLabels && TicketsConfig.editorLabels.toolbar) || 'Formatting');
         const list = document.createElement('ul');
         header.appendChild(list);
         wrapper.appendChild(header);
