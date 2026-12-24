@@ -24,11 +24,6 @@ $class = $ticket instanceof \tickets\Model\Ticket
     ? 'tickets\Model\Ticket'
     : 'MODX\Revolution\modResource';
 
-/** @var \tickets\Model\TicketTotal $total */
-if ($class == 'tickets\Model\Ticket' && $total = $ticket->getOne('Total')) {
-    $total->fetchValues();
-    $total->save();
-}
 $data = $ticket->toArray();
 $data['date_ago'] = $Tickets->dateFormat($data['createdon']);
 

@@ -402,6 +402,9 @@ class Ticket extends \MODX\Revolution\modResource
     }
 
 
+    /** @var array|null */
+    private $_virtualFields = null;
+
     /**
      * Shorthand for getting virtual Ticket fields
      *
@@ -409,18 +412,25 @@ class Ticket extends \MODX\Revolution\modResource
      */
     protected function _getVirtualFields()
     {
+        if (is_array($this->_virtualFields)) {
+            return $this->_virtualFields;
+        }
+
         /** @var TicketTotal $total */
         if ($total = $this->getOne('Total')) {
-            return $total->get(TicketTotal::fieldsFor('tickets\Model\Ticket'));
+            $this->_virtualFields = $total->get(TicketTotal::fieldsFor('tickets\Model\Ticket'));
+            return $this->_virtualFields;
         }
         if (!$this->get('id')) {
             // Unsaved ticket: there is nothing to aggregate yet, and a
             // stub row would be inserted with id 0 (then collide on the
             // next call).
-            return TicketTotal::emptyValues('tickets\Model\Ticket');
+            $this->_virtualFields = TicketTotal::emptyValues('tickets\Model\Ticket');
+            return $this->_virtualFields;
         }
 
-        return TicketTotal::createAndFetch($this->xpdo, $this->id, 'tickets\Model\Ticket');
+        $this->_virtualFields = TicketTotal::createAndFetch($this->xpdo, $this->id, 'tickets\Model\Ticket');
+        return $this->_virtualFields;
     }
 
 
@@ -794,6 +804,8 @@ class Ticket extends \MODX\Revolution\modResource
         if ($new_parent && !$isNew) {
             $this->updateAuthorsActions();
         }
+
+        $this->_virtualFields = null;
 
         return $save;
     }
