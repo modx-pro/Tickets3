@@ -99,7 +99,7 @@ $smokeFixtures = array();
 // Remember the initial state and restore it on cleanup.
 $authorExisted = null;
 
-$cleanup = function () use ($modx, &$smokeFixtures, &$authorExisted, $pageId, $threadName, $markerSeed, $markerPosted) {
+$cleanup = function () use ($modx, &$smokeFixtures, &$authorExisted, $pageId, $threadName, $markerSeed, $markerPosted, &$smokeTemplate) {
     foreach ($smokeFixtures as $fixture) {
         $fixture->remove();
     }
