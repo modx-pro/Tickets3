@@ -1,0 +1,23 @@
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    paths:
+        - model
+        - elements
+        - cron
+    excludePaths:
+        analyse:
+            - vendor (?)
+            - tests (?)
+    bootstrapFiles:
+        - ../../../_build/stubs/xpdo-object.php
+        - ../../../_build/stubs/modx-processor.php
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        -
+            identifier: class.notFound
+        -
+            message: '#unknown class#'
+            reportUnmatched: false

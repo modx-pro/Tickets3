@@ -132,6 +132,21 @@ composer install
 composer test
 ```
 
+Static analysis (PHPStan, baseline mode):
+
+```bash
+cd core/components/tickets
+composer phpstan
+```
+
+To refresh the baseline after intentional fixes, regenerate it and review the diff:
+
+```bash
+cd core/components/tickets
+rm -f phpstan-baseline.neon && printf "parameters:\n    ignoreErrors: []\n" > phpstan-baseline.neon
+vendor/bin/phpstan analyse -c phpstan.neon --memory-limit=512M --generate-baseline=phpstan-baseline.neon
+```
+
 Full MODX 3 verification (build + install on MODX 3.2.4, HTTP/in-process
 smokes, cron, data-upgrade) runs in `.github/workflows/ci.yml`. The same flow
 is available locally through the Docker stand:
