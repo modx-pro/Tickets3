@@ -425,6 +425,126 @@ $runOk('Tickets\Processors\Mgr\Subscribe\Multiple', array(
 $props = $modx->getObject('tickets\Model\TicketsSection', $sectionId)->get('properties');
 $check(empty($props['subscribers']), 'Subscribe Multiple removed subscriber');
 
+// #33: quoted values must not break SQL in URI/actions updates.
+$uriSection = $modx->newObject('tickets\Model\TicketsSection');
+$uriSection->fromArray(array(
+    'pagetitle' => 'UriSection' . bin2hex(random_bytes(3)),
+    'alias' => "sec-quote",
+    'uri' => "sec'quote/",
+    'published' => 1,
+    'parent' => 0,
+    'context_key' => 'web',
+    'content' => '',
+    'content_type' => 1,
+    'createdby' => 1,
+    'createdon' => $now,
+    'publishedon' => $now,
+    'hidemenu' => 0,
+    'deleted' => 0,
+));
+if (!$uriSection->save()) {
+    $fail('uri section fixture save failed');
+}
+$uriTicket = $modx->newObject('tickets\Model\Ticket');
+$uriTicket->fromArray(array(
+    'pagetitle' => 'UriTicket' . bin2hex(random_bytes(3)),
+    'alias' => 'child',
+    'uri' => "sec'quote/child.html",
+    'published' => 1,
+    'parent' => (int)$uriSection->get('id'),
+    'context_key' => 'web',
+    'content' => '',
+    'content_type' => 1,
+    'createdby' => 1,
+    'createdon' => $now,
+    'publishedon' => $now,
+    'hidemenu' => 0,
+    'deleted' => 0,
+));
+if (!$uriTicket->save()) {
+    $fail('uri ticket fixture save failed');
+}
+$uriSection->set('uri', "sec\"mix'quote/");
+$count = $uriSection->updateChildrenURIs();
+$check((int)$count >= 1, 'updateChildrenURIs updates child with quoted uri');
+$uriTicketReloaded = $modx->getObject('tickets\Model\Ticket', (int)$uriTicket->get('id'));
+$check($uriTicketReloaded && $uriTicketReloaded->get('uri') === "sec\"mix'quote/child.html", 'updateChildrenURIs rewrites quoted uri safely');
+
+$qaSection = $modx->newObject('tickets\Model\TicketsSection');
+$qaSection->fromArray(array(
+    'pagetitle' => 'QaSection' . bin2hex(random_bytes(3)),
+    'alias' => 'qa-section-' . bin2hex(random_bytes(3)),
+    'published' => 1,
+    'parent' => 0,
+    'context_key' => 'web',
+    'content' => '',
+    'content_type' => 1,
+    'createdby' => 1,
+    'createdon' => $now,
+    'publishedon' => $now,
+    'hidemenu' => 0,
+    'deleted' => 0,
+    'properties' => array('ratings' => array("vote'quote" => 2)),
+));
+if (!$qaSection->save()) {
+    $fail('quoted action section fixture save failed');
+}
+$qaTicket = $modx->newObject('tickets\Model\Ticket');
+$qaTicket->fromArray(array(
+    'pagetitle' => 'QaTicket' . bin2hex(random_bytes(3)),
+    'alias' => 'qa-ticket-' . bin2hex(random_bytes(3)),
+    'published' => 1,
+    'parent' => (int)$qaSection->get('id'),
+    'context_key' => 'web',
+    'content' => '',
+    'content_type' => 1,
+    'createdby' => 1,
+    'createdon' => $now,
+    'publishedon' => $now,
+    'hidemenu' => 0,
+    'deleted' => 0,
+));
+if (!$qaTicket->save()) {
+    $fail('quoted action ticket fixture save failed');
+}
+$qaAction = $modx->newObject('tickets\Model\TicketAuthorAction');
+$qaAction->fromArray(array(
+    'id' => (int)$qaTicket->get('id'),
+    'action' => "vote'quote",
+    'owner' => 1,
+    'rating' => 0,
+    'multiplier' => 1,
+    'ticket' => (int)$qaTicket->get('id'),
+    'section' => (int)$qaSection->get('id'),
+    'createdby' => 1,
+    'createdon' => $now,
+    'year' => (int)date('Y'),
+    'month' => (int)date('n'),
+    'day' => (int)date('j'),
+), '', true);
+if (!$qaAction->save()) {
+    $fail('quoted action fixture save failed');
+}
+$qaSection->updateAuthorsActions();
+$qaActionReloaded = $modx->getObject('tickets\Model\TicketAuthorAction', array(
+    'id' => (int)$qaTicket->get('id'),
+    'action' => "vote'quote",
+    'owner' => 1,
+    'createdby' => 1,
+));
+$check($qaActionReloaded && (float)$qaActionReloaded->get('rating') === 2.0, 'updateAuthorsActions handles quoted action name');
+$qaTicketObj = $modx->getObject('tickets\Model\Ticket', (int)$qaTicket->get('id'));
+if ($qaTicketObj) {
+    $qaTicketObj->updateAuthorsActions();
+    $qaActionReloaded2 = $modx->getObject('tickets\Model\TicketAuthorAction', array(
+        'id' => (int)$qaTicket->get('id'),
+        'action' => "vote'quote",
+        'owner' => 1,
+        'createdby' => 1,
+    ));
+    $check($qaActionReloaded2 && (float)$qaActionReloaded2->get('rating') === 2.0, 'Ticket::updateAuthorsActions handles quoted action name');
+}
+
 if (!empty($failures)) {
     $errorLog = MODX_CORE_PATH . 'cache/logs/error.log';
     if (is_file($errorLog)) {

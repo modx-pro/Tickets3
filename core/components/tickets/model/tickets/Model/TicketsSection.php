@@ -543,11 +543,16 @@ class TicketsSection extends \MODX\Revolution\modResource
     public function updateChildrenURIs()
     {
         $count = 0;
-        if (!empty($this->_oldUri) && $this->_oldUri != $this->get('uri')) {
-            $sql = "UPDATE {$this->xpdo->getTableName('tickets\Model\Ticket')}
-                SET `uri` = REPLACE(`uri`,'{$this->_oldUri}','{$this->get('uri')}')
-                WHERE `parent` = {$this->get('id')}";
-            $count = $this->xpdo->exec($sql);
+        $oldUri = (string)$this->_oldUri;
+        $newUri = (string)$this->get('uri');
+        if (!empty($this->_oldUri) && $oldUri !== $newUri) {
+            $table = $this->xpdo->getTableName('tickets\Model\Ticket');
+            $sql = "UPDATE {$table} SET `uri` = REPLACE(`uri`, ?, ?) WHERE `parent` = ?";
+            $stmt = $this->xpdo->prepare($sql);
+            if ($stmt) {
+                $stmt->execute(array($oldUri, $newUri, (int)$this->get('id')));
+                $count = (int)$stmt->rowCount();
+            }
         }
 
         return $count;
@@ -618,9 +623,12 @@ class TicketsSection extends \MODX\Revolution\modResource
     {
         $ratings = $this->getProperties('ratings');
         $table = $this->xpdo->getTableName('tickets\Model\TicketAuthorAction');
-        foreach ($ratings as $action => $rating) {
-            $sql = "UPDATE {$table} SET `rating` = `multiplier` * {$rating} WHERE `section` = {$this->id} AND `action` = '{$action}';";
-            $this->xpdo->exec($sql);
+        $sql = "UPDATE {$table} SET `rating` = `multiplier` * ? WHERE `section` = ? AND `action` = ?";
+        $stmt = $this->xpdo->prepare($sql);
+        if ($stmt) {
+            foreach ($ratings as $action => $rating) {
+                $stmt->execute(array((float)$rating, (int)$this->id, (string)$action));
+            }
         }
 
         $c = $this->xpdo->newQuery('tickets\Model\TicketAuthorAction', array('section' => $this->id));
