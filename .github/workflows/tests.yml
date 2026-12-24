@@ -29,6 +29,23 @@ jobs:
       - name: Lint sources
         run: find core/components/tickets -name '*.php' -not -path '*/vendor/*' -not -path '*/tests/tmp/*' -exec php -l {} +
 
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: none
+          tools: composer
+      - name: Install
+        working-directory: core/components/tickets
+        run: composer install --no-interaction --prefer-dist
+      - name: PHPStan
+        working-directory: core/components/tickets
+        run: composer phpstan
+
   unit:
     name: Unit
     runs-on: ubuntu-latest
