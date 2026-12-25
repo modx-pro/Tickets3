@@ -1,24 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_ERROR\.$#'
-			identifier: classConstant.notFound
-			count: 4
-			path: cron/mail_queue.php
-
-		-
-			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_ERROR\.$#'
-			identifier: classConstant.notFound
-			count: 1
-			path: cron/rebuild_rating.php
-
-		-
-			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_ERROR\.$#'
-			identifier: classConstant.notFound
-			count: 2
-			path: cron/remove_votes.php
-
-		-
 			message: '#^Parameter \#1 \$xpdo of static method tickets\\Model\\TicketVote\:\:removeExpired\(\) expects xPDO\\xPDO, modX given\.$#'
 			identifier: argument.type
 			count: 1
@@ -27,12 +9,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property tickets\\Model\\Ticket\:\:\$class_key\.$#'
 			identifier: property.notFound
-			count: 1
-			path: elements/plugins/plugin.tickets.php
-
-		-
-			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_INFO\.$#'
-			identifier: classConstant.notFound
 			count: 1
 			path: elements/plugins/plugin.tickets.php
 
@@ -379,12 +355,6 @@ parameters:
 			path: model/tickets/Model/Ticket.php
 
 		-
-			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_ERROR\.$#'
-			identifier: classConstant.notFound
-			count: 2
-			path: model/tickets/Model/Ticket.php
-
-		-
 			message: '#^Call to an undefined method tickets\\Model\\Ticket\:\:cleanAlias\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -661,18 +631,6 @@ parameters:
 			path: model/tickets/Model/TicketComment.php
 
 		-
-			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_ERROR\.$#'
-			identifier: classConstant.notFound
-			count: 1
-			path: model/tickets/Model/TicketFile.php
-
-		-
-			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_INFO\.$#'
-			identifier: classConstant.notFound
-			count: 1
-			path: model/tickets/Model/TicketFile.php
-
-		-
 			message: '#^Constant MODX_CORE_PATH not found\.$#'
 			identifier: constant.notFound
 			count: 1
@@ -925,12 +883,6 @@ parameters:
 			path: model/tickets/Service/Jevix.php
 
 		-
-			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_ERROR\.$#'
-			identifier: classConstant.notFound
-			count: 1
-			path: model/tickets/Service/Mail.php
-
-		-
 			message: '#^Constant MODX_MANAGER_URL not found\.$#'
 			identifier: constant.notFound
 			count: 1
@@ -965,12 +917,6 @@ parameters:
 			identifier: varTag.variableNotFound
 			count: 1
 			path: model/tickets/Service/Mail.php
-
-		-
-			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_INFO\.$#'
-			identifier: classConstant.notFound
-			count: 1
-			path: model/tickets/Service/Comments.php
 
 		-
 			message: '#^Call to an undefined method MODX\\Revolution\\modX\:\:getFieldMeta\(\)\.$#'
@@ -1033,18 +979,6 @@ parameters:
 			path: model/tickets/Service/Comments.php
 
 		-
-			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_INFO\.$#'
-			identifier: classConstant.notFound
-			count: 2
-			path: model/tickets/Service/TicketForms.php
-
-		-
-			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_WARN\.$#'
-			identifier: classConstant.notFound
-			count: 1
-			path: model/tickets/Service/TicketForms.php
-
-		-
 			message: '#^Call to an undefined method MODX\\Revolution\\modX\:\:runProcessor\(\)\.$#'
 			identifier: method.notFound
 			count: 2
@@ -1089,13 +1023,13 @@ parameters:
 		-
 			message: '#^Access to an undefined property MODX\\Revolution\\modX\:\:\$parser\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: model/tickets/tickets.class.php
 
 		-
 			message: '#^Call to an undefined method MODX\\Revolution\\modX\:\:getParser\(\)\.$#'
 			identifier: method.notFound
-			count: 2
+			count: 1
 			path: model/tickets/tickets.class.php
 
 		-
@@ -1129,12 +1063,6 @@ parameters:
 			path: model/tickets/tickets.class.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: model/tickets/tickets.class.php
-
-		-
 			message: '#^Call to function is_object\(\) with Tickets\\pdoFetch will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -1149,12 +1077,6 @@ parameters:
 		-
 			message: '#^Default value of the parameter \#2 \$restore \(false\) of method Tickets\\Tickets\:\:deleteTicket\(\) is incompatible with type array\.$#'
 			identifier: parameter.defaultValue
-			count: 1
-			path: model/tickets/tickets.class.php
-
-		-
-			message: '#^Method Tickets\\Tickets\:\:Jevix\(\) should return string but returns false\.$#'
-			identifier: return.type
 			count: 1
 			path: model/tickets/tickets.class.php
 
@@ -1178,12 +1100,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$count of method Tickets\\Tickets\:\:declension\(\) expects int, float given\.$#'
-			identifier: argument.type
-			count: 2
-			path: model/tickets/tickets.class.php
-
-		-
-			message: '#^Parameter \#2 \$data of method Tickets\\Tickets\:\:success\(\) expects array, string given\.$#'
 			identifier: argument.type
 			count: 2
 			path: model/tickets/tickets.class.php
@@ -1229,12 +1145,6 @@ parameters:
 			identifier: parameter.phpDocType
 			count: 1
 			path: processors/mgr/author/getlist.class.php
-
-		-
-			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_ERROR\.$#'
-			identifier: classConstant.notFound
-			count: 2
-			path: processors/mgr/comment/create.class.php
 
 		-
 			message: '#^Strict comparison using \=\=\= between string and false will always evaluate to false\.$#'
@@ -1331,12 +1241,6 @@ parameters:
 			identifier: varTag.variableNotFound
 			count: 2
 			path: processors/mgr/comment/unpublish.class.php
-
-		-
-			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_ERROR\.$#'
-			identifier: classConstant.notFound
-			count: 2
-			path: processors/mgr/comment/update.class.php
 
 		-
 			message: '#^Strict comparison using \=\=\= between string and false will always evaluate to false\.$#'
@@ -1501,12 +1405,6 @@ parameters:
 			path: processors/mgr/ticket/update.class.php
 
 		-
-			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_ERROR\.$#'
-			identifier: classConstant.notFound
-			count: 2
-			path: processors/web/comment/create.class.php
-
-		-
 			message: '#^Parameter \#5 \$target of static method tickets\\Model\\TicketFile\:\:attachFilesToObject\(\) expects xPDO\\Om\\xPDOObject, Tickets\\Processors\\Web\\Comment\\TicketComment given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1543,12 +1441,6 @@ parameters:
 			path: processors/web/comment/star.class.php
 
 		-
-			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_ERROR\.$#'
-			identifier: classConstant.notFound
-			count: 2
-			path: processors/web/comment/update.class.php
-
-		-
 			message: '#^Parameter \#5 \$target of static method tickets\\Model\\TicketFile\:\:attachFilesToObject\(\) expects xPDO\\Om\\xPDOObject, Tickets\\Processors\\Web\\Comment\\TicketComment given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1573,8 +1465,8 @@ parameters:
 			path: processors/web/comment/vote.class.php
 
 		-
-			message: '#^Constant MODX_CORE_PATH not found\.$#'
-			identifier: constant.notFound
+			message: '#^Variable \$file in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
 			count: 1
 			path: processors/web/file/delete.class.php
 
@@ -1582,41 +1474,11 @@ parameters:
 			message: '#^Variable \$file in PHPDoc tag @var does not exist\.$#'
 			identifier: varTag.variableNotFound
 			count: 1
-			path: processors/web/file/delete.class.php
-
-		-
-			message: '#^Constant MODX_CORE_PATH not found\.$#'
-			identifier: constant.notFound
-			count: 1
 			path: processors/web/file/desc.class.php
-
-		-
-			message: '#^Variable \$file in PHPDoc tag @var does not exist\.$#'
-			identifier: varTag.variableNotFound
-			count: 1
-			path: processors/web/file/desc.class.php
-
-		-
-			message: '#^Constant MODX_CORE_PATH not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: processors/web/file/sort.class.php
-
-		-
-			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_ERROR\.$#'
-			identifier: classConstant.notFound
-			count: 3
-			path: processors/web/file/upload.class.php
 
 		-
 			message: '#^Call to an undefined method tickets\\Model\\Ticket\:\:cleanAlias\(\)\.$#'
 			identifier: method.notFound
-			count: 1
-			path: processors/web/file/upload.class.php
-
-		-
-			message: '#^Constant MODX_CORE_PATH not found\.$#'
-			identifier: constant.notFound
 			count: 1
 			path: processors/web/file/upload.class.php
 

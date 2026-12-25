@@ -28,6 +28,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Формы тикета, голос/звезда тикета и подписки на раздел/автора вынесены в `Tickets\Service\TicketForms`. Публичные сигнатуры фасада не менялись (#88).
 - Фронтовый контроллер `default.js` собирается из модулей `_build/frontend-js` (`core`, `initialize`, `ticket`, `comment`, `author`, `forms`, `utils`, `Message`, `Vote`, `Star`, `thread`, `tpanel`, `boot`). Путь `tickets.frontend_js` и публичные имена `Tickets.*` не менялись (#89).
 - Файловые процессоры и `TicketFile` больше не копируют путь к `Gallery3xSync.php`. Класс поднимает автозагрузка `tickets\Model\*` в bootstrap пакета (#90).
+- Правило PHPStan: правка файла из baseline снимает закрытые записи. Устаревшие ignore больше не живут при `reportUnmatchedIgnoredErrors`. Записи про `modX::LOG_LEVEL_*` сняты после констант в stub (#91).
 
 ### Fixed
 
