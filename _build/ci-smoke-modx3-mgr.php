@@ -829,6 +829,26 @@ $check(!$modx->getObject('tickets\Model\TicketFile', $plainCommentFileId), 'OnEm
 $check(!is_file($plainDiskPath), 'OnEmptyTrash deletes comment file from media source');
 $plainResource->remove();
 
+$smokeUserName = 'smoke83_' . str_replace('.', '', uniqid('', true));
+$smokeUser = $modx->newObject('MODX\Revolution\modUser');
+$smokeUser->set('username', $smokeUserName);
+$smokeUser->set('password', 'Smoke83-pass!');
+$smokeUserProfile = $modx->newObject('MODX\Revolution\modUserProfile');
+$smokeUserProfile->set('email', $smokeUserName . '@example.test');
+$smokeUser->addOne($smokeUserProfile);
+$check((bool)$smokeUser->save(), 'OnUserSave smoke user created');
+$smokeUserId = (int)$smokeUser->get('id');
+$check($smokeUserId > 0, 'OnUserSave smoke user has id');
+$check((bool)$modx->getObject('tickets\Model\TicketAuthor', $smokeUserId), 'OnUserSave creates TicketAuthor for a new user');
+$smokeUser->set('username', $smokeUserName . 'u');
+$check((bool)$smokeUser->save(), 'OnUserSave smoke user updated');
+$check((int)$modx->getCount('tickets\Model\TicketAuthor', array('id' => $smokeUserId)) === 1, 'OnUserSave update does not duplicate TicketAuthor');
+if ($smokeAuthor = $modx->getObject('tickets\Model\TicketAuthor', $smokeUserId)) {
+    $smokeAuthor->remove();
+}
+$smokeUser->remove();
+$check(!$modx->getObject('MODX\Revolution\modUser', $smokeUserId), 'OnUserSave smoke user removed');
+
 if (!empty($failures)) {
     $errorLog = MODX_CORE_PATH . 'cache/logs/error.log';
     if (is_file($errorLog)) {
