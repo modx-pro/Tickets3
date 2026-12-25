@@ -100,20 +100,9 @@ if [ ! -d "${WORKSPACE}/pdotools3-src" ]; then
         git clone --depth 1 https://github.com/modx-pro/pdoTools3.git "${WORKSPACE}/pdotools3-src"
     fi
 fi
-(cd "${WORKSPACE}/pdotools3-src/core/components/pdotools" && composer install --no-interaction --prefer-dist)
-if [ -n "${MODX_GIT_REF:-}" ]; then
-    # MODX 3.x dev uses Flysystem 3 (directoryExists() in media
-    # source moves); pdoTools3 bundles Flysystem 2.5 via its
-    # modx/revolution 3.2.4 dev lock and that copy shadows the
-    # core one. pdoTools3 itself never calls Flysystem, so drop
-    # its bundled copies in the stand copy only (upstream issue:
-    # pdoTools3 needs a Flysystem-3 release for MODX 3.3).
-    rm -rf "${WORKSPACE}/pdotools3-src/core/components/pdotools/vendor/league/flysystem" \
-        "${WORKSPACE}/pdotools3-src/core/components/pdotools/vendor/league/flysystem-local" \
-        "${WORKSPACE}/pdotools3-src/core/components/pdotools/vendor/league/flysystem-ftp" \
-        "${WORKSPACE}/pdotools3-src/core/components/pdotools/vendor/league/flysystem-aws-s3-v3" \
-        "${WORKSPACE}/pdotools3-src/core/components/pdotools/vendor/league/flysystem-memory"
-fi
+# Match the pdoTools3 release build. Dev install pulls modx/revolution
+# 3.2.4, and that autoload replaces core classes on MODX 3.3.
+(cd "${WORKSPACE}/pdotools3-src/core/components/pdotools" && composer install --no-dev --no-interaction --prefer-dist)
 sed -i "s/const PKG_AUTO_INSTALL = false;/const PKG_AUTO_INSTALL = true;/" "${WORKSPACE}/pdotools3-src/_build/build.config.php"
 grep -q "const PKG_AUTO_INSTALL = true;" "${WORKSPACE}/pdotools3-src/_build/build.config.php"
 php -r '$_SERVER["MODX_BASE_PATH"] = "/work/modx/"; require "/work/pdotools3-src/_build/build.transport.php";'

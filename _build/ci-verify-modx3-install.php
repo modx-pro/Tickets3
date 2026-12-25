@@ -35,6 +35,16 @@ $check = function (bool $ok, string $label) use (&$failures) {
     }
 };
 
+$pdoVendor = MODX_CORE_PATH . 'components/pdotools/vendor/';
+$pdoAutoload = $pdoVendor . 'composer/autoload_psr4.php';
+$pdoAutoloadSrc = is_file($pdoAutoload) ? (string)file_get_contents($pdoAutoload) : '';
+$check(is_file($pdoVendor . 'fenom/fenom/src/Fenom.php'), 'pdoTools Fenom stays installed');
+$check(!is_dir($pdoVendor . 'modx/revolution'), 'pdoTools vendor has no modx/revolution');
+$check(
+    $pdoAutoloadSrc !== '' && strpos($pdoAutoloadSrc, "'MODX\\\\'") === false,
+    'pdoTools autoload does not register MODX classes'
+);
+
 $check((bool)$modx->getObject(modNamespace::class, array('name' => 'tickets')), 'namespace "tickets" registered');
 $check(
     (bool)$modx->getObject(modSnippet::class, array('name' => 'TicketComments')),

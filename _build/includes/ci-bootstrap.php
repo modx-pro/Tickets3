@@ -8,6 +8,20 @@
  *   $modx = ciBootstrap($base, $context);
  *   $modx->user = $admin;
  */
+function ciAuthenticateAdmin($modx, $admin)
+{
+    $modx->user = $admin;
+    // MODX 3.3 rejects a context session unless addSessionContext stored the token.
+    if (method_exists($admin, 'addSessionContext')) {
+        $admin->addSessionContext('web');
+        $admin->addSessionContext('mgr');
+    }
+    $userId = (int)$admin->get('id');
+    $_SESSION['modx.user.contextTokens'] = array('web' => $userId, 'mgr' => $userId);
+    $_SESSION['webValidated'] = 1;
+    $_SESSION['mgrValidated'] = 1;
+}
+
 function ciBootstrap($base, $context = 'web')
 {
     $base = rtrim((string)$base, '/') . '/';
@@ -25,10 +39,7 @@ function ciBootstrap($base, $context = 'web')
         fwrite(STDERR, "admin user #1 not found\n");
         exit(2);
     }
-    $modx->user = $admin;
-    $_SESSION['modx.user.contextTokens'] = array($context => 1, 'mgr' => 1);
-    $_SESSION['webValidated'] = 1;
-    $_SESSION['mgrValidated'] = 1;
+    ciAuthenticateAdmin($modx, $admin);
 
     $modx->addPackage('tickets\\Model', MODX_CORE_PATH . 'components/tickets/model/', null);
 

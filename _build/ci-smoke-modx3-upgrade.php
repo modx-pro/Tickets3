@@ -40,10 +40,8 @@ $admin = $modx->getObject('MODX\Revolution\modUser', 1);
 if (!$admin) {
     $fail('admin user #1 not found');
 }
-$modx->user = $admin;
-$_SESSION['modx.user.contextTokens'] = array('web' => 1, 'mgr' => 1);
-$_SESSION['webValidated'] = 1;
-$_SESSION['mgrValidated'] = 1;
+require_once __DIR__ . '/includes/ci-bootstrap.php';
+ciAuthenticateAdmin($modx, $admin);
 
 $modx->addPackage('tickets\Model', MODX_CORE_PATH . 'components/tickets/model/', null);
 
