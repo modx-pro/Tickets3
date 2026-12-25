@@ -70,7 +70,7 @@ class Files
         } else {
             $q->andCondition(array('parent' => 0, 'createdby' => $this->tickets->modx->user->id), null, 1);
         }
-        $q->sortby('rank', 'ASC');
+        $q->sortby('TicketFile.rank', 'ASC');
         $q->sortby('createdon', 'ASC');
         $collection = $this->tickets->modx->getIterator('tickets\Model\TicketFile', $q);
         $files = '';
@@ -78,6 +78,16 @@ class Files
         foreach ($collection as $item) {
             if ($item->get('deleted') && !$item->get('parent')) {
                 $item->remove();
+            } elseif (
+                empty($tid)
+                && !TicketFile::pendingBelongsToForm(
+                    $item->get('properties'),
+                    isset($this->tickets->config['pending_form_key'])
+                        ? (string)$this->tickets->config['pending_form_key']
+                        : ''
+                )
+            ) {
+                continue;
             } else {
                 $item = $item->toArray();
                 $item['size'] = round($item['size'] / 1024, 2);
@@ -92,6 +102,9 @@ class Files
 
         $chunk = $this->tickets->getChunk($this->tickets->config['tplFiles'], array(
             'files' => $files,
+            'id_suffix' => isset($this->tickets->config['id_suffix'])
+                ? $this->tickets->config['id_suffix']
+                : '',
         ));
 
         return $chunk;

@@ -88,7 +88,7 @@ Tickets.comment = {
                             const input = form.querySelector('[name="' + field.field + '"]');
                             let elem = input ? input.parentElement.querySelector('[data-error]') : null;
                             if (!elem) {
-                                elem = document.getElementById(field.field + '-error');
+                                elem = form.querySelector('#' + field.field + '-error');
                             }
                             if (elem) {
                                 elem.textContent = field.message;

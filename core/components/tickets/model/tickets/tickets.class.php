@@ -718,6 +718,99 @@ class Tickets
     }
 
     /**
+     * Id suffix for one form instance on the current page.
+     * Snippets construct Tickets per call, so counters stay static.
+     * The first automatic instance keeps legacy ids. Later instances
+     * get -2, -3. An explicit &instance= value always becomes a suffix
+     * and later automatic calls skip a suffix that is already used.
+     *
+     * @param string $kind ticket|comment
+     * @param string $requested Snippet &instance value
+     *
+     * @return string
+     */
+    public function formInstanceSuffix($kind, $requested = '')
+    {
+        static $counts = array();
+        static $used = array();
+        $requested = preg_replace('/[^A-Za-z0-9_-]/', '', (string)$requested);
+        if (!isset($used[$kind])) {
+            $used[$kind] = array();
+        }
+        if ($requested !== '') {
+            $suffix = '-' . $requested;
+            if (!empty($used[$kind][$suffix])) {
+                $n = 2;
+                while (!empty($used[$kind][$suffix . '-' . $n])) {
+                    $n++;
+                }
+                $suffix .= '-' . $n;
+            }
+            $used[$kind][$suffix] = true;
+
+            return $suffix;
+        }
+        if (!isset($counts[$kind])) {
+            $counts[$kind] = 0;
+        }
+        $counts[$kind]++;
+        if ($counts[$kind] === 1 && empty($used[$kind][''])) {
+            $used[$kind][''] = true;
+
+            return '';
+        }
+        $n = max(2, $counts[$kind]);
+        while (!empty($used[$kind]['-' . $n])) {
+            $n++;
+        }
+        $counts[$kind] = $n;
+        $used[$kind]['-' . $n] = true;
+
+        return '-' . $n;
+    }
+
+    /**
+     * Query parameter that opens one TicketForm for editing.
+     * The first form keeps tid. A later form uses tid plus its id suffix.
+     *
+     * @param string $suffix Value from formInstanceSuffix()
+     *
+     * @return string
+     */
+    public static function formTidParam($suffix)
+    {
+        return 'tid' . (string)$suffix;
+    }
+
+    /**
+     * Adds or replaces the edit query parameter for the form that posted.
+     *
+     * @param string $url
+     * @param int $id Ticket id
+     * @param mixed $formKey Posted form_key
+     *
+     * @return string
+     */
+    public static function withFormTid($url, $id, $formKey)
+    {
+        $config = self::getFormConfig(is_string($formKey) ? $formKey : '');
+        $suffix = is_array($config) && isset($config['id_suffix'])
+            ? (string)$config['id_suffix']
+            : '';
+        $param = self::formTidParam($suffix);
+        $pair = $param . '=' . (int)$id;
+        // MODX escapes HTTP_REFERER with htmlspecialchars, so a URL that
+        // already has a query string arrives with &amp; instead of &.
+        $url = html_entity_decode((string)$url, ENT_QUOTES, 'UTF-8');
+        $pattern = '/([?&])' . preg_quote($param, '/') . '=[^&]*/';
+        if (preg_match($pattern, $url)) {
+            return (string)preg_replace($pattern, '$1' . $pair, $url, 1);
+        }
+
+        return $url . (strpos($url, '?') !== false ? '&' : '?') . $pair;
+    }
+
+    /**
      * Inline SVG for default frontend chrome. Custom chunks that still
      * use glyphicon keep working when the host theme ships Bootstrap.
      *

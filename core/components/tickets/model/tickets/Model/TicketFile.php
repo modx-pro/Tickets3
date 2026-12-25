@@ -362,6 +362,42 @@ class TicketFile extends \xPDO\Om\xPDOSimpleObject
     }
 
     /**
+     * Form key stored on a pending upload, or an empty string.
+     *
+     * @param mixed $properties
+     *
+     * @return string
+     */
+    public static function pendingFormKey($properties)
+    {
+        if (!is_array($properties) || empty($properties['form_key'])) {
+            return '';
+        }
+        $formKey = (string)$properties['form_key'];
+
+        return preg_match('/^[a-f0-9]{32}$/', $formKey) ? $formKey : '';
+    }
+
+    /**
+     * Pending files without a form key stay visible to every form.
+     * Tagged files belong only to the form that uploaded them.
+     *
+     * @param mixed $properties
+     * @param string $formKey
+     *
+     * @return bool
+     */
+    public static function pendingBelongsToForm($properties, $formKey)
+    {
+        $stored = self::pendingFormKey($properties);
+        if ($stored === '' || (string)$formKey === '') {
+            return true;
+        }
+
+        return $stored === $formKey;
+    }
+
+    /**
      * Replace file URLs/thumb URLs in HTML text.
      *
      * @param string $text

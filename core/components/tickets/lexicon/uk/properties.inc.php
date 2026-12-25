@@ -129,6 +129,9 @@ $_lang['tickets_prop_enableCaptcha'] = 'Увімкнути захист від �
 $_lang['tickets_prop_minCaptcha'] = 'Мінімальне число для генерації captcha.';
 $_lang['tickets_prop_maxCaptcha'] = 'Максимальне число для генерації captcha.';
 
+$_lang['tickets_prop_instance'] = 'Необов\'язковий суфікс id форми, якщо сніпет '
+    . 'викликають на сторінці більше одного разу. Порожнє значення лишає '
+    . 'перший виклик зі старими id, наступні отримують номер.';
 $_lang['tickets_prop_allowFiles'] = 'Дозволити завантаження файлів на сервер.';
 $_lang['tickets_prop_source'] = 'Id медіаджерела для завантажень. За '
     . 'замовчуванням — tickets.source_default.';

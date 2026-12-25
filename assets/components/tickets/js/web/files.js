@@ -3,45 +3,109 @@
  * Flash/Silverlight — #258). Vanilla DOM; posts go through
  * Tickets.post() from default.js.
  */
+Tickets.Uploaders = Tickets.Uploaders || [];
+
+Tickets.StopPlupload = function (form) {
+    const kept = [];
+    (Tickets.Uploaders || []).forEach(function (entry) {
+        if (!form || entry.form === form) {
+            if (entry.uploader && entry.uploader.destroy) {
+                entry.uploader.destroy();
+            }
+        } else {
+            kept.push(entry);
+        }
+    });
+    Tickets.Uploaders = kept;
+    Tickets.Uploader = kept.length ? kept[kept.length - 1].uploader : null;
+};
+
 /**
- * (Re)initializes the plupload uploader for the visible form.
+ * (Re)initializes plupload for one form, or for every ticket and comment form.
  * @param {number} [comment_id] - when editing, files attach to this comment
+ * @param {HTMLFormElement} [form] - limit the restart to this form
  */
-Tickets.StartPlupload = function (comment_id = 0) {
+Tickets.StartPlupload = function (comment_id = 0, form = null) {
     if (!TicketsConfig || !TicketsConfig.source) {
         return;
     }
-    let form = document.querySelector('[data-comment-form]');
-    if (!form) {
-        form = document.querySelector('[data-ticket-form]');
+    const forms = form
+        ? [form]
+        : Array.prototype.slice.call(document.querySelectorAll('[data-ticket-form], [data-comment-form]'));
+    if (!forms.length) {
+        return;
     }
-    const uploadRoot = form || document;
+    const commentForms = forms.filter(function (uploadForm) {
+        return uploadForm.matches('[data-comment-form]');
+    });
+    forms.forEach(function (uploadForm) {
+        Tickets.StopPlupload(uploadForm);
+        let tid = 0;
+        if (form) {
+            tid = comment_id;
+        } else if (
+            comment_id > 0
+            && commentForms.length === 1
+            && uploadForm === commentForms[0]
+        ) {
+            tid = comment_id;
+        }
+        Tickets.bindUploader(uploadForm, tid);
+    });
+};
+
+Tickets.bindUploader = function (form, comment_id) {
+    const legacyIds = {
+        'upload-select': 'ticket-files-select',
+        'upload-container': 'ticket-files-container',
+        'upload-list': 'ticket-files-list',
+        'upload-progress': 'ticket-files-progress',
+        'upload-progress-bar': 'ticket-files-progress-bar',
+        'upload-progress-count': 'ticket-files-progress-count',
+        'upload-progress-percent': 'ticket-files-progress-percent'
+    };
     const byData = function (name) {
-        return uploadRoot.querySelector('[data-' + name + ']') || document.querySelector('[data-' + name + ']');
+        const found = form.querySelector('[data-' + name + ']');
+        if (found) {
+            return found;
+        }
+        const legacyId = legacyIds[name];
+        if (!legacyId) {
+            return null;
+        }
+        const inForm = form.querySelector('#' + legacyId);
+        if (inForm) {
+            return inForm;
+        }
+        const legacy = document.getElementById(legacyId);
+        return legacy && form.contains(legacy) ? legacy : null;
     };
     const uploadContainer = byData('upload-container');
-    Tickets.Uploader = new plupload.Uploader({
+    if (!uploadContainer) {
+        return;
+    }
+    const uploader = new plupload.Uploader({
         runtimes: 'html5',
 
-        browse_button: byData('upload-select') || 'ticket-files-select',
-        container: uploadContainer || 'ticket-files-container',
-        filelist: byData('upload-list') || 'ticket-files-list',
-        progress: byData('upload-progress') || 'ticket-files-progress',
-        progress_bar: byData('upload-progress-bar') || 'ticket-files-progress-bar',
-        progress_count: byData('upload-progress-count') || 'ticket-files-progress-count',
-        progress_percent: byData('upload-progress-percent') || 'ticket-files-progress-percent',
+        browse_button: byData('upload-select'),
+        container: uploadContainer,
+        filelist: byData('upload-list'),
+        progress: byData('upload-progress'),
+        progress_bar: byData('upload-progress-bar'),
+        progress_count: byData('upload-progress-count'),
+        progress_percent: byData('upload-progress-percent'),
         form: form,
 
         multipart_params: {
-            action: uploadContainer && uploadContainer.dataset.uploadAction
+            action: uploadContainer.dataset.uploadAction
                 ? uploadContainer.dataset.uploadAction
                 : 'ticket/file/upload',
-            tid: form ? (form.querySelector('[name="tid"]') || {}).value : undefined,
-            form_key: form ? (form.querySelector('[name="form_key"]') || {}).value : undefined,
+            tid: (form.querySelector('[name="tid"]') || {}).value,
+            form_key: (form.querySelector('[name="form_key"]') || {}).value,
             csrf_token: TicketsConfig.csrfToken || '',
             ctx: TicketsConfig.ctx || 'web'
         },
-        drop_element: byData('upload-list') || 'ticket-files-list',
+        drop_element: byData('upload-list'),
 
         url: TicketsConfig.actionUrl,
 
@@ -61,8 +125,7 @@ Tickets.StartPlupload = function (comment_id = 0) {
         init: {
             Init: function () {
                 if (this.runtime == 'html5') {
-                    const element = document.querySelector('[data-upload-list]')
-                        || document.getElementById('ticket-files-list');
+                    const element = byData('upload-list');
                     if (!element) {
                         return;
                     }
@@ -83,8 +146,8 @@ Tickets.StartPlupload = function (comment_id = 0) {
                 }
             },
 
-            PostInit: function (uploader) {
-                const element = document.querySelector('[data-upload-list]');
+            PostInit: function () {
+                const element = byData('upload-list');
                 if (!element) {
                     return;
                 }
@@ -110,31 +173,24 @@ Tickets.StartPlupload = function (comment_id = 0) {
             },
 
             FilesAdded: function (uploader) {
-                const uploadForm = this.settings.form;
-                if (uploadForm) {
-                    const submit = uploadForm.querySelector('[type="submit"]');
-                    if (submit) {
-                        submit.disabled = true;
-                    }
+                const submit = form.querySelector('[type="submit"]');
+                if (submit) {
+                    submit.disabled = true;
                 }
                 uploader.start();
             },
 
             UploadProgress: function (uploader) {
-                const byDataUpload = function (name, legacyId) {
-                    return document.querySelector('[data-' + name + ']') || document.getElementById(legacyId);
-                };
-                const browse = byDataUpload('upload-select', 'ticket-files-select');
-                const progress = byDataUpload('upload-progress', 'ticket-files-progress');
-                const progressCount = byDataUpload('upload-progress-count', 'ticket-files-progress-count');
-                const progressBar = byDataUpload('upload-progress-bar', 'ticket-files-progress-bar');
+                const progress = byData('upload-progress');
+                const progressCount = byData('upload-progress-count');
+                const progressBar = byData('upload-progress-bar');
                 if (progress) {
                     progress.style.display = '';
                 }
                 if (progressCount) {
                     progressCount.textContent = (uploader.total.uploaded + 1) + ' / ' + uploader.files.length;
                 }
-                const progressPercent = byDataUpload('upload-progress-percent', 'ticket-files-progress-percent');
+                const progressPercent = byData('upload-progress-percent');
                 if (progressPercent) {
                     progressPercent.textContent = uploader.total.percent + '%';
                 }
@@ -152,8 +208,10 @@ Tickets.StartPlupload = function (comment_id = 0) {
                     return;
                 }
                 if (parsed.success) {
-                    const files = document.querySelector('[data-upload-list]')
-                        || document.getElementById('ticket-files-list');
+                    const files = byData('upload-list');
+                    if (!files) {
+                        return;
+                    }
                     const clearfix = files.querySelector('[data-upload-clearfix]');
                     if (clearfix) {
                         clearfix.insertAdjacentHTML('beforebegin', parsed.data);
@@ -166,10 +224,8 @@ Tickets.StartPlupload = function (comment_id = 0) {
             },
 
             UploadComplete: function (uploader) {
-                const browse = document.querySelector('[data-upload-select]')
-                    || document.getElementById('ticket-files-select');
-                const progress = document.querySelector('[data-upload-progress]')
-                    || document.getElementById('ticket-files-progress');
+                const browse = byData('upload-select');
+                const progress = byData('upload-progress');
                 if (browse) {
                     browse.style.display = '';
                 }
@@ -178,12 +234,9 @@ Tickets.StartPlupload = function (comment_id = 0) {
                 }
                 uploader.total.reset();
                 uploader.splice();
-                const completeForm = this.settings.form;
-                if (completeForm) {
-                    const submit = completeForm.querySelector('[type="submit"]');
-                    if (submit) {
-                        submit.disabled = false;
-                    }
+                const submit = form.querySelector('[type="submit"]');
+                if (submit) {
+                    submit.disabled = false;
                 }
             },
 
@@ -193,12 +246,20 @@ Tickets.StartPlupload = function (comment_id = 0) {
         }
     });
     if (comment_id > 0) {
-        Tickets.Uploader.settings.multipart_params.tid = comment_id;
+        uploader.settings.multipart_params.tid = comment_id;
     }
-    Tickets.Uploader.init();
+    uploader.init();
+    Tickets.Uploaders.push({form: form, uploader: uploader});
+    Tickets.Uploader = uploader;
 };
 
-Tickets.StartPlupload();
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+        Tickets.StartPlupload();
+    });
+} else {
+    Tickets.StartPlupload();
+}
 
 /* Persists an edited file description (ticket/file/desc). */
 document.addEventListener('change', function (event) {
@@ -268,17 +329,13 @@ document.addEventListener('click', function (event) {
         return;
     }
     const parent = toggle.closest('[data-file-id]');
-    let text = parent ? parent.querySelector('[name="content"]') : null;
-    if (!text) {
-        text = document.querySelector('[name="content"]');
-    }
+    const hostForm = toggle.closest('form');
+    let text = hostForm
+        ? (hostForm.querySelector('[data-comment-editor]') || hostForm.querySelector('[data-ticket-editor]') || hostForm.querySelector('[name="content"], [name="text"]'))
+        : null;
     const templateEl = parent ? parent.querySelector('[data-file-template]') : null;
     const template = templateEl ? templateEl.innerHTML.trim().replace(/^\n/, '').replace(/\t{2}/g, '').replace(/\t$/, '') : '';
 
-    const commentForm = document.querySelector('[data-comment-form]');
-    if (commentForm) {
-        text = commentForm.querySelector('[name="text"]');
-    }
     if (!text) {
         return;
     }

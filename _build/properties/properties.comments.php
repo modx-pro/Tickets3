@@ -185,6 +185,10 @@ $tmp = array(
         'type' => 'numberfield',
         'value' => 0,
     ),
+    'instance' => array(
+        'type' => 'textfield',
+        'value' => '',
+    ),
     'tplFiles' => array(
         'type' => 'textfield',
         'value' => 'tpl.Tickets.comment.form.files',

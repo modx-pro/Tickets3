@@ -82,6 +82,10 @@ $tmp = array(
         'desc' => 'tickets_prop_sections_context',
     ),
 
+    'instance' => array(
+        'type' => 'textfield',
+        'value' => '',
+    ),
     'allowFiles' => array(
         'type' => 'combo-boolean',
         'value' => true,

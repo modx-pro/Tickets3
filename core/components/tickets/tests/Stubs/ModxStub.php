@@ -640,3 +640,12 @@ namespace {
     class_alias('modObjectCreateProcessor', 'MODX\\Revolution\\Processors\\Resource\\Create');
     class_alias('modObjectUpdateProcessor', 'MODX\\Revolution\\Processors\\Resource\\Update');
 }
+
+namespace xPDO\Om {
+
+    if (!class_exists(xPDOSimpleObject::class, false)) {
+        class xPDOSimpleObject
+        {
+        }
+    }
+}

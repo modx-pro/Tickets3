@@ -15,6 +15,7 @@ class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
     /** @var TicketThread $thread */
     private $thread;
     private $guest = false;
+    private $pendingFormKey = '';
 
 
     /**
@@ -89,6 +90,7 @@ class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
      */
     public function beforeSet()
     {
+        $this->pendingFormKey = (string)$this->getProperty('form_key');
         $tid = $this->getProperty('thread');
         if (
             !$this->thread = $this->modx->getObject(
@@ -317,10 +319,26 @@ class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
      */
     public function processFiles()
     {
+        $formKey = $this->pendingFormKey;
+        $ids = array();
+        $files = $this->modx->getIterator('tickets\Model\TicketFile', array(
+            'class' => 'tickets\Model\TicketComment',
+            'parent' => 0,
+            'createdby' => $this->modx->user->id,
+        ));
+        foreach ($files as $file) {
+            if (\tickets\Model\TicketFile::pendingBelongsToForm($file->get('properties'), $formKey)) {
+                $ids[] = (int)$file->get('id');
+            }
+        }
+        if (!$ids) {
+            return 0;
+        }
+
         return \tickets\Model\TicketFile::attachFilesToObject(
             $this->modx,
             'tickets\Model\TicketComment',
-            array('parent' => 0, 'createdby' => $this->modx->user->id),
+            array('id:IN' => $ids),
             (int)$this->object->get('id'),
             $this->object,
             array('raw', 'text')

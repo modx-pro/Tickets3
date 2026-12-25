@@ -94,8 +94,28 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
 
 
     /**
+     * Pending uploads on another form stay out of this form's duplicate and limit checks.
+     *
+     * @param \xPDO\Om\xPDOQuery $where
+     *
      * @return int
      */
+    protected function countVisibleFiles($where)
+    {
+        if (!empty($this->ticket->id) || !method_exists($this->modx, 'getIterator')) {
+            return $this->modx->getCount($this->classKey, $where);
+        }
+        $formKey = (string)$this->getProperty('form_key');
+        $count = 0;
+        foreach ($this->modx->getIterator($this->classKey, $where) as $file) {
+            if (\tickets\Model\TicketFile::pendingBelongsToForm($file->get('properties'), $formKey)) {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
     protected function resolveSourceId()
     {
         $Tickets = $this->modx->getService('tickets');
@@ -164,7 +184,7 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
             $where->andCondition(array('parent' => 0));
         }
         $where->andCondition(array('file' => $filename, 'OR:hash:=' => $data['hash']), null, 1);
-        if ($this->modx->getCount($this->classKey, $where)) {
+        if ($this->countVisibleFiles($where)) {
             @unlink($data['tmp_name']);
 
             return $this->failure($this->modx->lexicon('ticket_err_file_exists', array('file' => $data['name'])));
@@ -179,7 +199,7 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
                 $where->andCondition(array('parent' => 0));
             }
             $where->andCondition(array('createdby' => $this->modx->user->id));
-            if ($this->modx->getCount($this->classKey, $where) >= $filesLimit) {
+            if ($this->countVisibleFiles($where) >= $filesLimit) {
                 @unlink($data['tmp_name']);
 
                 return $this->failure($this->modx->lexicon('ticket_err_files_limit', array('limit' => $filesLimit)));
@@ -308,6 +328,10 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
                         'mime' => $info['mime'],
                     )
                 );
+            }
+            $formKey = (string)$this->getProperty('form_key');
+            if (preg_match('/^[a-f0-9]{32}$/', $formKey)) {
+                $data['properties']['form_key'] = $formKey;
             }
 
             return $data;

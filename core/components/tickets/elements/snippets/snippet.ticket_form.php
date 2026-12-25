@@ -23,6 +23,8 @@ $tplImage = $Tickets->config['tplImage'] = $modx->getOption(
     true
 );
 $allowDelete = $modx->getOption('allowDelete', $scriptProperties);
+$idSuffix = $Tickets->formInstanceSuffix('ticket', $modx->getOption('instance', $scriptProperties, ''));
+$Tickets->config['id_suffix'] = $idSuffix;
 if (empty($source)) {
     $source = $Tickets->config['source'] = $modx->getOption(
         'tickets.source_default',
@@ -30,13 +32,14 @@ if (empty($source)) {
         $modx->getOption('default_media_source')
     );
 }
-$tid = !empty($_REQUEST['tid'])
-    ? (int)$_REQUEST['tid']
+$tidParam = \Tickets\Tickets::formTidParam($idSuffix);
+$tid = !empty($_REQUEST[$tidParam])
+    ? (int)$_REQUEST[$tidParam]
     : (!empty($tid) ? (int)$tid : 0);
 $parent = !empty($_REQUEST['parent'])
     ? $_REQUEST['parent']
     : '';
-$data = array();
+$data = array('id_suffix' => $idSuffix);
 
 // Update of ticket
 if (!empty($tid)) {
@@ -116,6 +119,8 @@ if (!empty($response['results'])) {
     }
 }
 
+$formKey = \Tickets\Tickets::storeFormConfig($Tickets->config);
+
 if (!empty($allowFiles)) {
     $q = $modx->newQuery('tickets\Model\TicketFile');
     $q->where(array('class' => 'tickets\Model\Ticket'));
@@ -124,7 +129,7 @@ if (!empty($allowFiles)) {
     } else {
         $q->andCondition(array('parent' => 0, 'createdby' => $modx->user->id), null, 1);
     }
-    $q->sortby('rank', 'ASC');
+    $q->sortby('TicketFile.rank', 'ASC');
     $q->sortby('createdon', 'ASC');
     $collection = $modx->getIterator('tickets\Model\TicketFile', $q);
     $files = '';
@@ -132,6 +137,11 @@ if (!empty($allowFiles)) {
     foreach ($collection as $item) {
         if ($item->get('deleted') && !$item->get('parent')) {
             $item->remove();
+        } elseif (
+            empty($tid)
+            && !\tickets\Model\TicketFile::pendingBelongsToForm($item->get('properties'), $formKey)
+        ) {
+            continue;
         } else {
             $item = $item->toArray();
             $item['size'] = round($item['size'] / 1024, 2);
@@ -145,6 +155,7 @@ if (!empty($allowFiles)) {
     }
     $data['files'] = $Tickets->getChunk($tplFiles, array(
         'files' => $files,
+        'id_suffix' => $idSuffix,
     ));
     /** @var \MODX\Revolution\Sources\modMediaSource|null $source */
     $source = $modx->getObject('MODX\Revolution\Sources\modMediaSource', array('id' => $source));
@@ -179,7 +190,7 @@ if (!empty($allowFiles)) {
 }
 
 $output = $Tickets->getChunk($tplWrapper, $data);
-$key = \Tickets\Tickets::storeFormConfig($Tickets->config);
+$key = $formKey;
 $output = str_ireplace(
     '</form>',
     "\n<input type=\"hidden\" name=\"form_key\" value=\"{$key}\" class=\"disable-sisyphus\" />\n</form>",
