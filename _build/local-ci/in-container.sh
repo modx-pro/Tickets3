@@ -6,9 +6,9 @@ set -euo pipefail
 WORKSPACE=/work
 export GITHUB_WORKSPACE="${WORKSPACE}"
 DB_HOST="${DB_HOST:-modx3tkt-mysql}"
-MODX_DB_PASSWORD="${MODX_DB_PASSWORD:-root}"
-MODX_CMS_PASSWORD="${MODX_CMS_PASSWORD:-AdminAdmin1}"
-MODX_VERSION="${MODX_VERSION:-3.2.4}"
+# shellcheck disable=SC1091
+. "${WORKSPACE}/_build/local-ci/load-defaults.sh"
+export MODX_DB_PASSWORD MODX_CMS_PASSWORD MODX_VERSION
 export MODX_TEST_BASE="${WORKSPACE}/modx/"
 
 cd "${WORKSPACE}/core/components/tickets"
@@ -28,15 +28,15 @@ if [ -n "${MODX_GIT_REF:-}" ]; then
     cp "${WORKSPACE}/modx33src/_build/build.config.sample.php" "${WORKSPACE}/modx33src/_build/build.config.php"
     sed -i "s|mysql:host=localhost;dbname=revo_test|mysql:host=${DB_HOST};dbname=modx|" "${WORKSPACE}/modx33src/_build/build.config.php"
     sed -i "s|define('XPDO_DB_USER', '');|define('XPDO_DB_USER', 'root');|" "${WORKSPACE}/modx33src/_build/build.config.php"
-grep -q "define('XPDO_DB_USER', 'root')" "${WORKSPACE}/modx33src/_build/build.config.php"
-    sed -i "s|define('XPDO_DB_PASS', '');|define('XPDO_DB_PASS', 'root');|" "${WORKSPACE}/modx33src/_build/build.config.php"
-grep -q "define('XPDO_DB_PASS', 'root')" "${WORKSPACE}/modx33src/_build/build.config.php"
+    grep -q "define('XPDO_DB_USER', 'root')" "${WORKSPACE}/modx33src/_build/build.config.php"
+    sed -i "s|define('XPDO_DB_PASS', '');|define('XPDO_DB_PASS', '${MODX_DB_PASSWORD}');|" "${WORKSPACE}/modx33src/_build/build.config.php"
+    grep -q "define('XPDO_DB_PASS', '${MODX_DB_PASSWORD}')" "${WORKSPACE}/modx33src/_build/build.config.php"
     cp "${WORKSPACE}/modx33src/_build/build.properties.sample.php" "${WORKSPACE}/modx33src/_build/build.properties.php"
     (cd "${WORKSPACE}/modx33src" && php _build/transport.core.php wc && php _build/fixzip.php core/packages/core.transport.zip)
     test -f "${WORKSPACE}/modx33src/core/packages/core.transport.zip"
     mv "${WORKSPACE}/modx33src" "${WORKSPACE}/modx"
 else
-    echo "== Download MODX 3.2.4-pl (cached) =="
+    echo "== Download MODX ${MODX_VERSION}-pl (cached) =="
     mkdir -p "${WORKSPACE}/.local-ci-cache"
     ZIP="${WORKSPACE}/.local-ci-cache/modx-${MODX_VERSION}-pl.zip"
     if [ ! -f "${ZIP}" ]; then
@@ -65,7 +65,7 @@ cat > "${WORKSPACE}/modx/setup/config.xml" <<XML
   <database_server>${DB_HOST}</database_server>
   <database>modx</database>
   <database_user>root</database_user>
-  <database_password>{$MODX_DB_PASSWORD}</database_password>
+  <database_password>${MODX_DB_PASSWORD}</database_password>
   <database_connection_charset>utf8mb4</database_connection_charset>
   <database_collation>utf8mb4_unicode_ci</database_collation>
   <table_prefix>modx_</table_prefix>
@@ -75,7 +75,7 @@ cat > "${WORKSPACE}/modx/setup/config.xml" <<XML
   <unpacked>0</unpacked>
   <language>en</language>
   <cmsadmin>admin</cmsadmin>
-  <cmspassword>{$MODX_CMS_PASSWORD}</cmspassword>
+  <cmspassword>${MODX_CMS_PASSWORD}</cmspassword>
   <cmsadminemail>admin@example.com</cmsadminemail>
   <core_path>${WORKSPACE}/modx/core/</core_path>
   <context_mgr_path>${WORKSPACE}/modx/manager/</context_mgr_path>
@@ -115,6 +115,7 @@ if [ -n "${MODX_GIT_REF:-}" ]; then
         "${WORKSPACE}/pdotools3-src/core/components/pdotools/vendor/league/flysystem-memory"
 fi
 sed -i "s/const PKG_AUTO_INSTALL = false;/const PKG_AUTO_INSTALL = true;/" "${WORKSPACE}/pdotools3-src/_build/build.config.php"
+grep -q "const PKG_AUTO_INSTALL = true;" "${WORKSPACE}/pdotools3-src/_build/build.config.php"
 php -r '$_SERVER["MODX_BASE_PATH"] = "/work/modx/"; require "/work/pdotools3-src/_build/build.transport.php";'
 
 echo "== Jevix (fix/modx3-support) =="

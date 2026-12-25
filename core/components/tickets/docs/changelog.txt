@@ -32,6 +32,9 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- Local CI берёт версию MODX и пароли стенда из `_build/local-ci/defaults.env`. Ошибка `php -l` валит `run.sh`. Установщик больше не получает пароль в фигурных скобках (#44).
+
+
 - Резолвер `tables_values` корректно заполняет `owner` у голосов на данных 1.x (старые class-имена) и использует подготовленные запросы вместо SQL-интерполяции (#41).
 - Сборка пакета теперь падает при ошибках (отсутствующие файлы/резолверы/file vehicles, устаревшая модель по schema stamp), логирует сбой резолвера как ERROR и пишет корректный `created` timestamp (#40).
 - Удаление Tickets удаляет медиа-источник Tickets Files и каталог assets/images/tickets, ошибки save()/mkdir()/remove() логируются (#45).

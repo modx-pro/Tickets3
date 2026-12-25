@@ -10,16 +10,8 @@ IMAGE=tickets-local-ci-php:8.2
 cd "${REPO}"
 
 # Load defaults (overridable via environment).
-if [ -f _build/local-ci/defaults.env ]; then
-    set -a
-    # shellcheck disable=SC1091
-    . _build/local-ci/defaults.env
-    set +a
-fi
-
-MODX_VERSION="${MODX_VERSION:-3.2.4}"
-MODX_DB_PASSWORD="${MODX_DB_PASSWORD:-root}"
-MODX_CMS_PASSWORD="${MODX_CMS_PASSWORD:-AdminAdmin1}"
+# shellcheck disable=SC1091
+. _build/local-ci/load-defaults.sh
 
 echo "== PHP lint + unit tests (host) =="
 # Lint must fail the step on syntax errors (no masking).
@@ -56,6 +48,7 @@ trap cleanup EXIT
 echo "== MODX 3 in-container CI =="
 docker run --rm --network "${NETWORK}" \
     -v "${REPO}:/work" \
+    --env-file "${REPO}/_build/local-ci/defaults.env" \
     -e DB_HOST="${MYSQL_CTR}" \
     -e MODX_DB_PASSWORD="${MODX_DB_PASSWORD}" \
     -e MODX_CMS_PASSWORD="${MODX_CMS_PASSWORD}" \
