@@ -1,4 +1,5 @@
 .idea
+.codegraph/
 /core/components/tickets/vendor/
 /core/components/tickets/.phpunit.cache
 /core/components/tickets/coverage/
