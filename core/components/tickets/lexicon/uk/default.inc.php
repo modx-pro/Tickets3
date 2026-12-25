@@ -316,6 +316,9 @@ $_lang['tickets_action_reply'] = 'Відповісти';
 $_lang['tickets_action_unpublish'] = 'Зняти з публікації';
 $_lang['tickets_action_unsubscribe'] = 'Відписати';
 $_lang['tickets_action_delete'] = 'Видалити';
+$_lang['tickets_empty_recycle_bin_tickets'] = 'Очистити кошик тікетів';
+$_lang['tickets_empty_recycle_bin_tickets_confirm'] = 'Безповоротно видалити всі тікети з кошика? '
+    . 'Інші ресурси сайту залишаться.';
 $_lang['tickets_action_undelete'] = 'Відновити';
 $_lang['tickets_action_remove'] = 'Видалити остаточно';
 $_lang['tickets_action_duplicate'] = 'Дублювати';

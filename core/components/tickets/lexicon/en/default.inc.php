@@ -299,6 +299,9 @@ $_lang['tickets_action_reply'] = 'Reply';
 $_lang['tickets_action_unpublish'] = 'UnPublish';
 $_lang['tickets_action_unsubscribe'] = 'UnSubscribe';
 $_lang['tickets_action_delete'] = 'Delete';
+$_lang['tickets_empty_recycle_bin_tickets'] = 'Empty ticket trash';
+$_lang['tickets_empty_recycle_bin_tickets_confirm'] = 'Permanently delete every ticket in the trash? '
+    . 'Other resources stay.';
 $_lang['tickets_action_undelete'] = 'Restore';
 $_lang['tickets_action_remove'] = 'Remove';
 $_lang['tickets_action_duplicate'] = 'Duplicate';

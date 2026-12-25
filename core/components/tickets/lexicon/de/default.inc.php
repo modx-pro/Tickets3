@@ -298,6 +298,9 @@ $_lang['tickets_action_edit'] = 'Bearbeiten';
 $_lang['tickets_action_publish'] = 'Veröffentlichen';
 $_lang['tickets_action_unpublish'] = 'Zurückziehen';
 $_lang['tickets_action_delete'] = 'Löschen';
+$_lang['tickets_empty_recycle_bin_tickets'] = 'Ticket-Papierkorb leeren';
+$_lang['tickets_empty_recycle_bin_tickets_confirm'] = 'Alle Tickets im Papierkorb endgültig löschen? '
+    . 'Andere Ressourcen bleiben erhalten.';
 $_lang['tickets_action_undelete'] = 'Wiederherstellen';
 $_lang['tickets_action_remove'] = 'Entfernen';
 $_lang['tickets_action_duplicate'] = 'Duplizieren';
