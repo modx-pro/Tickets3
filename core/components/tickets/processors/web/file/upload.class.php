@@ -189,9 +189,7 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
             'createdon' => date('Y-m-d H:i:s'),
             'createdby' => $this->modx->user->id,
             // thumb is NOT NULL without a default: leaving it unset
-            // makes the insert fail outright on strict-mode MySQL
-            // (the processor ignores save()'s result, so uploads
-            // appeared to succeed but no row was persisted).
+            // makes the insert fail outright on strict-mode MySQL.
             'thumb' => '',
             'deleted' => 0,
             'hash' => $data['hash'],
@@ -214,20 +212,41 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
             @unlink($data['tmp_name']);
         }
 
-        if ($upload) {
-            $url = $this->mediaSource->getObjectUrl($uploaded_file->get('path') . $uploaded_file->get('file'));
-            $uploaded_file->set('url', $url);
-            $uploaded_file->save();
-            $uploaded_file->generateThumbnails($this->mediaSource);
-            Gallery3xSync::syncFile($this->modx, $uploaded_file);
-
-            return $this->success('', $uploaded_file);
-        } else {
+        if (!$upload) {
             $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR,
                 '[Tickets] Could not save file: ' . print_r($this->mediaSource->getErrors(), 1));
 
             return $this->failure($this->modx->lexicon('ticket_err_file_save'));
         }
+
+        $objectPath = $uploaded_file->get('path') . $uploaded_file->get('file');
+        $uploaded_file->set('url', $this->mediaSource->getObjectUrl($objectPath));
+        if (!$uploaded_file->save()) {
+            // TicketFile::save() moves 0/{file} into {parent}/ before INSERT.
+            $currentPath = $uploaded_file->get('path') . $uploaded_file->get('file');
+            $paths = array($currentPath);
+            if ($currentPath !== $objectPath) {
+                $paths[] = $objectPath;
+            }
+            $removed = false;
+            foreach ($paths as $path) {
+                if ($this->mediaSource->removeObject($path)) {
+                    $removed = true;
+                }
+            }
+            if (!$removed) {
+                $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR,
+                    '[Tickets] Could not remove unsaved upload at "' . $currentPath . '"');
+            }
+            $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR,
+                '[Tickets] Could not save uploaded file row');
+
+            return $this->failure($this->modx->lexicon('ticket_err_file_save'));
+        }
+        $uploaded_file->generateThumbnails($this->mediaSource);
+        Gallery3xSync::syncFile($this->modx, $uploaded_file);
+
+        return $this->success('', $uploaded_file);
     }
 
 
