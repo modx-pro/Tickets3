@@ -592,6 +592,104 @@ $check((bool)$view->save(), 'cleanup view fixture saved');
 $cleanupFile = $modx->newObject('tickets\Model\TicketFile');
 $cleanupFile->fromArray(array('class' => 'tickets\Model\Ticket', 'parent' => $cleanupTicketId, 'source' => 0, 'path' => '', 'file' => 'orphan.txt', 'name' => 'orphan.txt', 'createdon' => $now, 'createdby' => 1, 'deleted' => 0, 'rank' => 0, 'size' => 0, 'thumb' => '', 'type' => 'file', 'hash' => '', 'properties' => array(), 'url' => ''));
 $check((bool)$cleanupFile->save(), 'cleanup file fixture saved');
+$cleanupComment = $modx->newObject('tickets\Model\TicketComment');
+$cleanupComment->fromArray(array(
+    'thread' => (int)$customThread->get('id'),
+    'parent' => 0,
+    'text' => 'CleanupComment' . $cleanupTicketId,
+    'raw' => 'CleanupComment' . $cleanupTicketId,
+    'name' => 'Mgr Admin',
+    'email' => 'admin@example.com',
+    'ip' => '127.0.0.1',
+    'createdby' => 1,
+    'createdon' => $now,
+    'published' => 1,
+    'deleted' => 0,
+));
+if (!$cleanupComment->save()) {
+    $fail('cleanup comment fixture save failed');
+}
+$cleanupCommentId = (int)$cleanupComment->get('id');
+$ticketsSource = $modx->getObject('MODX\Revolution\Sources\modMediaSource', array('name' => 'Tickets Files'));
+if (!$ticketsSource) {
+    $fail('Tickets Files media source missing');
+}
+$ticketsSourceId = (int)$ticketsSource->get('id');
+$ticketsSource->set('ctx', 'web');
+if (!$ticketsSource->initialize()) {
+    $fail('Tickets Files media source initialize failed');
+}
+$commentFileName = 'comment-orphan.txt';
+$commentFilePath = $cleanupCommentId . '/';
+$ticketsSource->createContainer($commentFilePath, '/');
+$check((bool)$ticketsSource->createObject($commentFilePath, $commentFileName, 'comment-file'), 'cleanup comment file written to media source');
+$commentDiskPath = rtrim($modx->getOption('assets_path'), '/') . '/images/tickets/' . $commentFilePath . $commentFileName;
+$check(is_file($commentDiskPath), 'cleanup comment file exists on disk before remove');
+$cleanupCommentFile = $modx->newObject('tickets\Model\TicketFile');
+$cleanupCommentFile->fromArray(array(
+    'class' => 'tickets\Model\TicketComment',
+    'parent' => $cleanupCommentId,
+    'source' => $ticketsSourceId,
+    'path' => $commentFilePath,
+    'file' => $commentFileName,
+    'name' => $commentFileName,
+    'createdon' => $now,
+    'createdby' => 1,
+    'deleted' => 0,
+    'rank' => 0,
+    'size' => 12,
+    'thumb' => '',
+    'type' => 'file',
+    'hash' => '',
+    'properties' => array(),
+    'url' => '',
+));
+$check((bool)$cleanupCommentFile->save(), 'cleanup comment file fixture saved');
+$cleanupCommentFileId = (int)$cleanupCommentFile->get('id');
+$cleanupReply = $modx->newObject('tickets\Model\TicketComment');
+$cleanupReply->fromArray(array(
+    'thread' => (int)$customThread->get('id'),
+    'parent' => $cleanupCommentId,
+    'text' => 'CleanupReply' . $cleanupTicketId,
+    'raw' => 'CleanupReply' . $cleanupTicketId,
+    'name' => 'Mgr Admin',
+    'email' => 'admin@example.com',
+    'ip' => '127.0.0.1',
+    'createdby' => 1,
+    'createdon' => $now,
+    'published' => 1,
+    'deleted' => 0,
+));
+if (!$cleanupReply->save()) {
+    $fail('cleanup reply fixture save failed');
+}
+$cleanupReplyId = (int)$cleanupReply->get('id');
+$replyFileName = 'comment-reply-orphan.txt';
+$replyFilePath = $cleanupReplyId . '/';
+$ticketsSource->createContainer($replyFilePath, '/');
+$check((bool)$ticketsSource->createObject($replyFilePath, $replyFileName, 'comment-reply-file'), 'cleanup reply file written to media source');
+$replyDiskPath = rtrim($modx->getOption('assets_path'), '/') . '/images/tickets/' . $replyFilePath . $replyFileName;
+$cleanupReplyFile = $modx->newObject('tickets\Model\TicketFile');
+$cleanupReplyFile->fromArray(array(
+    'class' => 'tickets\Model\TicketComment',
+    'parent' => $cleanupReplyId,
+    'source' => $ticketsSourceId,
+    'path' => $replyFilePath,
+    'file' => $replyFileName,
+    'name' => $replyFileName,
+    'createdon' => $now,
+    'createdby' => 1,
+    'deleted' => 0,
+    'rank' => 0,
+    'size' => 18,
+    'thumb' => '',
+    'type' => 'file',
+    'hash' => '',
+    'properties' => array(),
+    'url' => '',
+));
+$check((bool)$cleanupReplyFile->save(), 'cleanup reply file fixture saved');
+$cleanupReplyFileId = (int)$cleanupReplyFile->get('id');
 $cleanupTotal = $modx->getObject('tickets\Model\TicketTotal', array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket'));
 if (!$cleanupTotal) {
     $cleanupTotal = $modx->newObject('tickets\Model\TicketTotal');
@@ -631,17 +729,105 @@ $cleanupTicket = $modx->getObject('tickets\Model\Ticket', $cleanupTicketId);
 $sectionTotalBeforeRemove = $modx->getObject('tickets\Model\TicketTotal', array('id' => $sectionId, 'class' => 'tickets\Model\TicketsSection'));
 $childrenBeforeRemove = $sectionTotalBeforeRemove ? (int)$sectionTotalBeforeRemove->get('children') : 0;
 $check((bool)$cleanupTicket->remove(), 'Ticket::remove() succeeds for cleanup fixture');
-$cleanupTicketId = 0;
 $check(!$modx->getCount('tickets\Model\TicketThread', array('resource' => $cleanupTicketId)), 'Ticket remove deletes custom thread');
 $check(!$modx->getCount('tickets\Model\TicketVote', array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket')), 'Ticket remove deletes votes');
 $check(!$modx->getCount('tickets\Model\TicketStar', array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket')), 'Ticket remove deletes stars');
 $check(!$modx->getCount('tickets\Model\TicketView', array('parent' => $cleanupTicketId)), 'Ticket remove deletes views');
 $check(!$modx->getCount('tickets\Model\TicketFile', array('class' => 'tickets\Model\Ticket', 'parent' => $cleanupTicketId)), 'Ticket remove deletes file rows');
+$check(!$modx->getObject('tickets\Model\TicketComment', $cleanupCommentId), 'Ticket remove deletes cleanup comment');
+$check(!$modx->getObject('tickets\Model\TicketFile', $cleanupCommentFileId), 'Ticket remove deletes comment file rows');
+$check(!is_file($commentDiskPath), 'Ticket remove deletes comment file from media source');
+$check(!$modx->getObject('tickets\Model\TicketComment', $cleanupReplyId), 'Ticket remove deletes nested reply');
+$check(!$modx->getObject('tickets\Model\TicketFile', $cleanupReplyFileId), 'Ticket remove deletes nested reply file rows');
+$check(!is_file($replyDiskPath), 'Ticket remove deletes nested reply file from media source');
 $check(!$modx->getCount('tickets\Model\TicketAuthorAction', array('ticket' => $cleanupTicketId)), 'Ticket remove deletes author actions');
 $check(!$modx->getObject('tickets\Model\TicketTotal', array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket')), 'Ticket remove deletes ticket total');
 $sectionTotalAfter = $modx->getObject('tickets\Model\TicketTotal', array('id' => $sectionId, 'class' => 'tickets\Model\TicketsSection'));
 $childrenAfter = $sectionTotalAfter ? (int)$sectionTotalAfter->get('children') : 0;
 $check($childrenAfter === max(0, $childrenBeforeRemove - 1), 'Ticket remove decrements section children without going below zero');
+
+// #80: OnEmptyTrash must drop comment files on non-Ticket resources too.
+$plainResource = $modx->newObject('MODX\Revolution\modDocument');
+$plainResource->fromArray(array(
+    'pagetitle' => 'CleanupPlain' . bin2hex(random_bytes(3)),
+    'alias' => 'cleanup-plain-' . bin2hex(random_bytes(3)),
+    'published' => 1,
+    'parent' => 0,
+    'context_key' => 'web',
+    'content' => '',
+    'content_type' => 1,
+    'createdby' => 1,
+    'createdon' => $now,
+    'publishedon' => $now,
+    'hidemenu' => 1,
+    'deleted' => 0,
+));
+if (!$plainResource->save()) {
+    $fail('plain resource fixture save failed');
+}
+$plainResourceId = (int)$plainResource->get('id');
+$plainThread = $modx->newObject('tickets\Model\TicketThread');
+$plainThread->fromArray(array(
+    'name' => 'resource-' . $plainResourceId,
+    'resource' => $plainResourceId,
+    'createdby' => 1,
+    'createdon' => $now,
+    'deleted' => 0,
+    'closed' => 0,
+));
+if (!$plainThread->save()) {
+    $fail('plain thread fixture save failed');
+}
+$plainComment = $modx->newObject('tickets\Model\TicketComment');
+$plainComment->fromArray(array(
+    'thread' => (int)$plainThread->get('id'),
+    'parent' => 0,
+    'text' => 'CleanupPlainComment' . $plainResourceId,
+    'raw' => 'CleanupPlainComment' . $plainResourceId,
+    'name' => 'Mgr Admin',
+    'email' => 'admin@example.com',
+    'ip' => '127.0.0.1',
+    'createdby' => 1,
+    'createdon' => $now,
+    'published' => 1,
+    'deleted' => 0,
+));
+if (!$plainComment->save()) {
+    $fail('plain comment fixture save failed');
+}
+$plainCommentId = (int)$plainComment->get('id');
+$plainFileName = 'plain-comment-orphan.txt';
+$plainFilePath = $plainCommentId . '/';
+$ticketsSource->createContainer($plainFilePath, '/');
+$check((bool)$ticketsSource->createObject($plainFilePath, $plainFileName, 'plain-comment-file'), 'plain comment file written to media source');
+$plainDiskPath = rtrim($modx->getOption('assets_path'), '/') . '/images/tickets/' . $plainFilePath . $plainFileName;
+$plainCommentFile = $modx->newObject('tickets\Model\TicketFile');
+$plainCommentFile->fromArray(array(
+    'class' => 'tickets\Model\TicketComment',
+    'parent' => $plainCommentId,
+    'source' => $ticketsSourceId,
+    'path' => $plainFilePath,
+    'file' => $plainFileName,
+    'name' => $plainFileName,
+    'createdon' => $now,
+    'createdby' => 1,
+    'deleted' => 0,
+    'rank' => 0,
+    'size' => 18,
+    'thumb' => '',
+    'type' => 'file',
+    'hash' => '',
+    'properties' => array(),
+    'url' => '',
+));
+$check((bool)$plainCommentFile->save(), 'plain comment file fixture saved');
+$plainCommentFileId = (int)$plainCommentFile->get('id');
+$modx->invokeEvent('OnEmptyTrash', array('ids' => array($plainResourceId)));
+$check(!$modx->getObject('tickets\Model\TicketThread', (int)$plainThread->get('id')), 'OnEmptyTrash deletes thread on plain resource');
+$check(!$modx->getObject('tickets\Model\TicketComment', $plainCommentId), 'OnEmptyTrash deletes comment on plain resource');
+$check(!$modx->getObject('tickets\Model\TicketFile', $plainCommentFileId), 'OnEmptyTrash deletes comment file rows');
+$check(!is_file($plainDiskPath), 'OnEmptyTrash deletes comment file from media source');
+$plainResource->remove();
 
 if (!empty($failures)) {
     $errorLog = MODX_CORE_PATH . 'cache/logs/error.log';
