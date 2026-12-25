@@ -47,5 +47,8 @@ final class FrontendJsConcatTest extends TestCase
         ) {
             $this->assertStringContainsString($name, $js);
         }
+
+        $this->assertStringContainsString('CSS.escape', $js);
+        $this->assertStringNotContainsString("return '#' + String(id).replace(/^#/, '');", $js);
     }
 }
