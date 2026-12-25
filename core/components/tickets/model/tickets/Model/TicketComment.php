@@ -222,6 +222,18 @@ class TicketComment extends \xPDO\Om\xPDOSimpleObject
             $item->remove();
         }
 
+        // Permanent delete must drop comment files and their media.
+        // Soft-delete (deleted=1) does not call remove().
+        $commentClass = 'tickets\Model\TicketComment';
+        $files = $this->xpdo->getIterator('tickets\Model\TicketFile', array(
+            'class' => $commentClass,
+            'parent' => $this->get('id'),
+        ));
+        /** @var TicketFile $file */
+        foreach ($files as $file) {
+            $file->remove();
+        }
+
         /** @var TicketAuthor $profile */
         if ($profile = $this->xpdo->getObject('tickets\Model\TicketAuthor', $this->get('createdby'))) {
             $profile->removeAction('comment', $this->id, $this->get('createdby'));
