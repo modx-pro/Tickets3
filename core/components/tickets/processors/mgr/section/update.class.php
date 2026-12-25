@@ -2,10 +2,12 @@
 
 namespace Tickets\Processors\Mgr\Section;
 
-
+/**
+ * @phpstan-consistent-constructor
+ */
 class Update extends \MODX\Revolution\Processors\Resource\Update
 {
-    /** @var TicketsSection $object */
+    /** @var \tickets\Model\TicketsSection $object */
     public $object;
     public $classKey = 'tickets\Model\TicketsSection';
 
@@ -31,7 +33,8 @@ class Update extends \MODX\Revolution\Processors\Resource\Update
             return $this->modx->lexicon($this->objectType . '_err_ns');
         }
 
-        if (!$this->modx->getCount($this->classKey, array(
+        if (
+            !$this->modx->getCount($this->classKey, array(
                 'id' => $primaryKey,
                 'class_key' => $this->classKey,
             )) && $res = $this->modx->getObject('MODX\Revolution\modResource', array('id' => $primaryKey))
@@ -100,5 +103,4 @@ class Update extends \MODX\Revolution\Processors\Resource\Update
         $properties = array_merge($this->object->getProperties(), $properties);
         $this->setProperty('properties', $properties);
     }
-
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * HTTP-level smoke for the MODX 3 mgr UI increment (#262 Phase A
  * increment 7): logs into the manager over HTTP, renders the
@@ -206,7 +207,11 @@ list($code, $body) = $http('POST', $root . '/connectors/index.php', array(
 $decoded = json_decode($body, true);
 if (empty($decoded['success'])) {
     $cleanup();
-    $fail('manager login over HTTP failed (HTTP ' . $code . '): ' . substr(preg_replace('/\s+/', ' ', strip_tags((string)$body)), 0, 400));
+    $fail('manager login over HTTP failed (HTTP ' . $code . '): ' . substr(preg_replace(
+        '/\s+/',
+        ' ',
+        strip_tags((string)$body)
+    ), 0, 400));
 }
 echo "SMOKE3MU manager login ok\n";
 
@@ -214,7 +219,11 @@ echo "SMOKE3MU manager login ok\n";
 list($code, $html) = $http('GET', $root . '/manager/index.php?a=home&namespace=tickets');
 if ($code !== 200 || strpos($html, 'tickets-page-home') === false) {
     $cleanup();
-    $fail('tickets home controller did not render (HTTP ' . $code . '): ' . substr(preg_replace('/\s+/', ' ', strip_tags((string)$html)), 0, 400));
+    $fail('tickets home controller did not render (HTTP ' . $code . '): ' . substr(preg_replace(
+        '/\s+/',
+        ' ',
+        strip_tags((string)$html)
+    ), 0, 400));
 }
 echo "SMOKE3MU home controller rendered\n";
 
@@ -236,7 +245,11 @@ list($code, $body) = $http('POST', $root . '/assets/components/tickets/connector
 $decoded = json_decode($body, true);
 if (empty($decoded['success']) || !isset($decoded['object']['count'])) {
     $cleanup();
-    $fail('connector GetUnpublishedCount dispatch failed (HTTP ' . $code . '): ' . substr(preg_replace('/\s+/', ' ', strip_tags((string)$body)), 0, 400));
+    $fail('connector GetUnpublishedCount dispatch failed (HTTP ' . $code . '): ' . substr(preg_replace(
+        '/\s+/',
+        ' ',
+        strip_tags((string)$body)
+    ), 0, 400));
 }
 echo "SMOKE3MU connector dispatch ok\n";
 
@@ -251,7 +264,8 @@ list($code, $body) = $http('POST', $root . '/assets/components/tickets/connector
 ));
 if (strpos((string)$body, $sectionMarker) === false) {
     $cleanup();
-    $fail('connector Section GetList did not return seeded section (HTTP ' . $code . '): ' . substr(preg_replace('/\s+/', ' ', strip_tags((string)$body)), 0, 400));
+    $fail('connector Section GetList did not return seeded section (HTTP ' . $code . '): ' .
+        substr(preg_replace('/\s+/', ' ', strip_tags((string)$body)), 0, 400));
 }
 echo "SMOKE3MU connector section getlist ok\n";
 
@@ -280,7 +294,11 @@ foreach ($pages as $label => $page) {
     list($code, $html) = $http('GET', $page['url']);
     if ($code !== 200 || strpos($html, $page['marker']) === false) {
         $cleanup();
-        $fail("{$label} controller did not render (HTTP {$code}): " . substr(preg_replace('/\s+/', ' ', strip_tags((string)$html)), 0, 400));
+        $fail("{$label} controller did not render (HTTP {$code}): " . substr(preg_replace(
+            '/\s+/',
+            ' ',
+            strip_tags((string)$html)
+        ), 0, 400));
     }
     echo "SMOKE3MU {$label} controller rendered\n";
 }

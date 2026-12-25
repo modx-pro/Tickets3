@@ -16,7 +16,7 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
     public function initialize()
     {
         $parent = parent::initialize();
-        
+
         if ($this->getProperty('sort') == 'stars') {
             $dir = $this->getProperty('dir', 'DESC');
             $this->setProperty('sort', "stars_tickets {$dir}, stars_comments");
@@ -27,9 +27,9 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
 
 
     /**
-     * @param xPDOQuery $c
+     * @param \xPDO\Om\xPDOQuery $c
      *
-     * @return xPDOQuery
+     * @return \xPDO\Om\xPDOQuery
      */
     public function prepareQueryBeforeCount(\xPDO\Om\xPDOQuery $c)
     {
@@ -55,7 +55,7 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
 
 
     /**
-     * @param xPDOObject $object
+     * @param \xPDO\Om\xPDOObject $object
      *
      * @return array
      */
@@ -70,6 +70,4 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
 
         return $array;
     }
-
 }
-

@@ -97,7 +97,7 @@ class PropertiesParityTest extends TestCase
         // Execute the transport file against a capturing stub: it
         // only needs newObject()->fromArray() per setting.
         $captured = array();
-        $modx = new class($captured) {
+        $modx = new class ($captured) {
             /** @var array<int, array<string, mixed>> */
             private $captured;
 
@@ -108,21 +108,24 @@ class PropertiesParityTest extends TestCase
 
             public function newObject(string $class)
             {
+                unset($class);
                 $self = $this;
-                return new class($class, $self) {
-                    /** @var string */
-                    private $class;
+                return new class ($self) {
                     /** @var object */
                     private $owner;
 
-                    public function __construct(string $class, object $owner)
+                    public function __construct(object $owner)
                     {
-                        $this->class = $class;
                         $this->owner = $owner;
                     }
 
-                    public function fromArray(array $data, string $prefix = '', bool $prefixSplit = false, bool $preserve = false): void
-                    {
+                    public function fromArray(
+                        array $data,
+                        string $prefix = '',
+                        bool $prefixSplit = false,
+                        bool $preserve = false
+                    ): void {
+                        unset($prefix, $prefixSplit, $preserve);
                         $this->owner->capture($data);
                     }
                 };
@@ -180,25 +183,26 @@ class PropertiesParityTest extends TestCase
             public $objects = array();
         };
         $makeObject = function (string $class) use ($registry) {
-            return new class($class, $registry) {
-                /** @var string */
-                private $class;
-                /** @var object */
-                private $registry;
+            unset($class);
+
+            return new class ($registry) {
                 /** @var array<string, mixed> */
                 public $data = array();
                 /** @var array<int, object> */
                 public $many = array();
 
-                public function __construct(string $class, object $registry)
+                public function __construct(object $registry)
                 {
-                    $this->class = $class;
-                    $this->registry = $registry;
                     $registry->objects[] = $this;
                 }
 
-                public function fromArray(array $data, string $prefix = '', bool $prefixSplit = false, bool $preserve = false): void
-                {
+                public function fromArray(
+                    array $data,
+                    string $prefix = '',
+                    bool $prefixSplit = false,
+                    bool $preserve = false
+                ): void {
+                    unset($prefix, $prefixSplit, $preserve);
                     $this->data = $data;
                 }
 
@@ -208,7 +212,7 @@ class PropertiesParityTest extends TestCase
                 }
             };
         };
-        $modx = new class($makeObject) {
+        $modx = new class ($makeObject) {
             /** @var callable */
             private $makeObject;
 

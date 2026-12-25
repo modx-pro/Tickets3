@@ -1,6 +1,9 @@
 <?php
+
+/** @var \MODX\Revolution\modX $modx */
+
 /** @var array $scriptProperties */
-/** @var Tickets $Tickets */
+/** @var \Tickets\Tickets $Tickets */
 $Tickets = new \Tickets\Tickets($modx, $scriptProperties);
 $Tickets->initialize($modx->context->key, $scriptProperties);
 
@@ -13,12 +16,19 @@ $tplFormCreate = $modx->getOption('tplFormCreate', $scriptProperties, 'tpl.Ticke
 $tplFormUpdate = $modx->getOption('tplFormUpdate', $scriptProperties, 'tpl.Tickets.form.update');
 $tplFiles = $modx->getOption('tplFiles', $scriptProperties, 'tpl.Tickets.form.files');
 $tplFile = $Tickets->config['tplFile'] = $modx->getOption('tplFile', $scriptProperties, 'tpl.Tickets.form.file', true);
-$tplImage = $Tickets->config['tplImage'] = $modx->getOption('tplImage', $scriptProperties, 'tpl.Tickets.form.image',
-    true);
+$tplImage = $Tickets->config['tplImage'] = $modx->getOption(
+    'tplImage',
+    $scriptProperties,
+    'tpl.Tickets.form.image',
+    true
+);
 $allowDelete = $modx->getOption('allowDelete', $scriptProperties);
 if (empty($source)) {
-    $source = $Tickets->config['source'] = $modx->getOption('tickets.source_default', null,
-        $modx->getOption('default_media_source'));
+    $source = $Tickets->config['source'] = $modx->getOption(
+        'tickets.source_default',
+        null,
+        $modx->getOption('default_media_source')
+    );
 }
 $tid = !empty($_REQUEST['tid'])
     ? (int)$_REQUEST['tid']
@@ -31,8 +41,10 @@ $data = array();
 // Update of ticket
 if (!empty($tid)) {
     $tplWrapper = $tplFormUpdate;
-    /** @var Ticket $ticket */
-    if ($ticket = $modx->getObject('tickets\Model\Ticket', array('class_key' => 'tickets\Model\Ticket', 'id' => $tid))) {
+    /** @var Ticket|null $ticket */
+    $ticket = $modx->getObject('tickets\Model\Ticket', array('class_key' => 'tickets\Model\Ticket',
+        'id' => $tid));
+    if ($ticket) {
         if ($ticket->get('createdby') != $modx->user->id && !$modx->hasPermission('edit_document')) {
             return $modx->lexicon('ticket_err_wrong_user');
         }
@@ -134,8 +146,9 @@ if (!empty($allowFiles)) {
     $data['files'] = $Tickets->getChunk($tplFiles, array(
         'files' => $files,
     ));
-    /** @var \MODX\Revolution\Sources\modMediaSource $source */
-    if ($source = $modx->getObject('MODX\Revolution\Sources\modMediaSource', array('id' => $source))) {
+    /** @var \MODX\Revolution\Sources\modMediaSource|null $source */
+    $source = $modx->getObject('MODX\Revolution\Sources\modMediaSource', array('id' => $source));
+    if ($source) {
         $properties = $source->getPropertyList();
         $config = array(
             'size' => !empty($properties['maxUploadSize'])
@@ -151,8 +164,10 @@ if (!empty($allowFiles)) {
                 ? $properties['allowedFileTypes']
                 : 'jpg,jpeg,png,gif',
         );
-        $modx->regClientStartupScript('<script type="text/javascript">TicketsConfig.source=' . json_encode($config) . ';</script>',
-            true);
+        $modx->regClientStartupScript(
+            '<script type="text/javascript">TicketsConfig.source=' . json_encode($config) . ';</script>',
+            true
+        );
     }
     $modx->regClientScript($Tickets->config['jsUrl'] . 'web/lib/plupload/plupload.full.min.js');
     $modx->regClientScript($Tickets->config['jsUrl'] . 'web/files.js');
@@ -165,7 +180,10 @@ if (!empty($allowFiles)) {
 
 $output = $Tickets->getChunk($tplWrapper, $data);
 $key = \Tickets\Tickets::storeFormConfig($Tickets->config);
-$output = str_ireplace('</form>',
-    "\n<input type=\"hidden\" name=\"form_key\" value=\"{$key}\" class=\"disable-sisyphus\" />\n</form>", $output);
+$output = str_ireplace(
+    '</form>',
+    "\n<input type=\"hidden\" name=\"form_key\" value=\"{$key}\" class=\"disable-sisyphus\" />\n</form>",
+    $output
+);
 
 return $output;

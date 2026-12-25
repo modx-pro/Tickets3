@@ -70,8 +70,12 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
 
         $sortClassKey = $this->getSortClassKey();
         // Alias must be the short name, not the FQCN classKey.
-        $sortKey = $this->modx->getSelectColumns($sortClassKey, $this->getProperty('sortAlias', 'TicketsSection'), '',
-            array($this->getProperty('sort')));
+        $sortKey = $this->modx->getSelectColumns(
+            $sortClassKey,
+            $this->getProperty('sortAlias', 'TicketsSection'),
+            '',
+            array($this->getProperty('sort'))
+        );
         if (empty($sortKey)) {
             $sortKey = $this->getProperty('sort');
         }
@@ -89,9 +93,9 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
 
 
     /**
-     * @param xPDOQuery $c
+     * @param \xPDO\Om\xPDOQuery $c
      *
-     * @return xPDOQuery
+     * @return \xPDO\Om\xPDOQuery
      */
     public function prepareQueryBeforeCount(\xPDO\Om\xPDOQuery $c)
     {
@@ -124,10 +128,9 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
         $list = array();
         $list = $this->beforeIteration($list);
         $this->currentIndex = 0;
-        /** @var xPDOObject|modAccessibleObject $object */
         foreach ($data['results'] as $array) {
             $objectArray = $this->prepareResult($array);
-            if (!empty($objectArray) && is_array($objectArray)) {
+            if (!empty($objectArray)) {
                 $list[] = $objectArray;
                 $this->currentIndex++;
             }
@@ -146,8 +149,11 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
     public function prepareResult(array $resourceArray)
     {
         $resourceArray['parents'] = array();
-        $parents = $this->modx->getParentIds($resourceArray['id'], 2,
-            array('context' => $resourceArray['context_key']));
+        $parents = $this->modx->getParentIds(
+            $resourceArray['id'],
+            2,
+            array('context' => $resourceArray['context_key'])
+        );
         if ($parents[count($parents) - 1] == 0) {
             unset($parents[count($parents) - 1]);
         }
@@ -167,6 +173,4 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
 
         return $resourceArray;
     }
-
 }
-

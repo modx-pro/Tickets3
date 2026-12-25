@@ -1,6 +1,9 @@
 <?php
+
+/** @var \MODX\Revolution\modX $modx */
+
 /** @var array $scriptProperties */
-/** @var Tickets $Tickets */
+/** @var \Tickets\Tickets $Tickets */
 $Tickets = new \Tickets\Tickets($modx, $scriptProperties);
 
 if (!$Tickets->authenticated || empty($scriptProperties['createdby'])) {
@@ -16,7 +19,7 @@ if ($profile = $modx->getObject('tickets\Model\TicketAuthor', array('id' => $scr
     $properties = $profile->get('properties');
     if (!empty($properties['subscribers'])) {
         $found = array_search($modx->user->id, $properties['subscribers']);
-        $subscribed = ($found === false) ? 0:1;
+        $subscribed = ($found === false) ? 0 : 1;
     }
 }
 

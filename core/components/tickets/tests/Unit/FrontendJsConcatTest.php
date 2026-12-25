@@ -30,7 +30,8 @@ final class FrontendJsConcatTest extends TestCase
         $js = file_get_contents(dirname(__DIR__, 5) . '/assets/components/tickets/js/web/default.js');
         $this->assertNotFalse($js);
 
-        foreach (array(
+        foreach (
+            array(
             'Tickets.initialize',
             'Tickets.ticket',
             'Tickets.comment',
@@ -42,7 +43,8 @@ final class FrontendJsConcatTest extends TestCase
             'Tickets.Star',
             'Tickets.threadId',
             'Tickets.tpanel',
-        ) as $name) {
+            ) as $name
+        ) {
             $this->assertStringContainsString($name, $js);
         }
     }

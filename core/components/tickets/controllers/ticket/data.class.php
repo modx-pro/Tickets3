@@ -6,5 +6,6 @@ if (!class_exists('ResourceDataManagerController', false)) {
     require_once dirname(__DIR__, 4) . '/../manager/controllers/default/resource/data.class.php';
 }
 
-class TicketDataManagerController extends ResourceDataManagerController {
+class TicketDataManagerController extends ResourceDataManagerController
+{
 }

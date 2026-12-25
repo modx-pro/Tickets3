@@ -30,7 +30,10 @@ class Files
         if (!$user) {
             return false;
         }
-        if ($user->get('sudo') || $user->isMember('Administrator') || $this->tickets->modx->hasPermission('edit_document')) {
+        if (
+            $user->get('sudo') || $user->isMember('Administrator')
+            || $this->tickets->modx->hasPermission('edit_document')
+        ) {
             return true;
         }
 

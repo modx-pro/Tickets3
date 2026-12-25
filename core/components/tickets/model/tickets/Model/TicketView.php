@@ -1,4 +1,5 @@
 <?php
+
 namespace tickets\Model;
 
 use xPDO\xPDO;
@@ -11,8 +12,6 @@ use xPDO\xPDO;
  */
 class TicketView extends \xPDO\Om\xPDOObject
 {
-
-
     /**
      * @param null $cacheFlag
      *
@@ -25,20 +24,24 @@ class TicketView extends \xPDO\Om\xPDOObject
 
         if ($new) {
             if ($uid = $this->get('uid')) {
-                /** @var TicketAuthor $profile */
-                if ($profile = $this->xpdo->getObject('tickets\Model\TicketAuthor', $uid)) {
+                /** @var TicketAuthor|null $profile */
+                $profile = $this->xpdo->getObject('tickets\Model\TicketAuthor', $uid);
+                if ($profile) {
                     $profile->addAction('view', $this->get('parent'), $this->get('parent'), $this->get('uid'));
                 }
             } else {
-                /** @var Ticket $ticket */
-                if ($ticket = $this->xpdo->getObject('tickets\Model\Ticket', $this->get('parent'))) {
-                    /** @var TicketTotal $total */
-                    if ($total = $ticket->getOne('Total')) {
+                /** @var Ticket|null $ticket */
+                $ticket = $this->xpdo->getObject('tickets\Model\Ticket', $this->get('parent'));
+                if ($ticket) {
+                    /** @var TicketTotal|null $total */
+                    $total = $ticket->getOne('Total');
+                    if ($total) {
                         $total->set('views', $total->get('views') + 1);
                         $total->save();
                     }
-                    /** @var TicketsSection $section */
-                    if ($section = $ticket->getOne('Parent')) {
+                    /** @var TicketsSection|null $section */
+                    $section = $ticket->getOne('Parent');
+                    if ($section) {
                         if ($total = $section->getOne('Total')) {
                             $total->set('views', $total->get('views') + 1);
                             $total->save();
@@ -59,8 +62,9 @@ class TicketView extends \xPDO\Om\xPDOObject
      */
     public function remove(array $ancestors = array())
     {
-        /** @var TicketAuthor $profile */
-        if ($profile = $this->xpdo->getObject('tickets\Model\TicketAuthor', $this->get('uid'))) {
+        /** @var TicketAuthor|null $profile */
+        $profile = $this->xpdo->getObject('tickets\Model\TicketAuthor', $this->get('uid'));
+        if ($profile) {
             $profile->removeAction('view', $this->get('parent'), $this->get('uid'));
         }
 

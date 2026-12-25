@@ -49,12 +49,16 @@ $tmp = array(
 foreach ($tmp as $k => $v) {
     /** @var modEvent $event */
     $event = $modx->newObject('MODX\Revolution\modEvent');
-    $event->fromArray(array_merge(array(
+    $event->fromArray(
+        array_merge(array(
             'name' => $k,
             'service' => 6,
             'groupname' => PKG_NAME,
-        ), $v)
-        , '', true, true);
+        ), $v),
+        '',
+        true,
+        true
+    );
     $events[] = $event;
 }
 

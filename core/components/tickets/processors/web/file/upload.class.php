@@ -10,10 +10,10 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
     public $classKey = 'tickets\Model\TicketFile';
     public $languageTopics = array('tickets:default');
     public $permission = 'ticket_file_upload';
-    /** @var \MODX\Revolution\Sources\modMediaSource $mediaSource */
-    public $mediaSource;
-    /** @var \tickets\Model\Ticket $ticket */
-    protected $ticket = 0;
+    /** @var \MODX\Revolution\Sources\modMediaSource|null $mediaSource */
+    public $mediaSource = null;
+    /** @var \tickets\Model\Ticket|\tickets\Model\TicketComment|null $ticket */
+    protected $ticket = null;
     protected $class = 'tickets\Model\Ticket';
 
 
@@ -37,7 +37,7 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
         // (e.g. web-accessible) source.
         $sourceId = $this->resolveSourceId();
         if ($sourceId) {
-            /** @var \MODX\Revolution\Sources\modMediaSource $mediaSource */
+            /** @var \MODX\Revolution\Sources\modMediaSource|null $mediaSource */
             $mediaSource = $this->modx->getObject('MODX\\Revolution\\Sources\\modMediaSource', $sourceId);
             if ($mediaSource) {
                 $mediaSource->set('ctx', $this->modx->context->key);
@@ -74,9 +74,15 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
      *
      * @return bool
      */
+    /**
+     * @param \tickets\Model\Ticket|\tickets\Model\TicketComment $object
+     *
+     * @return bool
+     */
     protected function isAllowedOwner($object)
     {
-        if ($this->modx->user->get('sudo') || $this->modx->user->isMember('Administrator')
+        if (
+            $this->modx->user->get('sudo') || $this->modx->user->isMember('Administrator')
             || $this->modx->hasPermission('edit_document')
         ) {
             return true;
@@ -97,8 +103,11 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
             return (int)$Tickets->config['source'];
         }
 
-        return (int)$this->modx->getOption('tickets.source_default', null,
-            $this->modx->getOption('default_media_source'));
+        return (int)$this->modx->getOption(
+            'tickets.source_default',
+            null,
+            $this->modx->getOption('default_media_source')
+        );
     }
 
 
@@ -140,7 +149,8 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
         }
 
         $path = '0/';
-        $filename = !empty($properties['imageNameType']) && $properties['imageNameType'] == 'friendly' && $this->class == 'tickets\\Model\\Ticket'
+        $filename = !empty($properties['imageNameType']) && $properties['imageNameType'] == 'friendly'
+            && $this->class == 'tickets\\Model\\Ticket'
             ? $this->ticket->cleanAlias($data['name'])
             : $data['hash'] . '.' . $extension;
         if (strpos($filename, '.' . $extension) === false) {
@@ -201,7 +211,11 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
         $upload = false;
         try {
             if ($this->mediaSource instanceof \MODX\Revolution\Sources\modFileMediaSource) {
-                $upload = $this->mediaSource->createObject($uploaded_file->get('path'), $uploaded_file->get('file'), file_get_contents($data['tmp_name']));
+                $upload = $this->mediaSource->createObject(
+                    $uploaded_file->get('path'),
+                    $uploaded_file->get('file'),
+                    file_get_contents($data['tmp_name'])
+                );
             } else {
                 $data['name'] = $filename;
                 $upload = $this->mediaSource->uploadObjectsToContainer($uploaded_file->get('path'), array($data));
@@ -211,8 +225,10 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
         }
 
         if (!$upload) {
-            $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR,
-                '[Tickets] Could not save file: ' . print_r($this->mediaSource->getErrors(), 1));
+            $this->modx->log(
+                \MODX\Revolution\modX::LOG_LEVEL_ERROR,
+                '[Tickets] Could not save file: ' . print_r($this->mediaSource->getErrors(), true)
+            );
 
             return $this->failure($this->modx->lexicon('ticket_err_file_save'));
         }
@@ -233,11 +249,15 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
                 }
             }
             if (!$removed) {
-                $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR,
-                    '[Tickets] Could not remove unsaved upload at "' . $currentPath . '"');
+                $this->modx->log(
+                    \MODX\Revolution\modX::LOG_LEVEL_ERROR,
+                    '[Tickets] Could not remove unsaved upload at "' . $currentPath . '"'
+                );
             }
-            $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR,
-                '[Tickets] Could not save uploaded file row');
+            $this->modx->log(
+                \MODX\Revolution\modX::LOG_LEVEL_ERROR,
+                '[Tickets] Could not save uploaded file row'
+            );
 
             return $this->failure($this->modx->lexicon('ticket_err_file_save'));
         }
@@ -299,6 +319,4 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
 
         return false;
     }
-
 }
-

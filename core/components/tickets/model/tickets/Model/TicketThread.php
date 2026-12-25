@@ -1,4 +1,5 @@
 <?php
+
 namespace tickets\Model;
 
 use PDO;
@@ -12,8 +13,6 @@ use xPDO\xPDO;
  */
 class TicketThread extends \xPDO\Om\xPDOSimpleObject
 {
-
-
     /**
      * @return mixed
      */
@@ -28,7 +27,8 @@ class TicketThread extends \xPDO\Om\xPDOSimpleObject
      */
     public function updateLastComment()
     {
-        $q = $this->xpdo->newQuery('tickets\Model\TicketComment', array('thread' => $this->id, 'published' => 1, 'deleted' => 0));
+        $q = $this->xpdo->newQuery('tickets\Model\TicketComment', array('thread' => $this->id, 'published' => 1,
+            'deleted' => 0));
         $q->sortby('createdon', 'DESC');
         $q->limit(1);
         $q->select('id as comment_last, createdon as comment_time');
@@ -54,7 +54,8 @@ class TicketThread extends \xPDO\Om\xPDOSimpleObject
     public function updateCommentsCount()
     {
         $comments = 0;
-        $q = $this->xpdo->newQuery('tickets\Model\TicketComment', array('thread' => $this->id, 'published' => 1, 'deleted' => 0));
+        $q = $this->xpdo->newQuery('tickets\Model\TicketComment', array('thread' => $this->id, 'published' => 1,
+            'deleted' => 0));
         $q->select('COUNT(`id`)');
         if ($q->prepare() && $q->stmt->execute()) {
             $comments = $q->stmt->fetch(PDO::FETCH_COLUMN);
@@ -107,6 +108,7 @@ class TicketThread extends \xPDO\Om\xPDOSimpleObject
      *
      * @return bool
      */
+    // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps -- public TicketThread API
     public function Subscribe($uid = 0)
     {
         if (!$uid) {
@@ -160,7 +162,8 @@ class TicketThread extends \xPDO\Om\xPDOSimpleObject
      */
     public function remove(array $ancestors = array())
     {
-        $collection = $this->xpdo->getIterator('tickets\Model\TicketComment', array('thread' => $this->id, 'parent' => 0));
+        $collection = $this->xpdo->getIterator('tickets\Model\TicketComment', array('thread' => $this->id,
+            'parent' => 0));
         /** @var TicketComment $item */
         foreach ($collection as $item) {
             $item->remove();

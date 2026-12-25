@@ -11,9 +11,9 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
 
 
     /**
-     * @param xPDOQuery $c
+     * @param \xPDO\Om\xPDOQuery $c
      *
-     * @return xPDOQuery
+     * @return \xPDO\Om\xPDOQuery
      */
     public function prepareQueryBeforeCount(\xPDO\Om\xPDOQuery $c)
     {
@@ -27,7 +27,7 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
         $c->where(array(
             'class_key' => 'tickets\Model\Ticket',
         ));
-        if ($parent = $this->getProperty('parent', 0)) {
+        if ($this->getProperty('parent', 0)) {
             $c->where(array(
                 'parent' => $this->getProperty('parent'),
             ));
@@ -84,7 +84,7 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
 
 
     /**
-     * @param xPDOObject $object
+     * @param \xPDO\Om\xPDOObject $object
      *
      * @return array
      */
@@ -189,6 +189,4 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
 
         return $array;
     }
-
 }
-

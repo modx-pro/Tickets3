@@ -62,7 +62,7 @@ final class MailServiceTest extends TestCase
 
             public function newObject($class, $fields = array())
             {
-                $this->lastQueue = new class($fields) {
+                $this->lastQueue = new class ($fields) {
                     /** @var array<string, mixed> */
                     public $fields;
                     public $saved = 0;
@@ -82,6 +82,7 @@ final class MailServiceTest extends TestCase
                         return true;
                     }
 
+                    // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps -- overrides TicketQueue::Send
                     public function Send()
                     {
                         return false;
@@ -201,7 +202,7 @@ final class MailServiceTest extends TestCase
 
             public function newQuery($class, $criteria = null)
             {
-                $query = new class($class) {
+                $query = new class ($class) {
                     /** @var string */
                     private $class;
                     /** @var object */
@@ -211,7 +212,7 @@ final class MailServiceTest extends TestCase
                     {
                         $this->class = (string)$class;
                         $className = $this->class;
-                        $this->stmt = new class($className) {
+                        $this->stmt = new class ($className) {
                             /** @var string */
                             private $class;
 
@@ -227,6 +228,7 @@ final class MailServiceTest extends TestCase
 
                             public function fetch($mode = null)
                             {
+                                unset($mode);
                                 if (strpos($this->class, 'TicketThread') !== false) {
                                     return array(
                                         'uid' => 9,
@@ -243,16 +245,22 @@ final class MailServiceTest extends TestCase
 
                     public function leftJoin($class, $alias = '', $conditions = '')
                     {
+                        unset($class, $alias, $conditions);
+
                         return $this;
                     }
 
                     public function select($columns)
                     {
+                        unset($columns);
+
                         return $this;
                     }
 
                     public function where($conditions)
                     {
+                        unset($conditions);
+
                         return $this;
                     }
 
@@ -268,7 +276,7 @@ final class MailServiceTest extends TestCase
             public function newObject($class, $fields = array())
             {
                 $this->created++;
-                $this->lastQueue = new class($fields) {
+                $this->lastQueue = new class ($fields) {
                     /** @var array<string, mixed> */
                     public $fields;
 
@@ -285,6 +293,7 @@ final class MailServiceTest extends TestCase
                         return true;
                     }
 
+                    // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps -- overrides TicketQueue::Send
                     public function Send()
                     {
                         return true;
@@ -303,7 +312,7 @@ final class MailServiceTest extends TestCase
      */
     private function ticketsWithChunk($modx)
     {
-        $tickets = new class($modx) extends Tickets {
+        $tickets = new class ($modx) extends Tickets {
             public function getChunk($name, array $properties = array(), $fastMode = false)
             {
                 return 'chunk:' . $name;

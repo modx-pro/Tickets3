@@ -1,4 +1,5 @@
 <?php
+
 namespace tickets\Model;
 
 use PDO;
@@ -12,8 +13,6 @@ use xPDO\xPDO;
  */
 class TicketVote extends \xPDO\Om\xPDOObject
 {
-
-
     /**
      * Removes votes cast outside the voting window of their section and
      * repairs the aggregates they contributed to (ticket/section totals,
@@ -29,14 +28,16 @@ class TicketVote extends \xPDO\Om\xPDOObject
         $affectedComments = array();
         $affectedTickets = array();
 
-        $sections = $xpdo->getIterator('tickets\\Model\\TicketsSection',
-            array('class_key' => 'tickets\\Model\\TicketsSection'));
+        $sections = $xpdo->getIterator(
+            'tickets\\Model\\TicketsSection',
+            array('class_key' => 'tickets\\Model\\TicketsSection')
+        );
         /** @var TicketsSection $section */
         foreach ($sections as $section) {
             $ratings = $section->getProperties('ratings');
             $sectionId = (int)$section->get('id');
             if (isset($ratings['days_ticket_vote']) && $ratings['days_ticket_vote'] !== '') {
-                $removed += self::_removeExpiredVotes(
+                $removed += self::removeExpiredVotes(
                     $xpdo,
                     'tickets\\Model\\Ticket',
                     'Ticket',
@@ -48,7 +49,7 @@ class TicketVote extends \xPDO\Om\xPDOObject
                 );
             }
             if (isset($ratings['days_comment_vote']) && $ratings['days_comment_vote'] !== '') {
-                $removed += self::_removeExpiredVotes(
+                $removed += self::removeExpiredVotes(
                     $xpdo,
                     'tickets\\Model\\TicketComment',
                     'Comment',
@@ -68,8 +69,11 @@ class TicketVote extends \xPDO\Om\xPDOObject
         // Recompute from the source data: repairs totals of legacy
         // votes that have no author action left to remove.
         foreach (array_unique($affectedTickets) as $ticketId) {
-            if ($total = $xpdo->getObject('tickets\\Model\\TicketTotal',
-                array('id' => $ticketId, 'class' => 'tickets\\Model\\Ticket'))
+            if (
+                $total = $xpdo->getObject(
+                    'tickets\\Model\\TicketTotal',
+                    array('id' => $ticketId, 'class' => 'tickets\\Model\\Ticket')
+                )
             ) {
                 $total->fetchValues();
                 $total->save();
@@ -92,15 +96,26 @@ class TicketVote extends \xPDO\Om\xPDOObject
      *
      * @return int
      */
-    protected static function _removeExpiredVotes(xPDO $xpdo, $class, $alias, $createdonSql, $sectionId, $max, array &$affectedComments = array(), array &$affectedTickets = array())
-    {
+    protected static function removeExpiredVotes(
+        xPDO $xpdo,
+        $class,
+        $alias,
+        $createdonSql,
+        $sectionId,
+        $max,
+        array &$affectedComments = array(),
+        array &$affectedTickets = array()
+    ) {
         $removed = 0;
         $q = $xpdo->newQuery('tickets\\Model\\TicketVote');
         $q->innerJoin($class, $alias, $alias . '.id = TicketVote.id');
         if ($class === 'tickets\\Model\\TicketComment') {
             $q->innerJoin('tickets\\Model\\TicketThread', 'Thread', 'Thread.id = ' . $alias . '.thread');
-            $q->innerJoin('tickets\\Model\\Ticket', 'Ticket',
-                'Ticket.id = Thread.resource AND Ticket.class_key = "tickets\\\\Model\\\\Ticket"');
+            $q->innerJoin(
+                'tickets\\Model\\Ticket',
+                'Ticket',
+                'Ticket.id = Thread.resource AND Ticket.class_key = "tickets\\\\Model\\\\Ticket"'
+            );
         }
         $q->where(array(
             'TicketVote.class' => $class,
@@ -118,8 +133,9 @@ class TicketVote extends \xPDO\Om\xPDOObject
             // keep the cursor open while deleting.
             $rows = $q->stmt->fetchAll(PDO::FETCH_ASSOC);
             foreach ($rows as $row) {
-                /** @var TicketVote $vote */
-                if ($vote = $xpdo->getObject('tickets\\Model\\TicketVote', $row)) {
+                /** @var TicketVote|null $vote */
+                $vote = $xpdo->getObject('tickets\\Model\\TicketVote', $row);
+                if ($vote) {
                     if ($class === 'tickets\\Model\\TicketComment') {
                         $affectedComments[] = (int)$row['id'];
                     } else {
@@ -151,10 +167,12 @@ class TicketVote extends \xPDO\Om\xPDOObject
             $ticket_id = 0;
             if ($class == 'tickets\Model\TicketComment') {
                 $type = 'vote_comment';
-                /** @var TicketComment $comment */
-                if ($comment = $this->xpdo->getObject('tickets\Model\TicketComment', $this->id)) {
-                    /** @var TicketThread $comment */
-                    if ($thread = $comment->getOne('Thread')) {
+                /** @var TicketComment|null $comment */
+                $comment = $this->xpdo->getObject('tickets\Model\TicketComment', $this->id);
+                if ($comment) {
+                    /** @var TicketThread|null $thread */
+                    $thread = $comment->getOne('Thread');
+                    if ($thread) {
                         $ticket_id = $thread->get('resource');
                     }
                 }
@@ -164,8 +182,9 @@ class TicketVote extends \xPDO\Om\xPDOObject
             }
             if (!empty($type) && !empty($ticket_id)) {
                 $multiplier = $this->get('value');
-                /** @var TicketAuthor $profile */
-                if ($profile = $this->xpdo->getObject('tickets\Model\TicketAuthor', $this->get('owner'))) {
+                /** @var TicketAuthor|null $profile */
+                $profile = $this->xpdo->getObject('tickets\Model\TicketAuthor', $this->get('owner'));
+                if ($profile) {
                     $profile->addAction($type, $this->id, $ticket_id, $this->get('createdby'), $multiplier);
                 }
             }
@@ -190,8 +209,9 @@ class TicketVote extends \xPDO\Om\xPDOObject
             $type = 'vote_ticket';
         }
         if (!empty($type)) {
-            /** @var TicketAuthor $profile */
-            if ($profile = $this->xpdo->getObject('tickets\Model\TicketAuthor', $this->get('owner'))) {
+            /** @var TicketAuthor|null $profile */
+            $profile = $this->xpdo->getObject('tickets\Model\TicketAuthor', $this->get('owner'));
+            if ($profile) {
                 $profile->removeAction($type, $this->id, $this->get('createdby'));
             }
         }

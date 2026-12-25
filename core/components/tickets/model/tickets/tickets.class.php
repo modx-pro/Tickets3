@@ -5,16 +5,6 @@ namespace Tickets;
 use MODX\Revolution\modManagerController;
 use MODX\Revolution\modX;
 use ModxPro\PdoTools\Fetch;
-use tickets\Model\Ticket;
-use tickets\Model\TicketsSection;
-use tickets\Model\TicketComment;
-use tickets\Model\TicketFile;
-use tickets\Model\TicketAuthor;
-use tickets\Model\TicketAuthorAction;
-use tickets\Model\TicketStar;
-use tickets\Model\TicketVote;
-use tickets\Model\TicketView;
-use tickets\Model\TicketTotal;
 
 require_once __DIR__ . '/Service/Files.php';
 require_once __DIR__ . '/Service/Jevix.php';
@@ -26,14 +16,14 @@ class Tickets
 {
     /** @var modX $modx */
     public $modx;
-    /** @var pdoFetch $pdoTools */
+    /** @var \ModxPro\PdoTools\Fetch|null $pdoTools */
     public $pdoTools;
 
     /**
      * Request fields that are service data, never custom comment
      * properties (comment create/update, preview).
      */
-    const COMMENT_SERVICE_KEYS = array(
+    public const COMMENT_SERVICE_KEYS = array(
         'action',
         'csrf_token',
         'form_key',
@@ -64,16 +54,25 @@ class Tickets
      * @param modX $modx
      * @param array $config
      */
-    function __construct(modX &$modx, array $config = array())
+    public function __construct(modX &$modx, array $config = array())
     {
         $this->modx =& $modx;
 
-        $corePath = $this->modx->getOption('tickets.core_path', $config,
-            $this->modx->getOption('core_path') . 'components/tickets/');
-        $assetsPath = $this->modx->getOption('tickets.assets_path', $config,
-            $this->modx->getOption('assets_path') . 'components/tickets/');
-        $assetsUrl = $this->modx->getOption('tickets.assets_url', $config,
-            $this->modx->getOption('assets_url') . 'components/tickets/');
+        $corePath = $this->modx->getOption(
+            'tickets.core_path',
+            $config,
+            $this->modx->getOption('core_path') . 'components/tickets/'
+        );
+        $assetsPath = $this->modx->getOption(
+            'tickets.assets_path',
+            $config,
+            $this->modx->getOption('assets_path') . 'components/tickets/'
+        );
+        $assetsUrl = $this->modx->getOption(
+            'tickets.assets_url',
+            $config,
+            $this->modx->getOption('assets_url') . 'components/tickets/'
+        );
         $actionUrl = $this->modx->getOption('tickets.action_url', $config, $assetsUrl . 'action.php');
         $connectorUrl = $assetsUrl . 'connector.php';
 
@@ -175,11 +174,19 @@ class Tickets
                     'file_select' => $this->modx->lexicon('ticket_file_select'),
                 ),
             );
-            $this->modx->regClientStartupScript('<script type="text/javascript">if (typeof TicketsConfig == "undefined")  {TicketsConfig=' . json_encode($config_js) . ';} else {MergeConfig=' . json_encode($config_js) . '; for (var attrname in MergeConfig) { TicketsConfig[attrname] = MergeConfig[attrname]; }}</script>',
-                true);
+            $this->modx->regClientStartupScript(
+                '<script type="text/javascript">if (typeof TicketsConfig == "undefined")  {TicketsConfig='
+                    . json_encode($config_js) . ';} else {MergeConfig=' . json_encode($config_js) . '; for (var '
+                        . 'attrname in MergeConfig) { TicketsConfig[attrname] = MergeConfig[attrname]; }}</script>',
+                true
+            );
             if ($config_js['enable_editor']) {
-                $this->modx->regClientStartupScript('<script type="text/javascript">TicketsConfig.editor={ticket: ' . $this->modx->getOption('tickets.editor_config.ticket') . ',comment: ' . $this->modx->getOption('tickets.editor_config.comment') . '};</script>',
-                    true);
+                $this->modx->regClientStartupScript(
+                    '<script type="text/javascript">TicketsConfig.editor={ticket: '
+                        . $this->modx->getOption('tickets.editor_config.ticket') . ',comment: '
+                            . $this->modx->getOption('tickets.editor_config.comment') . '};</script>',
+                    true
+                );
                 $this->modx->regClientScript($this->config['jsUrl'] . 'web/editor/tickets-editor.js');
                 $this->modx->regClientCSS($this->config['jsUrl'] . 'web/editor/editor.css');
             }
@@ -237,7 +244,7 @@ class Tickets
      * @param string $action Path to processor
      * @param array $data Data to be transmitted to the processor
      *
-     * @return mixed The result of the processor
+     * @return \MODX\Revolution\Processors\ProcessorResponse|false
      */
     public function runProcessor($action = '', $data = array())
     {
@@ -255,8 +262,15 @@ class Tickets
         // State-changing web processors require POST whenever this is
         // an actual HTTP request (CSRF via GET, #241). Internal/CLI
         // calls without REQUEST_METHOD are unaffected.
-        $readOnlyWebActions = array('Tickets\\Processors\\Web\\Comment\\Get', 'Tickets\\Processors\\Web\\Thread\\Get', 'Tickets\\Processors\\Web\\Section\\GetList', 'Tickets\\Processors\\Web\\Ticket\\GetList', 'web/thread/get', 'web/section/getlist', 'web/ticket/getlist');
-        if ((strpos($action, 'web/') === 0 || strpos($action, 'Tickets\\Processors\\Web\\') === 0) && !in_array($action, $readOnlyWebActions, true)
+        $readOnlyWebActions = array('Tickets\\Processors\\Web\\Comment\\Get', 'Tickets\\Processors\\Web\\Thread\\Get',
+            'Tickets\\Processors\\Web\\Section\\GetList', 'Tickets\\Processors\\Web\\Ticket\\GetList', 'web/thread/get',
+                'web/section/getlist', 'web/ticket/getlist');
+        if (
+            (strpos($action, 'web/') === 0 || strpos($action, 'Tickets\\Processors\\Web\\') === 0) && !in_array(
+                $action,
+                $readOnlyWebActions,
+                true
+            )
             && isset($_SERVER['REQUEST_METHOD']) && strtoupper($_SERVER['REQUEST_METHOD']) !== 'POST'
         ) {
             return new \MODX\Revolution\Processors\ProcessorResponse($this->modx, array(
@@ -372,9 +386,6 @@ class Tickets
         while (count($_SESSION['TicketForm']) > $max) {
             reset($_SESSION['TicketForm']);
             $oldest = key($_SESSION['TicketForm']);
-            if ($oldest === null) {
-                break;
-            }
             unset($_SESSION['TicketForm'][$oldest]);
         }
 
@@ -419,7 +430,7 @@ class Tickets
      * Delete/unDelete ticket through processor and redirect to link
      *
      * @param array $data id, redirect
-     * @param array $restore bool
+     * @param bool $restore
      *
      * @return array
      */
@@ -538,7 +549,6 @@ class Tickets
     /**
      * Returns TicketFile for TicketComment current author
      *
-     * @param array $data
      * @param int $tid
      *
      * @return string
@@ -569,8 +579,9 @@ class Tickets
      * @param string $setName Name of property set for get parameters from
      * @param boolean $replaceTags Replace MODX tags?
      *
-     * @return string
+     * @return string|false
      */
+    // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps -- public Tickets API
     public function Jevix($text = null, $setName = 'tickets\Model\Ticket', $replaceTags = true)
     {
         return $this->jevixSanitizer()->sanitize($text, $setName, $replaceTags);
@@ -628,7 +639,8 @@ class Tickets
         if (!empty($this->prepareCommentCustom)) {
             return eval($this->prepareCommentCustom);
         } else {
-            $data['gravatar'] = $this->config['gravatarUrl'] . md5(strtolower($data['email'])) . '?s=' . $this->config['gravatarSize'] . '&d=' . $this->config['gravatarIcon'];
+            $data['gravatar'] = $this->config['gravatarUrl'] . md5(strtolower($data['email'])) . '?s='
+                . $this->config['gravatarSize'] . '&d=' . $this->config['gravatarIcon'];
             $data['avatar'] = !empty($data['photo'])
                 ? $data['photo']
                 : $data['gravatar'];
@@ -659,6 +671,7 @@ class Tickets
      */
     public function decorateVoteStar(array $data, $target = 'ticket')
     {
+        unset($target);
         $canVote = !empty($data['can_vote']);
         $cantVote = !empty($data['cant_vote']);
         $data['vote_class'] = $canVote ? ' vote--active' : ($cantVote ? ' vote--inactive' : '');
@@ -671,8 +684,10 @@ class Tickets
         $data['star_button'] = '';
         if (!empty($data['can_star'])) {
             $stared = !empty($data['stared']);
-            $data['star_button'] = '<button type="button" class="star__button star__button--' . ($stared ? 'stared' : 'unstared')
-                . '" data-action="star" data-state="' . ($stared ? 'stared' : 'unstared') . '" data-id="' . (int)($data['id'] ?? 0)
+            $data['star_button'] = '<button type="button" class="star__button star__button--'
+                . ($stared ? 'stared' : 'unstared')
+                . '" data-action="star" data-state="' . ($stared ? 'stared' : 'unstared') . '" data-id="'
+                    . (int)($data['id'] ?? 0)
                 . '" aria-label="' . htmlspecialchars($this->modx->lexicon('ticket_author_stars'), ENT_QUOTES, 'UTF-8')
                 . '"><i class="glyphicon glyphicon-star"></i></button>';
         }
@@ -684,8 +699,14 @@ class Tickets
             . ' ↓' . (int)($data['rating_minus'] ?? 0);
         $data['vote_title'] = $ratingTitle;
         if ($canVote) {
-            $data['vote_middle'] = '<button type="button" class="vote__button vote__button--refrain" data-action="vote" data-value="0" data-id="'
-                . (int)($data['id'] ?? 0) . '" title="' . htmlspecialchars($this->modx->lexicon('ticket_refrain'), ENT_QUOTES, 'UTF-8')
+            $data['vote_middle'] =
+                '<button type="button" class="vote__button vote__button--refrain" data-action="vote" data-value="0" '
+                    . 'data-id="'
+                . (int)($data['id'] ?? 0) . '" title="' . htmlspecialchars(
+                    $this->modx->lexicon('ticket_refrain'),
+                    ENT_QUOTES,
+                    'UTF-8'
+                )
                 . '" aria-label="' . htmlspecialchars($this->modx->lexicon('ticket_refrain'), ENT_QUOTES, 'UTF-8')
                 . '"><i class="glyphicon glyphicon-minus"></i></button>';
         } else {
@@ -714,8 +735,8 @@ class Tickets
     /**
      * Method for transform array to placeholders
      *
-     * @var array $array With keys and values
-     * @var string $prefix Prefix for array keys
+     * @param array $array With keys and values
+     * @param string $prefix Prefix for array keys
      *
      * @return array $array Two nested arrays with placeholders and values
      */
@@ -853,7 +874,7 @@ class Tickets
      */
     public function loadPdoTools()
     {
-        if (!is_object($this->pdoTools) || !($this->pdoTools instanceof Fetch)) {
+        if (!is_object($this->pdoTools)) {
             $this->pdoTools = $this->modx->getService('pdoFetch');
             $this->pdoTools->setConfig($this->config);
         }
@@ -866,7 +887,8 @@ class Tickets
      * Process and return the output from a Chunk by name.
      *
      * @param string $name The name of the chunk.
-     * @param array $properties An associative array of properties to process the Chunk with, treated as placeholders within the scope of the Element.
+     * @param array $properties An associative array of properties to process the Chunk with, treated as placeholders
+     * within the scope of the Element.
      * @param boolean $fastMode If false, all MODX tags in chunk will be processed.
      *
      * @return string The processed output of the Chunk.
@@ -886,7 +908,9 @@ class Tickets
 
     /**
      * Formats date to "10 minutes ago" or "Yesterday in 22:10"
-     * This algorithm taken from https://github.com/livestreet/livestreet/blob/7a6039b21c326acf03c956772325e1398801c5fe/engine/modules/viewer/plugs/function.date_format.php
+     * This algorithm taken from
+     * https://github.com/livestreet/livestreet/blob/7a6039b21c326acf03c956772325e1398801c5fe/engine/modules/viewer/plug
+     * s/function.date_format.php
      *
      * @param string $date Timestamp to format
      * @param string $dateFormat
@@ -914,8 +938,10 @@ class Tickets
             $minutes = round(($delta) / 60);
             if ($minutes < $this->config['dateMinutes']) {
                 if ($minutes > 0) {
-                    return $this->declension($minutes,
-                        $this->modx->lexicon('ticket_date_minutes_back', array('minutes' => $minutes)));
+                    return $this->declension(
+                        (int) $minutes,
+                        $this->modx->lexicon('ticket_date_minutes_back', array('minutes' => $minutes))
+                    );
                 } else {
                     return $this->modx->lexicon('ticket_date_minutes_back_less');
                 }
@@ -926,8 +952,10 @@ class Tickets
             $hours = round(($delta) / 3600);
             if ($hours < $this->config['dateHours']) {
                 if ($hours > 0) {
-                    return $this->declension($hours,
-                        $this->modx->lexicon('ticket_date_hours_back', array('hours' => $hours)));
+                    return $this->declension(
+                        (int) $hours,
+                        $this->modx->lexicon('ticket_date_hours_back', array('hours' => $hours))
+                    );
                 } else {
                     return $this->modx->lexicon('ticket_date_hours_back_less');
                 }
@@ -939,10 +967,10 @@ class Tickets
                 case date('Y-m-d'):
                     $day = $this->modx->lexicon('ticket_date_today');
                     break;
-                case date('Y-m-d', mktime(0, 0, 0, date('m'), date('d') - 1, date('Y'))):
+                case date('Y-m-d', mktime(0, 0, 0, (int) date('m'), (int) date('d') - 1, (int) date('Y'))):
                     $day = $this->modx->lexicon('ticket_date_yesterday');
                     break;
-                case date('Y-m-d', mktime(0, 0, 0, date('m'), date('d') + 1, date('Y'))):
+                case date('Y-m-d', mktime(0, 0, 0, (int) date('m'), (int) date('d') + 1, (int) date('Y'))):
                     $day = $this->modx->lexicon('ticket_date_tomorrow');
                     break;
                 default:
@@ -967,7 +995,9 @@ class Tickets
 
     /**
      * Declension of words
-     * This algorithm taken from https://github.com/livestreet/livestreet/blob/eca10c0186c8174b774a2125d8af3760e1c34825/engine/modules/viewer/plugs/modifier.declension.php
+     * This algorithm taken from
+     * https://github.com/livestreet/livestreet/blob/eca10c0186c8174b774a2125d8af3760e1c34825/engine/modules/viewer/plug
+     * s/modifier.declension.php
      *
      * @param int $count
      * @param string $forms
@@ -1019,7 +1049,6 @@ class Tickets
         }
 
         return $text;
-
     }
 
 

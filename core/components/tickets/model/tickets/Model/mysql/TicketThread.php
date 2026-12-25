@@ -1,39 +1,39 @@
 <?php
+
 namespace tickets\Model\mysql;
 
 use xPDO\xPDO;
 
 class TicketThread extends \tickets\Model\TicketThread
 {
-
     public static $metaMap = array (
         'package' => 'tickets\\Model',
         'version' => '3.0',
         'table' => 'tickets_threads',
         'extends' => 'xPDO\\Om\\xPDOSimpleObject',
-        'tableMeta' => 
+        'tableMeta' =>
         array (
             'engine' => 'InnoDB',
         ),
-        'fields' => 
+        'fields' =>
         array (
             'resource' => 0,
             'name' => '',
             'subscribers' => '',
-            'createdon' => NULL,
+            'createdon' => null,
             'createdby' => 0,
             'closed' => 0,
             'deleted' => 0,
-            'deletedon' => NULL,
+            'deletedon' => null,
             'deletedby' => 0,
             'comment_last' => 0,
-            'comment_time' => NULL,
+            'comment_time' => null,
             'comments' => 0,
-            'properties' => NULL,
+            'properties' => null,
         ),
-        'fieldMeta' => 
+        'fieldMeta' =>
         array (
-            'resource' => 
+            'resource' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -42,7 +42,7 @@ class TicketThread extends \tickets\Model\TicketThread
                 'null' => false,
                 'default' => 0,
             ),
-            'name' => 
+            'name' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '191',
@@ -50,20 +50,20 @@ class TicketThread extends \tickets\Model\TicketThread
                 'null' => false,
                 'default' => '',
             ),
-            'subscribers' => 
+            'subscribers' =>
             array (
                 'dbtype' => 'text',
                 'phptype' => 'json',
                 'null' => false,
                 'default' => '',
             ),
-            'createdon' => 
+            'createdon' =>
             array (
                 'dbtype' => 'datetime',
                 'phptype' => 'datetime',
                 'null' => true,
             ),
-            'createdby' => 
+            'createdby' =>
             array (
                 'dbtype' => 'integer',
                 'precision' => '10',
@@ -72,7 +72,7 @@ class TicketThread extends \tickets\Model\TicketThread
                 'null' => false,
                 'default' => 0,
             ),
-            'closed' => 
+            'closed' =>
             array (
                 'dbtype' => 'tinyint',
                 'precision' => '1',
@@ -81,7 +81,7 @@ class TicketThread extends \tickets\Model\TicketThread
                 'null' => false,
                 'default' => 0,
             ),
-            'deleted' => 
+            'deleted' =>
             array (
                 'dbtype' => 'tinyint',
                 'precision' => '1',
@@ -90,13 +90,13 @@ class TicketThread extends \tickets\Model\TicketThread
                 'null' => false,
                 'default' => 0,
             ),
-            'deletedon' => 
+            'deletedon' =>
             array (
                 'dbtype' => 'datetime',
                 'phptype' => 'datetime',
                 'null' => true,
             ),
-            'deletedby' => 
+            'deletedby' =>
             array (
                 'dbtype' => 'integer',
                 'precision' => '10',
@@ -105,7 +105,7 @@ class TicketThread extends \tickets\Model\TicketThread
                 'null' => false,
                 'default' => 0,
             ),
-            'comment_last' => 
+            'comment_last' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -114,14 +114,14 @@ class TicketThread extends \tickets\Model\TicketThread
                 'null' => false,
                 'default' => 0,
             ),
-            'comment_time' => 
+            'comment_time' =>
             array (
                 'dbtype' => 'datetime',
                 'phptype' => 'datetime',
                 'null' => true,
                 'index' => 'index',
             ),
-            'comments' => 
+            'comments' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -130,24 +130,24 @@ class TicketThread extends \tickets\Model\TicketThread
                 'null' => true,
                 'default' => 0,
             ),
-            'properties' => 
+            'properties' =>
             array (
                 'dbtype' => 'text',
                 'phptype' => 'json',
                 'null' => true,
             ),
         ),
-        'indexes' => 
+        'indexes' =>
         array (
-            'name' => 
+            'name' =>
             array (
                 'alias' => 'name',
                 'primary' => false,
                 'unique' => true,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'name' => 
+                    'name' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -155,15 +155,15 @@ class TicketThread extends \tickets\Model\TicketThread
                     ),
                 ),
             ),
-            'resource' => 
+            'resource' =>
             array (
                 'alias' => 'resource',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'resource' => 
+                    'resource' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -171,15 +171,15 @@ class TicketThread extends \tickets\Model\TicketThread
                     ),
                 ),
             ),
-            'comment_last' => 
+            'comment_last' =>
             array (
                 'alias' => 'comment_last',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'comment_last' => 
+                    'comment_last' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -187,15 +187,15 @@ class TicketThread extends \tickets\Model\TicketThread
                     ),
                 ),
             ),
-            'comment_time' => 
+            'comment_time' =>
             array (
                 'alias' => 'comment_time',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'comment_time' => 
+                    'comment_time' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -203,15 +203,15 @@ class TicketThread extends \tickets\Model\TicketThread
                     ),
                 ),
             ),
-            'comments' => 
+            'comments' =>
             array (
                 'alias' => 'comments',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'comments' => 
+                    'comments' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -219,15 +219,15 @@ class TicketThread extends \tickets\Model\TicketThread
                     ),
                 ),
             ),
-            'closed' => 
+            'closed' =>
             array (
                 'alias' => 'closed',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'closed' => 
+                    'closed' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -236,9 +236,9 @@ class TicketThread extends \tickets\Model\TicketThread
                 ),
             ),
         ),
-        'composites' => 
+        'composites' =>
         array (
-            'Comments' => 
+            'Comments' =>
             array (
                 'class' => 'tickets\\Model\\TicketComment',
                 'local' => 'id',
@@ -246,7 +246,7 @@ class TicketThread extends \tickets\Model\TicketThread
                 'cardinality' => 'many',
                 'owner' => 'local',
             ),
-            'Total' => 
+            'Total' =>
             array (
                 'class' => 'tickets\\Model\\TicketTotal',
                 'local' => 'id',
@@ -255,9 +255,9 @@ class TicketThread extends \tickets\Model\TicketThread
                 'owner' => 'local',
             ),
         ),
-        'aggregates' => 
+        'aggregates' =>
         array (
-            'Ticket' => 
+            'Ticket' =>
             array (
                 'class' => 'tickets\\Model\\Ticket',
                 'local' => 'resource',
@@ -265,7 +265,7 @@ class TicketThread extends \tickets\Model\TicketThread
                 'cardinality' => 'one',
                 'owner' => 'foreign',
             ),
-            'Resource' => 
+            'Resource' =>
             array (
                 'class' => 'MODX\\Revolution\\modResource',
                 'local' => 'resource',
@@ -275,5 +275,4 @@ class TicketThread extends \tickets\Model\TicketThread
             ),
         ),
     );
-
 }

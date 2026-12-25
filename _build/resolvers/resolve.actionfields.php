@@ -54,7 +54,10 @@ if ($transport->xpdo) {
         case xPDOTransport::ACTION_INSTALL:
         case xPDOTransport::ACTION_UPGRADE:
             /** @var modActionField $action */
-            if ($modx->getCount('MODX\Revolution\modActionField', array('name' => 'publishedon', 'other' => 'tickets')) > 1) {
+            if (
+                $modx->getCount('MODX\Revolution\modActionField', array('name' => 'publishedon',
+                'other' => 'tickets')) > 1
+            ) {
                 $modx->removeCollection('MODX\Revolution\modActionField', array('other' => 'tickets'));
             }
 
@@ -69,8 +72,11 @@ if ($transport->xpdo) {
 
                 foreach ($actionFields as $tab) {
                     /** @var modActionField $tabObj */
-                    if (!$tabObj = $modx->getObject('MODX\Revolution\modActionField',
-                        array('action' => $actionId, 'name' => $tab['name'], 'other' => 'tickets'))
+                    if (
+                        !$tabObj = $modx->getObject(
+                            'MODX\Revolution\modActionField',
+                            array('action' => $actionId, 'name' => $tab['name'], 'other' => 'tickets')
+                        )
                     ) {
                         $tabObj = $modx->newObject('MODX\Revolution\modActionField');
                     }
@@ -85,14 +91,21 @@ if ($transport->xpdo) {
                     /*if ($success) {
                         $modx->log(\MODX\Revolution\modX::LOG_LEVEL_INFO,'[Tickets] Tab ' . $tab['name'] . ' added!');
                     } else {
-                        $modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR,'[Tickets] Could not add Tab ' . $tab['name'] . '!');
+                        $modx->log(
+                            \MODX\Revolution\modX::LOG_LEVEL_ERROR,
+                            '[Tickets] Could not add Tab ' . $tab['name'] . '!'
+                        );
                     }*/
 
                     $tabIdx++;
                     $idx = 0;
                     foreach ($tab['fields'] as $field) {
-                        if (!$fieldObj = $modx->getObject('MODX\Revolution\modActionField',
-                            array('action' => $actionId, 'name' => $field, 'tab' => $tab['name'], 'other' => 'tickets'))
+                        if (
+                            !$fieldObj = $modx->getObject(
+                                'MODX\Revolution\modActionField',
+                                array('action' => $actionId, 'name' => $field, 'tab' => $tab['name'],
+                                    'other' => 'tickets')
+                            )
                         ) {
                             $fieldObj = $modx->newObject('MODX\Revolution\modActionField');
                         }
@@ -107,12 +120,17 @@ if ($transport->xpdo) {
                         ), '', true, true);
                         $success = $fieldObj->save();
                         /*if ($success) {
-                            $modx->log(\MODX\Revolution\modX::LOG_LEVEL_INFO,'[Tickets] Action field ' . $field . ' added!');
+                            $modx->log(
+                                \MODX\Revolution\modX::LOG_LEVEL_INFO,
+                                '[Tickets] Action field ' . $field . ' added!'
+                            );
                         } else {
-                            $modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR,'[Tickets] Could not add Action Field ' . $field . '!');
+                            $modx->log(
+                                \MODX\Revolution\modX::LOG_LEVEL_ERROR,
+                                '[Tickets] Could not add Action Field ' . $field . '!'
+                            );
                         }*/
                         $idx++;
-
                     }
                 }
             }

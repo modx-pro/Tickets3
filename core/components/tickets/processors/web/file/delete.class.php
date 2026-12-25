@@ -30,8 +30,9 @@ class Delete extends \MODX\Revolution\Processors\ModelProcessor
     public function process()
     {
         $id = (int)$this->getProperty('id');
-        /** @var \tickets\Model\TicketFile $file */
-        if (!$file = $this->modx->getObject($this->classKey, $id)) {
+        /** @var \tickets\Model\TicketFile|null $file */
+        $file = $this->modx->getObject($this->classKey, $id);
+        if (!$file) {
             return $this->failure($this->modx->lexicon('ticket_err_file_ns'));
         }
         $Tickets = $this->modx->getService('tickets');
@@ -49,5 +50,4 @@ class Delete extends \MODX\Revolution\Processors\ModelProcessor
 
         return $this->success();
     }
-
 }

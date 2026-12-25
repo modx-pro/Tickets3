@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Data-upgrade smoke for the MODX 3 spike (#262 gate condition):
  * seeds legacy (MODX 2) class_key/class values, runs the
@@ -132,11 +133,13 @@ echo "SMOKE3UP resolve.upgrade ACTION_UPGRADE ran\n";
 
 // Post-upgrade visibility through the MODX 3 model.
 $modx->cacheManager->refresh(array('resource' => array('contexts' => array('web', 'mgr'))));
-$migratedTicket = $modx->getObject('tickets\Model\Ticket', array('class_key' => 'tickets\Model\Ticket', 'id' => $ticketId));
+$migratedTicket = $modx->getObject('tickets\Model\Ticket', array('class_key' => 'tickets\Model\Ticket',
+    'id' => $ticketId));
 if (!$migratedTicket || $migratedTicket->get('pagetitle') !== $ticketMarker) {
     $fail('legacy ticket not visible after upgrade');
 }
-$migratedSection = $modx->getObject('tickets\Model\TicketsSection', array('class_key' => 'tickets\Model\TicketsSection', 'id' => $sectionId));
+$migratedSection = $modx->getObject('tickets\Model\TicketsSection', array('class_key' => 'tickets\Model\TicketsSection',
+    'id' => $sectionId));
 if (!$migratedSection) {
     $fail('legacy section not visible after upgrade');
 }

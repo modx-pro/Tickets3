@@ -25,7 +25,7 @@ class UploadComment extends Upload
         // Server-configured source only (see Upload).
         $sourceId = $this->resolveSourceId();
         if ($sourceId) {
-            /** @var \MODX\Revolution\Sources\modMediaSource $mediaSource */
+            /** @var \MODX\Revolution\Sources\modMediaSource|null $mediaSource */
             $mediaSource = $this->modx->getObject('MODX\Revolution\Sources\modMediaSource', $sourceId);
             if ($mediaSource) {
                 $mediaSource->set('ctx', $this->modx->context->key);
@@ -49,7 +49,7 @@ class UploadComment extends Upload
      * Guest comments have createdby=0: their owner is proven by the
      * session record created when the comment was posted.
      *
-     * @param \tickets\Model\TicketComment $object
+     * @param \tickets\Model\Ticket|\tickets\Model\TicketComment $object
      *
      * @return bool
      */

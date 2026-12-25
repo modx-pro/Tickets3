@@ -46,6 +46,7 @@ class CommentTestTickets extends \Tickets\Tickets
         ), $config);
     }
 
+    // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps -- overrides Tickets::Jevix
     public function Jevix($text = null, $setName = 'Ticket', $replaceTags = true)
     {
         $this->jevixCalls++;
@@ -321,9 +322,10 @@ class CommentJevixContractTest extends TestCase
 
         $this->assertSame(1, $service->bumpLatestCacheVersion());
         $this->assertSame(2, $service->bumpLatestCacheVersion());
-        $this->assertSame(2, $this->modx->cacheManager->store['tickets/latest.version']);
-        $this->assertContains('tickets/latest.comments', $this->modx->cacheManager->deleted);
-        $this->assertContains('tickets/latest.tickets', $this->modx->cacheManager->deleted);
+        $cache = get_object_vars($this->modx->cacheManager);
+        $this->assertSame(2, $cache['store']['tickets/latest.version']);
+        $this->assertContains('tickets/latest.comments', $cache['deleted']);
+        $this->assertContains('tickets/latest.tickets', $cache['deleted']);
     }
 
     public function testRunProcessorRejectsGetMutation(): void

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Verifies the MODX 3 spike install gate (#262 Phase A increment 1):
  * namespace registered, snippets/settings/media source installed,
@@ -35,7 +36,10 @@ $check = function (bool $ok, string $label) use (&$failures) {
 };
 
 $check((bool)$modx->getObject(modNamespace::class, array('name' => 'tickets')), 'namespace "tickets" registered');
-$check((bool)$modx->getObject(modSnippet::class, array('name' => 'TicketComments')), 'snippet TicketComments installed');
+$check(
+    (bool)$modx->getObject(modSnippet::class, array('name' => 'TicketComments')),
+    'snippet TicketComments installed'
+);
 $check(
     $modx->getCount(modSnippet::class, array('name:IN' => array(
         'TicketComments', 'TicketForm', 'TicketMeta', 'getTickets', 'TicketLatest',

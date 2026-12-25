@@ -4,7 +4,7 @@ namespace Tickets\Processors\Web\Comment;
 
 class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
 {
-    /** @var TicketComment $object */
+    /** @var \tickets\Model\TicketComment $object */
     public $object;
     public $objectType = 'TicketComment';
     public $classKey = 'tickets\Model\TicketComment';
@@ -90,20 +90,29 @@ class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
     public function beforeSet()
     {
         $tid = $this->getProperty('thread');
-        if (!$this->thread = $this->modx->getObject('tickets\Model\TicketThread',
-            array('name' => $tid, 'deleted' => 0, 'closed' => 0))
+        if (
+            !$this->thread = $this->modx->getObject(
+                'tickets\Model\TicketThread',
+                array('name' => $tid, 'deleted' => 0, 'closed' => 0)
+            )
         ) {
             return $this->modx->lexicon('ticket_err_wrong_thread');
         } elseif ($pid = $this->getProperty('parent')) {
-            if (!$parent = $this->modx->getObject('tickets\Model\TicketComment',
-                array('id' => $pid, 'published' => 1, 'deleted' => 0))
+            if (
+                !$this->modx->getObject(
+                    'tickets\Model\TicketComment',
+                    array('id' => $pid, 'published' => 1, 'deleted' => 0)
+                )
             ) {
                 return $this->modx->lexicon('ticket_comment_err_parent');
             }
         }
 
         // Required fields from server-side config, never from the request
-        $requiredFields = array_map('trim', explode(',', (string)$this->ticketsConfigValue('requiredFields', 'name,email')));
+        $requiredFields = array_map('trim', explode(',', (string)$this->ticketsConfigValue(
+            'requiredFields',
+            'name,email'
+        )));
         foreach ($requiredFields as $field) {
             $value = $this->modx->stripTags(\Tickets\Tickets::trimScalar($this->getProperty($field)));
             if (empty($value)) {
@@ -212,15 +221,19 @@ class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
     public function beforeSave()
     {
         /** @var Tickets $Tickets */
-        $Tickets = $this->modx->getService('tickets', 'Tickets', $this->modx->getOption('tickets.core_path', null,
-            $this->modx->getOption('core_path') . 'components/tickets/') . 'model/tickets/'
-        );
+        $Tickets = $this->modx->getService('tickets', 'Tickets', $this->modx->getOption(
+            'tickets.core_path',
+            null,
+            $this->modx->getOption('core_path') . 'components/tickets/'
+        ) . 'model/tickets/');
         if (!($Tickets instanceof \Tickets\Tickets)) {
-            $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not load Tickets service in TicketCommentCreateProcessor.');
+            $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not load Tickets service in '
+                . 'TicketCommentCreateProcessor.');
             return $this->modx->lexicon('tickets_err_unknown');
         }
         if (!$this->modx->getObject('MODX\Revolution\modSnippet', array('name' => 'Jevix'))) {
-            $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not load Jevix snippet in TicketCommentCreateProcessor.');
+            $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not load Jevix snippet in '
+                . 'TicketCommentCreateProcessor.');
             return $this->modx->lexicon('err_no_jevix');
         }
 
@@ -235,16 +248,24 @@ class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
             'raw' => $text,
         ));
 
-        /** @var TicketThread $thread */
-        if ($thread = $this->object->getOne('Thread')) {
-            /** @var Ticket $ticket */
-            if ($ticket = $thread->getOne('Ticket')) {
-                /** @var TicketsSection $section */
-                if ($section = $ticket->getOne('Section')) {
+        /** @var TicketThread|null $thread */
+        $thread = $this->object->getOne('Thread');
+        if ($thread) {
+            /** @var Ticket|null $ticket */
+            $ticket = $thread->getOne('Ticket');
+            if ($ticket) {
+                /** @var TicketsSection|null $section */
+                $section = $ticket->getOne('Section');
+                if ($section) {
                     $sectionProperties = $section->get('properties');
                     $ratings = is_array($sectionProperties) ? ($sectionProperties['ratings'] ?? null) : null;
                     if (isset($ratings['min_comment_create']) && $ratings['min_comment_create'] !== '') {
-                        if ($profile = $this->modx->getObject('tickets\Model\TicketAuthor', $this->object->get('createdby'))) {
+                        if (
+                            $profile = $this->modx->getObject(
+                                'tickets\Model\TicketAuthor',
+                                $this->object->get('createdby')
+                            )
+                        ) {
                             $min = (float)$ratings['min_comment_create'];
                             $rating = $profile->get('rating');
                             if ($rating < $min) {
@@ -305,7 +326,4 @@ class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
             array('raw', 'text')
         );
     }
-
 }
-
-

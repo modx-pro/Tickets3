@@ -68,11 +68,15 @@ foreach ($tmp as $k => $v) {
 
     /** @var modAccessPolicy $policy */
     $policy = $modx->newObject('MODX\Revolution\modAccessPolicy');
-    $policy->fromArray(array_merge(array(
+    $policy->fromArray(
+        array_merge(array(
             'name' => $k,
             'lexicon' => PKG_NAME_LOWER . ':permissions',
-        ), $v)
-        , '', true, true);
+        ), $v),
+        '',
+        true,
+        true
+    );
 
     $policies[] = $policy;
 }

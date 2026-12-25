@@ -13,7 +13,7 @@ final class FileSortRankTest extends TestCase
     public function testMissingRankReturnsErrorWithoutTypeError(): void
     {
         $processor = $this->makeProcessor(array());
-        $response = $processor->process();
+        $response = $processor->run();
 
         $this->assertTrue($response->isError());
         $this->assertSame('ticket_err_file_ns', $response->getMessage());
@@ -22,7 +22,7 @@ final class FileSortRankTest extends TestCase
     public function testStringRankReturnsErrorWithoutTypeError(): void
     {
         $processor = $this->makeProcessor(array('rank' => '1,2'));
-        $response = $processor->process();
+        $response = $processor->run();
 
         $this->assertTrue($response->isError());
         $this->assertSame('ticket_err_file_ns', $response->getMessage());
@@ -31,7 +31,7 @@ final class FileSortRankTest extends TestCase
     public function testEmptyRankArrayReturnsError(): void
     {
         $processor = $this->makeProcessor(array('rank' => array()));
-        $response = $processor->process();
+        $response = $processor->run();
 
         $this->assertTrue($response->isError());
         $this->assertSame('ticket_err_file_ns', $response->getMessage());
@@ -44,7 +44,7 @@ final class FileSortRankTest extends TestCase
             12 => $this->fileDouble(12, 1, 8),
         );
         $processor = $this->makeProcessor(array('rank' => array(12, 11)), $files);
-        $response = $processor->process();
+        $response = $processor->run();
 
         $this->assertFalse($response->isError());
         $this->assertSame(0, $files[12]->get('rank'));
@@ -59,7 +59,7 @@ final class FileSortRankTest extends TestCase
             11 => $this->fileDouble(11, 99, 0),
         );
         $processor = $this->makeProcessor(array('rank' => array(11)), $files);
-        $response = $processor->process();
+        $response = $processor->run();
 
         $this->assertTrue($response->isError());
         $this->assertSame('ticket_err_file_owner', $response->getMessage());
@@ -74,7 +74,7 @@ final class FileSortRankTest extends TestCase
     {
         require_once dirname(__DIR__, 2) . '/processors/web/file/sort.class.php';
 
-        $modx = new class($files) extends \modX {
+        $modx = new class ($files) extends \modX {
             /** @var array<int, object> */
             public $files;
 
@@ -97,7 +97,7 @@ final class FileSortRankTest extends TestCase
                 return parent::getObject($class, $criteria);
             }
         };
-        $modx->service = new class($modx) extends \Tickets\Tickets {
+        $modx->service = new class ($modx) extends \Tickets\Tickets {
             public function __construct(\modX &$modx)
             {
                 $this->modx = &$modx;

@@ -31,7 +31,8 @@ if ($transport->xpdo) {
                     }
                 }
             } catch (Throwable $throwable) {
-                $modx->log(\MODX\Revolution\modX::LOG_LEVEL_WARN, '[Tickets] Legacy TicketAuthor check skipped: ' . $throwable->getMessage());
+                $modx->log(\MODX\Revolution\modX::LOG_LEVEL_WARN, '[Tickets] Legacy TicketAuthor check skipped: '
+                    . $throwable->getMessage());
             }
 
             // Create or update new
@@ -143,16 +144,17 @@ if ($transport->xpdo) {
 
         case xPDOTransport::ACTION_UNINSTALL:
             if ($modx instanceof \MODX\Revolution\modX) {
-
                 // Keep mgr usable: custom CRC classes are gone with the package
                 $resourceTable = $modx->getTableName('MODX\Revolution\modResource');
                 $modx->exec(
-                    "UPDATE {$resourceTable} SET class_key = 'MODX\Revolution\modDocument' WHERE class_key IN ('tickets\Model\Ticket', 'tickets\Model\TicketsSection')"
+                    "UPDATE {$resourceTable} SET class_key = 'MODX\Revolution\modDocument'"
+                    . " WHERE class_key IN ('tickets\Model\Ticket', 'tickets\Model\TicketsSection')"
                 );
 
                 $modx->addPackage('tickets\\Model', $modelPath, null);
                 $manager = $modx->getManager();
-                foreach (array(
+                foreach (
+                    array(
                     'tickets\Model\TicketComment',
                     'tickets\Model\TicketThread',
                     'tickets\Model\TicketView',
@@ -163,26 +165,43 @@ if ($transport->xpdo) {
                     'tickets\Model\TicketAuthor',
                     'tickets\Model\TicketAuthorAction',
                     'tickets\Model\TicketTotal',
-                ) as $table) {
+                    ) as $table
+                ) {
                     $manager->removeObjectContainer($table);
                 }
 
                 // Menu/chunks may survive when UPDATE_OBJECT was false at install time
-                if ($menu = $modx->getObject('MODX\Revolution\modMenu', array('text' => 'tickets', 'namespace' => 'tickets'))) {
+                if (
+                    $menu = $modx->getObject('MODX\Revolution\modMenu', array('text' => 'tickets',
+                    'namespace' => 'tickets'))
+                ) {
                     $menu->remove();
                 }
 
                 if ($category = $modx->getObject('MODX\Revolution\modCategory', array('category' => 'Tickets'))) {
                     $categoryId = $category->get('id');
-                    foreach ($modx->getCollection('MODX\Revolution\modPlugin', array('category' => $categoryId, 'name' => 'Tickets')) as $object) {
+                    foreach (
+                        $modx->getCollection('MODX\Revolution\modPlugin', array('category' => $categoryId,
+                        'name' => 'Tickets')) as $object
+                    ) {
                         $object->remove();
                     }
-                    foreach ($modx->getCollection('MODX\Revolution\modSnippet', array('category' => $categoryId)) as $object) {
+                    foreach (
+                        $modx->getCollection(
+                            'MODX\Revolution\modSnippet',
+                            array('category' => $categoryId)
+                        ) as $object
+                    ) {
                         if (strpos($object->get('name'), 'tickets\Model\Ticket') === 0) {
                             $object->remove();
                         }
                     }
-                    foreach ($modx->getCollection('MODX\Revolution\modChunk', array('category' => $categoryId)) as $object) {
+                    foreach (
+                        $modx->getCollection(
+                            'MODX\Revolution\modChunk',
+                            array('category' => $categoryId)
+                        ) as $object
+                    ) {
                         if (strpos($object->get('name'), 'tpl.Tickets.') === 0) {
                             $object->remove();
                         }

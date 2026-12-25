@@ -1,33 +1,33 @@
 <?php
+
 namespace tickets\Model\mysql;
 
 use xPDO\xPDO;
 
 class TicketVote extends \tickets\Model\TicketVote
 {
-
     public static $metaMap = array (
         'package' => 'tickets\\Model',
         'version' => '3.0',
         'table' => 'tickets_votes',
         'extends' => 'xPDO\\Om\\xPDOObject',
-        'tableMeta' => 
+        'tableMeta' =>
         array (
             'engine' => 'InnoDB',
         ),
-        'fields' => 
+        'fields' =>
         array (
             'id' => 0,
-            'class' => NULL,
+            'class' => null,
             'owner' => 0,
             'value' => 0,
-            'createdon' => NULL,
+            'createdon' => null,
             'createdby' => 0,
             'ip' => '0.0.0.0',
         ),
-        'fieldMeta' => 
+        'fieldMeta' =>
         array (
-            'id' => 
+            'id' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -37,7 +37,7 @@ class TicketVote extends \tickets\Model\TicketVote
                 'default' => 0,
                 'index' => 'pk',
             ),
-            'class' => 
+            'class' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '100',
@@ -45,7 +45,7 @@ class TicketVote extends \tickets\Model\TicketVote
                 'null' => false,
                 'index' => 'pk',
             ),
-            'owner' => 
+            'owner' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -55,7 +55,7 @@ class TicketVote extends \tickets\Model\TicketVote
                 'default' => 0,
                 'index' => 'index',
             ),
-            'value' => 
+            'value' =>
             array (
                 'dbtype' => 'tinyint',
                 'precision' => '1',
@@ -63,14 +63,14 @@ class TicketVote extends \tickets\Model\TicketVote
                 'null' => false,
                 'default' => 0,
             ),
-            'createdon' => 
+            'createdon' =>
             array (
                 'dbtype' => 'datetime',
                 'phptype' => 'datetime',
                 'null' => true,
                 'index' => 'index',
             ),
-            'createdby' => 
+            'createdby' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -80,7 +80,7 @@ class TicketVote extends \tickets\Model\TicketVote
                 'default' => 0,
                 'index' => 'pk',
             ),
-            'ip' => 
+            'ip' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '16',
@@ -89,29 +89,29 @@ class TicketVote extends \tickets\Model\TicketVote
                 'default' => '0.0.0.0',
             ),
         ),
-        'indexes' => 
+        'indexes' =>
         array (
-            'PRIMARY' => 
+            'PRIMARY' =>
             array (
                 'alias' => 'PRIMARY',
                 'primary' => true,
                 'unique' => true,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'id' => 
+                    'id' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'createdby' => 
+                    'createdby' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'class' => 
+                    'class' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -119,15 +119,15 @@ class TicketVote extends \tickets\Model\TicketVote
                     ),
                 ),
             ),
-            'createdon' => 
+            'createdon' =>
             array (
                 'alias' => 'createdon',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'createdon' => 
+                    'createdon' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -135,15 +135,15 @@ class TicketVote extends \tickets\Model\TicketVote
                     ),
                 ),
             ),
-            'owner' => 
+            'owner' =>
             array (
                 'alias' => 'owner',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'owner' => 
+                    'owner' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -151,27 +151,27 @@ class TicketVote extends \tickets\Model\TicketVote
                     ),
                 ),
             ),
-            'creator_class_id' => 
+            'creator_class_id' =>
             array (
                 'alias' => 'creator_class_id',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'createdby' => 
+                    'createdby' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'class' => 
+                    'class' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'id' => 
+                    'id' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -181,5 +181,4 @@ class TicketVote extends \tickets\Model\TicketVote
             ),
         ),
     );
-
 }

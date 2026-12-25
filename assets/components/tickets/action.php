@@ -28,7 +28,12 @@ $properties = array();
 /** @var TicketThread $thread */
 $formKey = isset($_REQUEST['form_key']) ? (string)$_REQUEST['form_key'] : '';
 $formConfig = \Tickets\Tickets::getFormConfig($formKey);
-if (!empty($_REQUEST['thread']) && $thread = $modx->getObject('tickets\Model\TicketThread', array('name' => $_REQUEST['thread']))) {
+if (
+    !empty($_REQUEST['thread']) && $thread = $modx->getObject(
+        'tickets\Model\TicketThread',
+        array('name' => $_REQUEST['thread'])
+    )
+) {
     $properties = $thread->get('properties');
     if (is_array($formConfig)) {
         $properties = array_merge($formConfig, $properties);
@@ -42,11 +47,26 @@ if (!empty($_REQUEST['thread']) && $thread = $modx->getObject('tickets\Model\Tic
 $context = 'web';
 if (!empty($thread) && $thread->get('resource') && $object = $thread->getOne('Resource')) {
     $context = $object->get('context_key');
-} elseif (!empty($_REQUEST['section']) && $object = $modx->getObject('MODX\Revolution\modResource', (int)$_REQUEST['section'])) {
+} elseif (
+    !empty($_REQUEST['section']) && $object = $modx->getObject(
+        'MODX\Revolution\modResource',
+        (int)$_REQUEST['section']
+    )
+) {
     $context = $object->get('context_key');
-} elseif (!empty($_REQUEST['parent']) && $object = $modx->getObject('MODX\Revolution\modResource', (int)$_REQUEST['parent'])) {
+} elseif (
+    !empty($_REQUEST['parent']) && $object = $modx->getObject(
+        'MODX\Revolution\modResource',
+        (int)$_REQUEST['parent']
+    )
+) {
     $context = $object->get('context_key');
-} elseif (!empty($_REQUEST['ctx']) && $object = $modx->getObject('MODX\Revolution\modContext', array('key' => $_REQUEST['ctx']))) {
+} elseif (
+    !empty($_REQUEST['ctx']) && $object = $modx->getObject(
+        'MODX\Revolution\modContext',
+        array('key' => $_REQUEST['ctx'])
+    )
+) {
     $context = $object->get('key');
 }
 if ($context != 'web') {
@@ -120,10 +140,10 @@ switch ($action) {
         $response = $Tickets->starTicket((int)($_POST['id'] ?? 0));
         break;
     case 'ticket/delete':
-        $response = $Tickets->deleteTicket(['id'=>(int)($_POST['tid'] ?? 0)]);
+        $response = $Tickets->deleteTicket(['id' => (int)($_POST['tid'] ?? 0)]);
         break;
     case 'ticket/undelete':
-        $response = $Tickets->deleteTicket(['id'=>(int)($_POST['tid'] ?? 0)], true);
+        $response = $Tickets->deleteTicket(['id' => (int)($_POST['tid'] ?? 0)], true);
         break;
 
     case 'section/subscribe':

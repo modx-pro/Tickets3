@@ -1,12 +1,11 @@
 <?php
+
 /** @var array $options */
 $exists = false;
 $output = null;
 switch ($options[xPDOTransport::PACKAGE_ACTION]) {
     case xPDOTransport::ACTION_INSTALL:
-
     case xPDOTransport::ACTION_UPGRADE:
-
         if (!empty($options['attributes']['chunks'])) {
             $chunks = '<ul id="formCheckboxes" style="height:200px;overflow:auto;">';
             foreach ($options['attributes']['chunks'] as $k => $v) {
@@ -31,16 +30,20 @@ if ($chunks) {
         case 'ru':
             $output .= 'Выберите чанки, которые нужно <b>перезаписать</b>:<br/>
                     <small>
-                            <a href="#" onclick="Ext.get(\'formCheckboxes\').select(\'input\').each(function(v) {v.dom.checked = true;});">отметить все</a> |
-                            <a href="#" onclick="Ext.get(\'formCheckboxes\').select(\'input\').each(function(v) {v.dom.checked = false;});">cнять отметки</a>
+                            <a href="#" onclick="Ext.get(\'formCheckboxes\').select(\'input\').each(function(v)
+{v.dom.checked = true;});">отметить все</a> |
+                            <a href="#" onclick="Ext.get(\'formCheckboxes\').select(\'input\').each(function(v)
+{v.dom.checked = false;});">cнять отметки</a>
                     </small>
             ';
             break;
         default:
             $output .= 'Select chunks, which need to <b>overwrite</b>:<br/>
                     <small>
-                            <a href="#" onclick="Ext.get(\'formCheckboxes\').select(\'input\').each(function(v) {v.dom.checked = true;});">select all</a> |
-                            <a href="#" onclick="Ext.get(\'formCheckboxes\').select(\'input\').each(function(v) {v.dom.checked = false;});">deselect all</a>
+                            <a href="#" onclick="Ext.get(\'formCheckboxes\').select(\'input\').each(function(v)
+{v.dom.checked = true;});">select all</a> |
+                            <a href="#" onclick="Ext.get(\'formCheckboxes\').select(\'input\').each(function(v)
+{v.dom.checked = false;});">deselect all</a>
                     </small>
             ';
     }

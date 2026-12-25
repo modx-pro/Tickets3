@@ -6,6 +6,7 @@
  * Used by .github/workflows/tests.yml so the workflow has no inline php -r.
  * Mirrors _build/ci-install-package.php in modx-pro/pdoTools3.
  */
+
 $workspace = getenv('GITHUB_WORKSPACE');
 if ($workspace === false || $workspace === '') {
     fwrite(STDERR, "GITHUB_WORKSPACE is not set\n");

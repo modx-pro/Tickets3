@@ -4,7 +4,7 @@ namespace Tickets\Processors\Mgr\Comment;
 
 class Unpublish extends \MODX\Revolution\Processors\Model\UpdateProcessor
 {
-    /** @var TicketComment $object */
+    /** @var \tickets\Model\TicketComment $object */
     public $object;
     public $objectType = 'TicketComment';
     public $classKey = 'tickets\Model\TicketComment';
@@ -12,7 +12,7 @@ class Unpublish extends \MODX\Revolution\Processors\Model\UpdateProcessor
     public $beforeSaveEvent = 'OnBeforeCommentUnpublish';
     public $afterSaveEvent = 'OnCommentUnpublish';
     public $permission = 'comment_publish';
-    protected $_sendEmails = false;
+    protected $sendEmails = false;
 
 
     /**
@@ -43,15 +43,16 @@ class Unpublish extends \MODX\Revolution\Processors\Model\UpdateProcessor
     public function afterSave()
     {
         $this->object->clearTicketCache();
-        /** @var TicketThread $thread */
-        if ($thread = $this->object->getOne('Thread')) {
+        /** @var TicketThread|null $thread */
+        $thread = $this->object->getOne('Thread');
+        if ($thread) {
             $thread->updateLastComment();
         }
 
         $this->modx->cacheManager->delete('tickets/latest.comments');
         $this->modx->cacheManager->delete('tickets/latest.tickets');
 
-        if ($this->_sendEmails) {
+        if ($this->sendEmails) {
             $this->sendCommentMails();
         }
 
@@ -64,10 +65,12 @@ class Unpublish extends \MODX\Revolution\Processors\Model\UpdateProcessor
      */
     protected function sendCommentMails()
     {
-        /** @var TicketThread $thread */
-        if ($thread = $this->object->getOne('Thread')) {
-            /** @var Tickets $Tickets */
-            if ($Tickets = $this->modx->getService('tickets')) {
+        /** @var TicketThread|null $thread */
+        $thread = $this->object->getOne('Thread');
+        if ($thread) {
+            /** @var Tickets|null $Tickets */
+            $Tickets = $this->modx->getService('tickets');
+            if ($Tickets) {
                 $Tickets->config = $thread->get('properties');
                 $Tickets->sendCommentMails($this->object->toArray());
             }
@@ -80,9 +83,10 @@ class Unpublish extends \MODX\Revolution\Processors\Model\UpdateProcessor
      */
     public function logManagerAction($action = '')
     {
-        $this->modx->logManagerAction($this->objectType . '_unpublish', $this->classKey,
-            $this->object->get($this->primaryKeyField));
+        $this->modx->logManagerAction(
+            $this->objectType . '_unpublish',
+            $this->classKey,
+            $this->object->get($this->primaryKeyField)
+        );
     }
-
 }
-

@@ -4,8 +4,6 @@ namespace Tickets\Processors\Mgr\Comment;
 
 class Multiple extends \MODX\Revolution\Processors\Processor
 {
-
-
     /**
      * @return array|string
      */
@@ -30,7 +28,7 @@ class Multiple extends \MODX\Revolution\Processors\Processor
             return $this->success();
         }
 
-        /** @var \Tickets\Tickets $Tickets */
+        /** @var \Tickets\Tickets|null $Tickets */
         $Tickets = $this->modx->getService('tickets');
         if (!($Tickets instanceof \Tickets\Tickets)) {
             return $this->failure($this->modx->lexicon('tickets_err_unknown'));
@@ -46,6 +44,4 @@ class Multiple extends \MODX\Revolution\Processors\Processor
 
         return $this->success();
     }
-
 }
-

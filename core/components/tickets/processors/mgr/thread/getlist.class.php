@@ -13,9 +13,9 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
 
 
     /**
-     * @param xPDOQuery $c
+     * @param \xPDO\Om\xPDOQuery $c
      *
-     * @return xPDOQuery
+     * @return \xPDO\Om\xPDOQuery
      */
     public function prepareQueryBeforeCount(\xPDO\Om\xPDOQuery $c)
     {
@@ -53,7 +53,7 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
     /**
      * Prepare the row for iteration
      *
-     * @param xPDOObject $object
+     * @param \xPDO\Om\xPDOObject $object
      *
      * @return array
      */
@@ -148,6 +148,4 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
 
         return $array;
     }
-
 }
-

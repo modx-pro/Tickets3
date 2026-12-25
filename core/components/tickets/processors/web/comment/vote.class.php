@@ -29,8 +29,15 @@ class Vote extends \MODX\Revolution\Processors\Model\CreateProcessor
             return $this->modx->lexicon('ticket_comment_err_comment');
         } elseif ($this->comment->createdby == $this->modx->user->id) {
             return $this->modx->lexicon('ticket_comment_err_vote_own');
-        } elseif ($this->modx->getCount($this->classKey,
-            array('id' => $id, 'createdby' => $this->modx->user->get('id'), 'class' => 'tickets\Model\TicketComment'))
+        } elseif (
+            $this->modx->getCount(
+                $this->classKey,
+                array(
+                    'id' => $id,
+                    'createdby' => $this->modx->user->get('id'),
+                    'class' => 'tickets\Model\TicketComment',
+                )
+            )
         ) {
             return $this->modx->lexicon('ticket_comment_err_vote_already');
         }
@@ -44,15 +51,19 @@ class Vote extends \MODX\Revolution\Processors\Model\CreateProcessor
      */
     public function beforeSave()
     {
-        /** @var \tickets\Model\TicketThread $thread */
-        if ($thread = $this->comment->getOne('Thread')) {
-            /** @var \tickets\Model\Ticket $ticket */
-            if ($ticket = $thread->getOne('Ticket')) {
-                /** @var \tickets\Model\TicketsSection $section */
-                if ($section = $ticket->getOne('Section')) {
+        /** @var \tickets\Model\TicketThread|null $thread */
+        $thread = $this->comment->getOne('Thread');
+        if ($thread) {
+            /** @var \tickets\Model\Ticket|null $ticket */
+            $ticket = $thread->getOne('Ticket');
+            if ($ticket) {
+                /** @var \tickets\Model\TicketsSection|null $section */
+                $section = $ticket->getOne('Section');
+                if ($section) {
                     $ratings = $section->getProperties('ratings');
                     if (isset($ratings['days_comment_vote']) && $ratings['days_comment_vote'] !== '') {
-                        $max = strtotime($this->comment->get('createdon')) + ((float)$ratings['days_comment_vote'] * 86400);
+                        $createdon = strtotime($this->comment->get('createdon'));
+                        $max = $createdon + ((float) $ratings['days_comment_vote'] * 86400);
                         if (time() > $max) {
                             return $this->modx->lexicon('ticket_err_vote_comment_days');
                         }
@@ -94,5 +105,4 @@ class Vote extends \MODX\Revolution\Processors\Model\CreateProcessor
 
         return $this->success('', $rating);
     }
-
 }

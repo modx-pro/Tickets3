@@ -1,4 +1,5 @@
 <?php
+
 /**
  * HTTP-level smoke for the frontend ticket save path on MODX 3
  * (#262 gate conditions): logs in on the web context, renders
@@ -212,7 +213,11 @@ list($code, $body) = $http('POST', $root . '/connectors/index.php', array(
 $decoded = json_decode($body, true);
 if (empty($decoded['success'])) {
     $cleanup();
-    $fail('web login over HTTP failed (HTTP ' . $code . '): ' . substr(preg_replace('/\s+/', ' ', strip_tags((string)$body)), 0, 400));
+    $fail('web login over HTTP failed (HTTP ' . $code . '): ' . substr(preg_replace(
+        '/\s+/',
+        ' ',
+        strip_tags((string)$body)
+    ), 0, 400));
 }
 echo "SMOKE3FT web login ok\n";
 
@@ -221,7 +226,11 @@ echo "SMOKE3FT web login ok\n";
 list($code, $html) = $http('GET', $root . "/index.php?id={$pageId}");
 if ($code !== 200 || strpos($html, $sectionMarker) === false) {
     $cleanup();
-    $fail('TicketForm did not render sections (HTTP ' . $code . '): ' . substr(preg_replace('/\s+/', ' ', strip_tags((string)$html)), 0, 400));
+    $fail('TicketForm did not render sections (HTTP ' . $code . '): ' . substr(preg_replace(
+        '/\s+/',
+        ' ',
+        strip_tags((string)$html)
+    ), 0, 400));
 }
 if (!preg_match('/"csrfToken"\s*:\s*"([a-f0-9]{32,})"/', $html, $m)) {
     $cleanup();
@@ -248,7 +257,11 @@ $saveTicket = function ($extra) use ($http, $root, $token, $formKey, $sectionId,
     $decoded = json_decode($body, true);
     if (empty($decoded['success'])) {
         $cleanup();
-        $fail('ticket/save over HTTP failed (HTTP ' . $code . '): ' . substr(preg_replace('/\s+/', ' ', strip_tags((string)$body)), 0, 500));
+        $fail('ticket/save over HTTP failed (HTTP ' . $code . '): ' . substr(preg_replace(
+            '/\s+/',
+            ' ',
+            strip_tags((string)$body)
+        ), 0, 500));
     }
 
     return $decoded;
@@ -311,7 +324,8 @@ foreach (array('ticket/delete' => 1, 'ticket/undelete' => 0) as $action => $expe
     ));
     $decoded = json_decode($body, true);
     $reloaded = $modx->getObject('tickets\Model\Ticket', $ticketId, false);
-    if (!is_array($decoded) || empty($decoded['success']) || !$reloaded
+    if (
+        !is_array($decoded) || empty($decoded['success']) || !$reloaded
         || (int)$reloaded->get('deleted') !== $expectedDeleted
     ) {
         $cleanup();

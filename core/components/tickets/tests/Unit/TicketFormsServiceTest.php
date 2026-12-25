@@ -58,7 +58,7 @@ final class TicketFormsServiceTest extends TestCase
     public function testDeleteTicketForwardsRestoreFlag(): void
     {
         $modx = new \modX();
-        $tickets = new class($modx) extends Tickets {
+        $tickets = new class ($modx) extends Tickets {
             /** @var string */
             public $capturedAction = '';
 

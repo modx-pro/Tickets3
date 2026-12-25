@@ -28,8 +28,8 @@ final class CommentTrimNullTest extends TestCase
         });
 
         $this->assertSame(array(), $deprecations);
-        $this->assertArrayHasKey('name', $processor->fieldErrors);
-        $this->assertArrayHasKey('email', $processor->fieldErrors);
+        $this->assertArrayHasKey('name', $this->stubFieldErrors($processor));
+        $this->assertArrayHasKey('email', $this->stubFieldErrors($processor));
     }
 
     public function testCreateWithoutTextDoesNotDeprecateTrim(): void
@@ -65,7 +65,7 @@ final class CommentTrimNullTest extends TestCase
         });
 
         $this->assertSame(array(), $deprecations);
-        $this->assertArrayHasKey('name', $processor->fieldErrors);
+        $this->assertArrayHasKey('name', $this->stubFieldErrors($processor));
     }
 
     public function testCreateRejectsArrayEmailAndTextWithoutWarning(): void
@@ -84,7 +84,7 @@ final class CommentTrimNullTest extends TestCase
         });
 
         $this->assertSame(array(), $deprecations);
-        $this->assertArrayHasKey('email', $processor->fieldErrors);
+        $this->assertArrayHasKey('email', $this->stubFieldErrors($processor));
         $this->assertSame('ticket_comment_err_empty', $result);
     }
 
@@ -104,7 +104,7 @@ final class CommentTrimNullTest extends TestCase
 
         $this->assertSame(array(), $deprecations);
         $this->assertTrue($result);
-        $this->assertArrayNotHasKey('email', $processor->fieldErrors);
+        $this->assertArrayNotHasKey('email', $this->stubFieldErrors($processor));
         $this->assertSame('guest@example.test', $processor->getProperty('email'));
     }
 
@@ -205,7 +205,7 @@ final class CommentTrimNullTest extends TestCase
 
         $this->assertSame(array(), $deprecations);
         $this->assertSame('ticket_err_form', $result);
-        $this->assertArrayHasKey('pagetitle', $processor->fieldErrors);
+        $this->assertArrayHasKey('pagetitle', $this->stubFieldErrors($processor));
     }
 
     public function testMgrTicketCreateRejectsArrayContentWithoutTypeError(): void
@@ -227,8 +227,8 @@ final class CommentTrimNullTest extends TestCase
 
         $this->assertSame(array(), $deprecations);
         $this->assertSame('ticket_err_form', $result);
-        $this->assertArrayHasKey('pagetitle', $processor->fieldErrors);
-        $this->assertArrayHasKey('content', $processor->fieldErrors);
+        $this->assertArrayHasKey('pagetitle', $this->stubFieldErrors($processor));
+        $this->assertArrayHasKey('content', $this->stubFieldErrors($processor));
         $this->assertSame('', $processor->getProperty('content'));
     }
 
@@ -248,7 +248,7 @@ final class CommentTrimNullTest extends TestCase
 
         $this->assertSame(array(), $deprecations);
         $this->assertSame('ticket_err_form', $result);
-        $this->assertArrayHasKey('pagetitle', $processor->fieldErrors);
+        $this->assertArrayHasKey('pagetitle', $this->stubFieldErrors($processor));
     }
 
     public function testMgrTicketUpdateRejectsArrayContentWithoutTypeError(): void
@@ -272,7 +272,7 @@ final class CommentTrimNullTest extends TestCase
 
         $this->assertSame(array(), $deprecations);
         $this->assertSame('ticket_err_form', $result);
-        $this->assertArrayHasKey('content', $processor->fieldErrors);
+        $this->assertArrayHasKey('content', $this->stubFieldErrors($processor));
         $this->assertSame('', $processor->getProperty('content'));
     }
 
@@ -316,6 +316,22 @@ final class CommentTrimNullTest extends TestCase
         $processor->properties = $properties;
 
         return $processor;
+    }
+
+    /**
+     * Unit stubs record field errors on the processor. Real MODX keeps them
+     * on the error handler, so the tests read the stub property through vars.
+     *
+     * @return array<string, string>
+     */
+    private function stubFieldErrors(object $processor): array
+    {
+        $vars = get_object_vars($processor);
+        if (!isset($vars['fieldErrors']) || !is_array($vars['fieldErrors'])) {
+            return array();
+        }
+
+        return $vars['fieldErrors'];
     }
 
     /**

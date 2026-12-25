@@ -1,4 +1,7 @@
 <?php
+
+/** @var \MODX\Revolution\modX $modx */
+
 /** @var array $scriptProperties */
 // Accept the legacy short names and FQCNs; queries use the
 // FQCN (TicketStar.class column), where/delegate use the alias.

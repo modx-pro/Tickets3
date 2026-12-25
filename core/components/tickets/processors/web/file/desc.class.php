@@ -35,8 +35,9 @@ class Desc extends \MODX\Revolution\Processors\ModelProcessor
         if (mb_strlen($description, $charset) > 500) {
             $description = mb_substr($description, 0, 500, $charset);
         }
-        /** @var \tickets\Model\TicketFile $file */
-        if (!$file = $this->modx->getObject($this->classKey, $id)) {
+        /** @var \tickets\Model\TicketFile|null $file */
+        $file = $this->modx->getObject($this->classKey, $id);
+        if (!$file) {
             return $this->failure($this->modx->lexicon('ticket_err_file_ns'));
         }
         $Tickets = $this->modx->getService('tickets');
@@ -50,5 +51,4 @@ class Desc extends \MODX\Revolution\Processors\ModelProcessor
 
         return $this->success('', array('description' => $description));
     }
-
 }

@@ -74,7 +74,7 @@ final class CommentsServiceTest extends TestCase
     public function testTemplateNodeForwardsTplArgument(): void
     {
         $modx = new \modX();
-        $tickets = new class($modx) extends Tickets {
+        $tickets = new class ($modx) extends Tickets {
             /** @var list<string|null> */
             public $chunks = array();
 

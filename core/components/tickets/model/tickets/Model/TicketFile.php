@@ -1,4 +1,5 @@
 <?php
+
 namespace tickets\Model;
 
 use MODX\Revolution\Sources\modMediaSource;
@@ -13,11 +14,10 @@ use xPDO\xPDO;
  */
 class TicketFile extends \xPDO\Om\xPDOSimpleObject
 {
-
     /** @var modPhpThumb $phpThumb */
     public $phpThumb;
-    /** @var modMediaSource $mediaSource */
-    public $mediaSource;
+    /** @var modMediaSource|null $mediaSource */
+    public $mediaSource = null;
 
 
     /**
@@ -30,8 +30,9 @@ class TicketFile extends \xPDO\Om\xPDOSimpleObject
         if ($mediaSource) {
             $this->mediaSource = $mediaSource;
         } elseif (empty($this->mediaSource) && $source = $this->get('source')) {
-            /** @var modMediaSource $mediaSource */
-            if ($mediaSource = $this->xpdo->getObject(modMediaSource::class, array('id' => $source))) {
+            /** @var modMediaSource|null $mediaSource */
+            $mediaSource = $this->xpdo->getObject(modMediaSource::class, array('id' => $source));
+            if ($mediaSource) {
                 /** @noinspection PhpUndefinedFieldInspection */
                 $mediaSource->set('ctx', $this->xpdo->context->key);
                 $mediaSource->initialize();
@@ -41,7 +42,7 @@ class TicketFile extends \xPDO\Om\xPDOSimpleObject
             }
         }
 
-        return !empty($this->mediaSource) && $this->mediaSource instanceof modMediaSource;
+        return $this->mediaSource instanceof modMediaSource;
     }
 
 
@@ -66,8 +67,9 @@ class TicketFile extends \xPDO\Om\xPDOSimpleObject
         $info = $this->mediaSource->getObjectContents($filename);
         if (!is_array($info)) {
             return "[Tickets] Could not retrieve contents of file {$filename} from media source.";
-        } elseif (!empty($this->mediaSource->errors['file'])) {
-            return "[Tickets] Could not retrieve file {$filename} from media source: " . $this->mediaSource->errors['file'];
+        } elseif (is_array($this->mediaSource->errors) && array_key_exists('file', $this->mediaSource->errors)) {
+            return "[Tickets] Could not retrieve file {$filename} from media source: "
+                . $this->mediaSource->errors['file'];
         }
 
         $properties = $this->mediaSource->getProperties();
@@ -152,8 +154,9 @@ class TicketFile extends \xPDO\Om\xPDOSimpleObject
             }
 
             if ($phpThumb->GenerateThumbnail() && $phpThumb->RenderOutput()) {
-                $this->xpdo->log(\MODX\Revolution\modX::LOG_LEVEL_INFO, '[Tickets] phpThumb messages for "' . $this->get('url') . '". ' .
-                    print_r($phpThumb->debugmessages, 1));
+                $this->xpdo->log(\MODX\Revolution\modX::LOG_LEVEL_INFO, '[Tickets] phpThumb messages for "'
+                    . $this->get('url') . '". ' .
+                    print_r($phpThumb->debugmessages, true));
 
                 return $phpThumb->outputImageData;
             }
@@ -163,7 +166,7 @@ class TicketFile extends \xPDO\Om\xPDOSimpleObject
         }
 
         $this->xpdo->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not generate thumbnail for "' .
-            $this->get('url') . '". ' . print_r($phpThumb->debugmessages, 1));
+            $this->get('url') . '". ' . print_r($phpThumb->debugmessages, true));
 
         return false;
     }
@@ -283,7 +286,8 @@ class TicketFile extends \xPDO\Om\xPDOSimpleObject
             /*
             else {
                 $this->xpdo->log(\xPDO\xPDO::LOG_LEVEL_ERROR,
-                    '[Tickets] Could not remove file at "' . $this->get('path') . $this->get('file') . '": ' . $this->mediaSource->errors['file']
+                    '[Tickets] Could not remove file at "' . $this->get('path')
+                        . $this->get('file') . '": ' . $this->mediaSource->errors['file']
                 );
             }
             */

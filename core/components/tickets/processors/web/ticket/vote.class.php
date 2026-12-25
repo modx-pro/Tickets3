@@ -31,9 +31,11 @@ class Vote extends \MODX\Revolution\Processors\Model\CreateProcessor
             return $this->modx->lexicon('ticket_err_ticket');
         } elseif ($this->ticket->createdby == $this->modx->user->id) {
             return $this->modx->lexicon('ticket_err_vote_own');
-        } /** @var \tickets\Model\TicketVote $vote */
-        elseif ($this->modx->getCount($this->classKey,
-            array('id' => $id, 'createdby' => $this->modx->user->id, 'class' => 'tickets\Model\Ticket'))
+        } elseif (
+            $this->modx->getCount(
+                $this->classKey,
+                array('id' => $id, 'createdby' => $this->modx->user->id, 'class' => 'tickets\Model\Ticket')
+            )
         ) {
             return $this->modx->lexicon('ticket_err_vote_already');
         }
@@ -47,8 +49,9 @@ class Vote extends \MODX\Revolution\Processors\Model\CreateProcessor
      */
     public function beforeSave()
     {
-        /** @var \tickets\Model\TicketsSection $section */
-        if ($section = $this->ticket->getOne('Section')) {
+        /** @var \tickets\Model\TicketsSection|null $section */
+        $section = $this->ticket->getOne('Section');
+        if ($section) {
             $ratings = $section->getProperties('ratings');
             if (isset($ratings['days_ticket_vote']) && $ratings['days_ticket_vote'] !== '') {
                 $max = strtotime($this->ticket->get('createdon')) + ((float)$ratings['days_ticket_vote'] * 86400);
@@ -92,7 +95,8 @@ class Vote extends \MODX\Revolution\Processors\Model\CreateProcessor
         } else {
             $rating = array('rating' => 0, 'rating_plus' => 0, 'rating_minus' => 0);
 
-            $q = $this->modx->newQuery('tickets\Model\TicketVote', array('id' => $this->ticket->id, 'class' => 'tickets\Model\Ticket'));
+            $q = $this->modx->newQuery('tickets\Model\TicketVote', array('id' => $this->ticket->id,
+                'class' => 'tickets\Model\Ticket'));
             $q->innerJoin('MODX\Revolution\modUser', 'User', '`User`.`id` = `TicketVote`.`createdby`');
             $q->select('value');
             $tstart = microtime(true);
@@ -115,5 +119,4 @@ class Vote extends \MODX\Revolution\Processors\Model\CreateProcessor
 
         return $this->success('', $rating);
     }
-
 }

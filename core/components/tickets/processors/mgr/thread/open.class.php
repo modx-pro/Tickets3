@@ -4,7 +4,7 @@ namespace Tickets\Processors\Mgr\Thread;
 
 class Open extends \MODX\Revolution\Processors\Model\UpdateProcessor
 {
-    /** @var TicketThread $object */
+    /** @var \tickets\Model\TicketThread $object */
     public $object;
     public $classKey = 'tickets\Model\TicketThread';
     public $objectType = 'TicketThread';
@@ -56,9 +56,10 @@ class Open extends \MODX\Revolution\Processors\Model\UpdateProcessor
      */
     public function logManagerAction($action = '')
     {
-        $this->modx->logManagerAction($this->objectType . '_open', $this->classKey,
-            $this->object->get($this->primaryKeyField));
+        $this->modx->logManagerAction(
+            $this->objectType . '_open',
+            $this->classKey,
+            $this->object->get($this->primaryKeyField)
+        );
     }
-
 }
-

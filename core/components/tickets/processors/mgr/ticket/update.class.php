@@ -2,16 +2,18 @@
 
 namespace Tickets\Processors\Mgr\Ticket;
 
-
+/**
+ * @phpstan-consistent-constructor
+ */
 class Update extends \MODX\Revolution\Processors\Resource\Update
 {
-    /** @var Ticket $object */
+    /** @var \tickets\Model\Ticket $object */
     public $object;
     public $classKey = 'tickets\Model\Ticket';
     public $permission = 'ticket_save';
     public $languageTopics = array('resource', 'tickets:default');
-    private $_published = null;
-    private $_sendEmails = false;
+    private $published = null;
+    private $sendEmails = false;
 
     /**
      * MODX 3 resolves derivative resource processors by class_key
@@ -35,7 +37,8 @@ class Update extends \MODX\Revolution\Processors\Resource\Update
             return $this->modx->lexicon($this->objectType . '_err_ns');
         }
 
-        if (!$this->modx->getCount($this->classKey, array(
+        if (
+            !$this->modx->getCount($this->classKey, array(
                 'id' => $primaryKey,
                 'class_key' => $this->classKey,
             )) && $res = $this->modx->getObject('MODX\Revolution\modResource', array('id' => $primaryKey))
@@ -57,8 +60,8 @@ class Update extends \MODX\Revolution\Processors\Resource\Update
      */
     public function beforeSet()
     {
-        $this->_published = $this->getProperty('published', null);
-        if ($this->_published && !$this->modx->hasPermission('ticket_publish')) {
+        $this->published = $this->getProperty('published', null);
+        if ($this->published && !$this->modx->hasPermission('ticket_publish')) {
             return $this->modx->lexicon('ticket_err_publish');
         }
 
@@ -123,8 +126,10 @@ class Update extends \MODX\Revolution\Processors\Resource\Update
             $tmp = $this->parentResource->getProperties();
             $template = $tmp['template'];
             if (empty($template)) {
-                $template = $this->modx->context->getOption('tickets.default_template',
-                    $this->modx->context->getOption('default_template'));
+                $template = $this->modx->context->getOption(
+                    'tickets.default_template',
+                    $this->modx->context->getOption('default_template')
+                );
             }
             $this->setProperty('template', $template);
         }
@@ -133,8 +138,8 @@ class Update extends \MODX\Revolution\Processors\Resource\Update
             'syncsite' => 0,
             'introtext' => $introtext,
         ));
-        if ($this->modx->context->key != 'mgr' && !is_null($this->_published)) {
-            $this->setProperty('published', $this->_published);
+        if ($this->modx->context->key != 'mgr' && !is_null($this->published)) {
+            $this->setProperty('published', $this->published);
         }
         if ($this->modx->context->key == 'mgr') {
             $properties['disable_jevix'] = !empty($properties['disable_jevix']);
@@ -152,7 +157,7 @@ class Update extends \MODX\Revolution\Processors\Resource\Update
     public function beforeSave()
     {
         $time = time();
-        if ($this->_published) {
+        if ($this->published) {
             $properties = $this->object->getProperties();
             // First publication
             if (isset($properties['was_published']) && empty($properties['was_published'])) {
@@ -160,13 +165,19 @@ class Update extends \MODX\Revolution\Processors\Resource\Update
                 $this->object->set('publishedon', $time, 'integer');
                 unset($properties['was_published']);
                 $this->object->set('properties', $properties);
-                $this->_sendEmails = true;
+                $this->sendEmails = true;
 
-                /** @var TicketsSection $section */
-                if ($section = $this->object->getOne('Section')) {
+                /** @var TicketsSection|null $section */
+                $section = $this->object->getOne('Section');
+                if ($section) {
                     $ratings = $section->getProperties('ratings');
                     if (isset($ratings['min_ticket_create']) && $ratings['min_ticket_create'] !== '') {
-                        if ($profile = $this->modx->getObject('tickets\Model\TicketAuthor', $this->object->get('createdby'))) {
+                        if (
+                            $profile = $this->modx->getObject(
+                                'tickets\Model\TicketAuthor',
+                                $this->object->get('createdby')
+                            )
+                        ) {
                             $min = (float)$ratings['min_ticket_create'];
                             $rating = $profile->get('rating');
                             if ($rating < $min) {
@@ -190,7 +201,7 @@ class Update extends \MODX\Revolution\Processors\Resource\Update
     public function afterSave()
     {
         $parent = parent::afterSave();
-        if ($this->_sendEmails && $this->modx->context->key == 'mgr') {
+        if ($this->sendEmails && $this->modx->context->key == 'mgr') {
             $this->sendTicketMails();
         }
 
@@ -203,8 +214,9 @@ class Update extends \MODX\Revolution\Processors\Resource\Update
      */
     protected function sendTicketMails()
     {
-        /** @var Tickets $Tickets */
-        if ($Tickets = $this->modx->getService('tickets')) {
+        /** @var Tickets|null $Tickets */
+        $Tickets = $this->modx->getService('tickets');
+        if ($Tickets) {
             $Tickets->config['tplTicketEmailBcc'] = 'tpl.Tickets.ticket.email.bcc';
             $Tickets->config['tplTicketEmailSubscription'] = 'tpl.Tickets.ticket.email.subscription';
             $Tickets->sendTicketMails($this->object->toArray());
@@ -285,8 +297,9 @@ class Update extends \MODX\Revolution\Processors\Resource\Update
         if (empty($this->getProperty('syncsite'))) {
             return;
         }
-        /** @var TicketsSection $section */
-        if ($section = $this->object->getOne('Section')) {
+        /** @var TicketsSection|null $section */
+        $section = $this->object->getOne('Section');
+        if ($section) {
             $section->clearCache();
         }
     }
@@ -343,5 +356,4 @@ class Update extends \MODX\Revolution\Processors\Resource\Update
             array('introtext', 'content')
         );
     }
-
 }

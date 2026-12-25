@@ -98,7 +98,12 @@ if ($transport->xpdo) {
                 'is_stream' => 1,
             );
             /** @var $source modMediaSource */
-            if (!$source = $modx->getObject('MODX\Revolution\Sources\modMediaSource', array('name' => $properties['name']))) {
+            if (
+                !$source = $modx->getObject(
+                    'MODX\Revolution\Sources\modMediaSource',
+                    array('name' => $properties['name'])
+                )
+            ) {
                 $source = $modx->newObject('MODX\Revolution\Sources\modMediaSource', $properties);
             } else {
                 $default = $source->get('properties');
@@ -113,7 +118,12 @@ if ($transport->xpdo) {
                 $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not save Tickets Files media source.');
             }
 
-            if ($setting = $modx->getObject('MODX\Revolution\modSystemSetting', array('key' => 'tickets.source_default'))) {
+            if (
+                $setting = $modx->getObject(
+                    'MODX\Revolution\modSystemSetting',
+                    array('key' => 'tickets.source_default')
+                )
+            ) {
                 if (!$setting->get('value')) {
                     $setting->set('value', $source->get('id'));
                     if (!$setting->save()) {
@@ -125,13 +135,21 @@ if ($transport->xpdo) {
             if (!@mkdir(MODX_ASSETS_PATH . 'images/', 0777, true) && !is_dir(MODX_ASSETS_PATH . 'images/')) {
                 $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not create assets/images directory.');
             }
-            if (!@mkdir(MODX_ASSETS_PATH . 'images/tickets/', 0777, true) && !is_dir(MODX_ASSETS_PATH . 'images/tickets/')) {
+            if (
+                !@mkdir(MODX_ASSETS_PATH . 'images/tickets/', 0777, true) && !is_dir(MODX_ASSETS_PATH
+                . 'images/tickets/')
+            ) {
                 $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not create assets/images/tickets directory.');
             }
             break;
 
         case xPDOTransport::ACTION_UNINSTALL:
-            if ($source = $modx->getObject('MODX\Revolution\Sources\modMediaSource', array('name' => 'Tickets Files'))) {
+            if (
+                $source = $modx->getObject(
+                    'MODX\Revolution\Sources\modMediaSource',
+                    array('name' => 'Tickets Files')
+                )
+            ) {
                 if (!$source->remove()) {
                     $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not remove Tickets Files media source.');
                 }

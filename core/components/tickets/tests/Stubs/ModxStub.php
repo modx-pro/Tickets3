@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Minimal MODX stubs for unit tests without a live MODX core.
  *
@@ -9,170 +10,196 @@
  * aliases and processor bases are declared at the bottom of the file.
  */
 
-class modX
-{
-    const LOG_LEVEL_DEBUG = 1;
-    const LOG_LEVEL_INFO = 2;
-    const LOG_LEVEL_ERROR = 3;
-    const LOG_LEVEL_WARN = 4;
+namespace {
 
-    public $context;
-    public $error;
-    public $lexicon;
-    public $cacheManager;
-    public $user;
-    public $jevixInstalled = true;
-    public $logs = array();
-    public $request;
-    public $service;
-    /** @var array|null null = allow everything (legacy default) */
-    public $permissionList = null;
-
-    public function __construct()
+    class modX
     {
-        $this->context = new class {
-            public $key = 'web';
+        public const LOG_LEVEL_DEBUG = 1;
+        public const LOG_LEVEL_INFO = 2;
+        public const LOG_LEVEL_ERROR = 3;
+        public const LOG_LEVEL_WARN = 4;
 
-            public function get($k)
-            {
-                return $k === 'key' ? 'web' : null;
-            }
-        };
-        $this->lexicon = new class {
-            public function load()
-            {
-            }
-        };
-        $this->cacheManager = new class {
-            public $store = array();
-            public $deleted = array();
+        public $context;
+        public $error;
+        public $lexicon;
+        public $cacheManager;
+        public $user;
+        public $jevixInstalled = true;
+        public $logs = array();
+        public $request;
+        public $service;
+        /** @var array|null null = allow everything (legacy default) */
+        public $permissionList = null;
 
-            public function get($key)
-            {
-                return $this->store[$key] ?? null;
-            }
+        public function __construct()
+        {
+            $this->context = new class {
+                public $key = 'web';
 
-            public function set($key, $value, $ttl = 0)
-            {
-                $this->store[$key] = $value;
-            }
+                public function get($k)
+                {
+                    return $k === 'key' ? 'web' : null;
+                }
+            };
+            $this->lexicon = new class {
+                public function load()
+                {
+                }
+            };
+            $this->cacheManager = new class {
+                public $store = array();
+                public $deleted = array();
 
-            public function delete($key)
-            {
-                $this->deleted[] = $key;
-                unset($this->store[$key]);
-            }
-        };
-        $this->error = new class {
-            public function reset()
-            {
-            }
-        };
-        $this->request = new class {
-            public function getClientIp()
-            {
-                return array('ip' => '127.0.0.1');
-            }
-        };
-        $this->user = new class {
-            public $id = 0;
-            public $authenticated = false;
+                public function get($key)
+                {
+                    return $this->store[$key] ?? null;
+                }
 
-            public function get($key)
-            {
-                return false;
-            }
+                public function set($key, $value, $ttl = 0)
+                {
+                    unset($ttl);
+                    $this->store[$key] = $value;
+                }
 
-            public function isMember($groups)
-            {
-                return false;
-            }
+                public function delete($key)
+                {
+                    $this->deleted[] = $key;
+                    unset($this->store[$key]);
+                }
+            };
+            $this->error = new class {
+                public function reset()
+                {
+                }
+            };
+            $this->request = new class {
+                public function getClientIp()
+                {
+                    return array('ip' => '127.0.0.1');
+                }
+            };
+            $this->user = new class {
+                public $id = 0;
+                public $authenticated = false;
 
-            public function hasSessionContext($context)
-            {
-                return $this->authenticated;
-            }
+                public function get($key)
+                {
+                    unset($key);
 
-            public function isAuthenticated($context)
-            {
-                return $this->authenticated;
-            }
-        };
-    }
+                    return false;
+                }
 
-    public function getOption($key, $options = null, $default = null)
-    {
-        return $default;
-    }
+                public function isMember($groups)
+                {
+                    unset($groups);
 
-    public function getService($name, $class = '', $path = '')
-    {
-        return $this->service;
-    }
+                    return false;
+                }
 
-    /** @var array<string, int> per-class getCount overrides for tests */
-    public $stubCounts = array();
+                public function hasSessionContext($context)
+                {
+                    unset($context);
 
-    public function addPackage($name, $path = '')
-    {
-    }
+                    return $this->authenticated;
+                }
 
-    public function runProcessor($action = '', $data = array(), $options = array())
-    {
-        return array('action' => $action);
-    }
+                public function isAuthenticated($context)
+                {
+                    unset($context);
 
-    public function getCount($class, $criteria = null)
-    {
-        $class = self::normalizeClass($class);
-        if (array_key_exists($class, $this->stubCounts)) {
-            return $this->stubCounts[$class];
+                    return $this->authenticated;
+                }
+            };
         }
 
-        return $class === 'TicketThread' ? 1 : 0;
-    }
+        public function getOption($key, $options = null, $default = null)
+        {
+            unset($key, $options);
 
-    public function newQuery($class, $criteria = null)
-    {
-        return new class {
-            public function andCondition($condition, $conjunction = null, $group = null)
-            {
-                return $this;
-            }
-        };
-    }
-
-    public function newObject($class, $fields = array())
-    {
-        $object = new CommentTestObject();
-        if (is_array($fields)) {
-            $object->fromArray($fields);
+            return $default;
         }
 
-        return $object;
-    }
+        public function getService($name, $class = '', $path = '')
+        {
+            unset($name, $class, $path);
 
-    /**
-     * Map MODX 3 FQCN strings used by the spike-ported code to the
-     * stub's short legacy names.
-     */
-    public static function normalizeClass($class)
-    {
-        if (!is_string($class)) {
+            return $this->service;
+        }
+
+        /** @var array<string, int> per-class getCount overrides for tests */
+        public $stubCounts = array();
+
+        public function addPackage($name, $path = '')
+        {
+            unset($name, $path);
+        }
+
+        public function runProcessor($action = '', $data = array(), $options = array())
+        {
+            unset($data, $options);
+
+            return array('action' => $action);
+        }
+
+        public function getCount($class, $criteria = null)
+        {
+            unset($criteria);
+            $class = self::normalizeClass($class);
+            if (array_key_exists($class, $this->stubCounts)) {
+                return $this->stubCounts[$class];
+            }
+
+            return $class === 'TicketThread' ? 1 : 0;
+        }
+
+        public function newQuery($class, $criteria = null)
+        {
+            unset($class, $criteria);
+
+            return new class {
+                public function andCondition($condition, $conjunction = null, $group = null)
+                {
+                    unset($condition, $conjunction, $group);
+
+                    return $this;
+                }
+            };
+        }
+
+        public function newObject($class, $fields = array())
+        {
+            unset($class);
+            $object = new CommentTestObject();
+            if (is_array($fields)) {
+                $object->fromArray($fields);
+            }
+
+            return $object;
+        }
+
+        /**
+         * Map MODX 3 FQCN strings used by the spike-ported code to the
+         * stub's short legacy names.
+         */
+        public static function normalizeClass($class)
+        {
+            if (!is_string($class)) {
+                return $class;
+            }
+            foreach (array('tickets\\Model\\', 'MODX\\Revolution\\') as $prefix) {
+                if (strpos($class, $prefix) === 0) {
+                    return substr($class, strlen($prefix));
+                }
+            }
+
             return $class;
         }
-        foreach (array('tickets\\Model\\', 'MODX\\Revolution\\') as $prefix) {
-            if (strpos($class, $prefix) === 0) {
-                return substr($class, strlen($prefix));
-            }
-        }
 
-        return $class;
-    }
+        public function getFieldMeta($class)
+        {
+            unset($class);
 
-    public function getFieldMeta($class)
-    {
-        return array_fill_keys(array(
+            return array_fill_keys(array(
             'createdby',
             'createdon',
             'deleted',
@@ -189,226 +216,427 @@ class modX
             'raw',
             'text',
             'thread',
-        ), true);
-    }
-
-    public function getObject($class, $criteria = null)
-    {
-        $class = self::normalizeClass($class);
-        if ($class === 'modSnippet') {
-            return $this->jevixInstalled ? (object)array('name' => 'Jevix') : null;
-        }
-        if ($class === 'TicketThread') {
-            $thread = new CommentTestObject();
-            $thread->fromArray(array('id' => 1, 'properties' => array()));
-
-            return $thread;
+            ), true);
         }
 
-        return null;
-    }
+        public function getObject($class, $criteria = null)
+        {
+            unset($criteria);
+            $class = self::normalizeClass($class);
+            if ($class === 'modSnippet') {
+                return $this->jevixInstalled ? (object)array('name' => 'Jevix') : null;
+            }
+            if ($class === 'TicketThread') {
+                $thread = new CommentTestObject();
+                $thread->fromArray(array('id' => 1, 'properties' => array()));
 
-    public function hasPermission($permission)
-    {
-        return $this->permissionList === null || in_array($permission, $this->permissionList, true);
-    }
+                return $thread;
+            }
 
-    public function lexicon($key, $placeholders = array())
-    {
-        return $key;
-    }
-
-    public function log($level, $message)
-    {
-        $this->logs[] = array($level, $message);
-    }
-
-    public function stripTags($value)
-    {
-        return strip_tags((string)$value);
-    }
-}
-
-class modProcessorResponse
-{
-    public $modx;
-    public $response;
-
-    public function __construct(modX &$modx, $response = array())
-    {
-        $this->modx = &$modx;
-        $this->response = $response;
-    }
-
-    public function isError()
-    {
-        return empty($this->response) || !is_array($this->response) || empty($this->response['success']);
-    }
-
-    public function getMessage()
-    {
-        return isset($this->response['message']) ? $this->response['message'] : '';
-    }
-
-    public function getResponse()
-    {
-        return $this->response;
-    }
-}
-
-class modObjectCreateProcessor
-{
-    public $modx;
-    public $object;
-    public $properties = array();
-    public $fieldErrors = array();
-
-    public function addFieldError($field, $message)
-    {
-        $this->fieldErrors[$field] = $message;
-    }
-
-    public function hasErrors()
-    {
-        return !empty($this->fieldErrors);
-    }
-
-    public function beforeSet()
-    {
-        return true;
-    }
-
-    public function beforeSave()
-    {
-        return true;
-    }
-
-    public function getProperties()
-    {
-        return $this->properties;
-    }
-
-    public function getProperty($key, $default = null)
-    {
-        return array_key_exists($key, $this->properties) ? $this->properties[$key] : $default;
-    }
-
-    public function process()
-    {
-        if (method_exists($this, 'checkPermissions') && !$this->checkPermissions()) {
-            return false;
+            return null;
         }
 
-        $beforeSet = $this->beforeSet();
-        if ($beforeSet !== true) {
-            return $beforeSet;
+        public function hasPermission($permission)
+        {
+            return $this->permissionList === null || in_array($permission, $this->permissionList, true);
         }
 
-        $this->object->fromArray($this->properties);
-        $beforeSave = $this->beforeSave();
-        if ($beforeSave !== true) {
-            return $beforeSave;
+        public function lexicon($key, $placeholders = array())
+        {
+            unset($placeholders);
+
+            return $key;
         }
 
-        $this->object->save();
+        public function log($level, $message)
+        {
+            $this->logs[] = array($level, $message);
+        }
 
-        return true;
+        public function stripTags($value)
+        {
+            return strip_tags((string)$value);
+        }
     }
 
-    public function setProperties(array $properties)
+    class modProcessorResponse
     {
-        $this->properties = array_merge($this->properties, $properties);
+        public $modx;
+        public $response;
+
+        public function __construct(modX &$modx, $response = array())
+        {
+            $this->modx = &$modx;
+            $this->response = $response;
+        }
+
+        public function isError()
+        {
+            return empty($this->response) || !is_array($this->response) || empty($this->response['success']);
+        }
+
+        public function getMessage()
+        {
+            return isset($this->response['message']) ? $this->response['message'] : '';
+        }
+
+        public function getResponse()
+        {
+            return $this->response;
+        }
     }
 
-    public function setProperty($key, $value)
+    class modObjectCreateProcessor
     {
-        $this->properties[$key] = $value;
+        public $modx;
+        public $object;
+        public $properties = array();
+        public $fieldErrors = array();
+
+        public function addFieldError($field, $message)
+        {
+            $this->fieldErrors[$field] = $message;
+        }
+
+        public function hasErrors()
+        {
+            return !empty($this->fieldErrors);
+        }
+
+        public function beforeSet()
+        {
+            return true;
+        }
+
+        public function beforeSave()
+        {
+            return true;
+        }
+
+        public function getProperties()
+        {
+            return $this->properties;
+        }
+
+        public function getProperty($key, $default = null)
+        {
+            return array_key_exists($key, $this->properties) ? $this->properties[$key] : $default;
+        }
+
+        public function process()
+        {
+            if (method_exists($this, 'checkPermissions') && !$this->checkPermissions()) {
+                return false;
+            }
+
+            $beforeSet = $this->beforeSet();
+            if ($beforeSet !== true) {
+                return $beforeSet;
+            }
+
+            $this->object->fromArray($this->properties);
+            $beforeSave = $this->beforeSave();
+            if ($beforeSave !== true) {
+                return $beforeSave;
+            }
+
+            $this->object->save();
+
+            return true;
+        }
+
+        public function setProperties(array $properties)
+        {
+            $this->properties = array_merge($this->properties, $properties);
+        }
+
+        public function setProperty($key, $value)
+        {
+            $this->properties[$key] = $value;
+        }
+
+        public function unsetProperty($key)
+        {
+            unset($this->properties[$key]);
+        }
     }
 
-    public function unsetProperty($key)
+    class modObjectUpdateProcessor extends modObjectCreateProcessor
     {
-        unset($this->properties[$key]);
     }
-}
 
-class modObjectUpdateProcessor extends modObjectCreateProcessor
-{
-}
-
-class CommentTestObject
-{
-    public $savedValues = array();
-    public $saveCalls = 0;
-    public $values = array();
-
-    public function __get($key)
+    class CommentTestObject
     {
-        return $this->values[$key] ?? null;
+        public $savedValues = array();
+        public $saveCalls = 0;
+        public $values = array();
+
+        public function __get($key)
+        {
+            return $this->values[$key] ?? null;
+        }
+
+        public function __set($key, $value)
+        {
+            $this->values[$key] = $value;
+        }
+
+        public function __isset($key)
+        {
+            return isset($this->values[$key]);
+        }
+
+        public function fromArray(array $values)
+        {
+            $this->values = array_merge($this->values, $values);
+        }
+
+        public function get($key)
+        {
+            return array_key_exists($key, $this->values) ? $this->values[$key] : null;
+        }
+
+        public function set($key, $value)
+        {
+            $this->values[$key] = $value;
+        }
+
+        public function getOne($alias)
+        {
+            unset($alias);
+
+            return null;
+        }
+
+        public function checkWebContent($content)
+        {
+            strip_tags($content);
+
+            return null;
+        }
+
+        public function save()
+        {
+            $this->saveCalls++;
+            $this->savedValues = $this->values;
+
+            return true;
+        }
     }
-
-    public function __set($key, $value)
-    {
-        $this->values[$key] = $value;
-    }
-
-    public function __isset($key)
-    {
-        return isset($this->values[$key]);
-    }
-
-    public function fromArray(array $values)
-    {
-        $this->values = array_merge($this->values, $values);
-    }
-
-    public function get($key)
-    {
-        return array_key_exists($key, $this->values) ? $this->values[$key] : null;
-    }
-
-    public function set($key, $value)
-    {
-        $this->values[$key] = $value;
-    }
-
-    public function getOne($alias)
-    {
-        return null;
-    }
-
-    public function checkWebContent($content)
-    {
-        strip_tags($content);
-
-        return null;
-    }
-
-    public function save()
-    {
-        $this->saveCalls++;
-        $this->savedValues = $this->values;
-
-        return true;
-    }
-}
 
 // The Tickets service lives in the Tickets\ namespace and its
 // constructor type-hints \MODX\Revolution\modX; alias the stub so
 // unit tests can instantiate it.
-class_alias('modX', 'MODX\\Revolution\\modX');
+    class_alias('modX', 'MODX\\Revolution\\modX');
+
+}
 
 // Stub for the MODX 3 processor response: the real class lives in
 // MODX\Revolution\Processors and the unit harness only needs
 // success/isError/message behavior.
-eval('namespace MODX\\Revolution\\Processors; class ProcessorResponse { public $modx; public $response; public function __construct($modx = null, $response = array()) { $this->modx = $modx; $this->response = $response; } public function isError() { return empty($this->response[\'success\']); } public function getMessage() { return isset($this->response[\'message\']) ? $this->response[\'message\'] : \'\'; } }');
+namespace MODX\Revolution\Processors {
+    class ProcessorResponse
+    {
+        public $modx;
+        public $response;
+
+        public function __construct($modx = null, $response = array())
+        {
+            $this->modx = $modx;
+            $this->response = $response;
+        }
+
+        public function isError()
+        {
+            return empty($this->response['success']);
+        }
+
+        public function getMessage()
+        {
+            return isset($this->response['message']) ? $this->response['message'] : '';
+        }
+
+        public function getResponse()
+        {
+            return $this->response;
+        }
+
+        public function getObject()
+        {
+            return isset($this->response['object']) ? $this->response['object'] : array();
+        }
+
+        public function getFieldErrors()
+        {
+            return array();
+        }
+    }
+
+    class ModelProcessor
+    {
+        public $modx;
+        public $properties = array();
+        public $classKey = '';
+
+        public function __construct($modx = null, array $properties = array())
+        {
+            $this->modx = $modx;
+            $this->properties = $properties;
+        }
+
+        public function getProperty($key, $default = null)
+        {
+            return array_key_exists($key, $this->properties) ? $this->properties[$key] : $default;
+        }
+
+        public function setProperties(array $properties)
+        {
+            $this->properties = array_merge($this->properties, $properties);
+        }
+
+        public function initialize()
+        {
+            return true;
+        }
+
+        public function process()
+        {
+            return $this->failure();
+        }
+
+        public function success($msg = '', $object = null)
+        {
+            return array('success' => true, 'message' => $msg, 'object' => $object);
+        }
+
+        public function failure($msg = '', $object = null)
+        {
+            return array('success' => false, 'message' => $msg, 'object' => $object);
+        }
+
+        public function run()
+        {
+            $initialized = $this->initialize();
+            if ($initialized !== true) {
+                $payload = $this->failure(is_string($initialized) ? $initialized : '');
+            } else {
+                $payload = $this->process();
+            }
+            if ($payload instanceof ProcessorResponse) {
+                return $payload;
+            }
+            if (!is_array($payload)) {
+                $payload = array(
+                    'success' => $payload === true,
+                    'message' => is_string($payload) ? $payload : '',
+                );
+            }
+
+            return new ProcessorResponse($this->modx, $payload);
+        }
+    }
+}
 
 // Stub MODX 3 processor bases: the ported Tickets processors
 // extend these; behavior mirrors the base stubs above.
-eval('namespace MODX\\Revolution\\Processors\\Model; class CreateProcessor extends \\modObjectCreateProcessor {} class UpdateProcessor extends \\modObjectUpdateProcessor {} class GetProcessor extends \\modObjectCreateProcessor { public function initialize() { return true; } public function cleanup() { return $this->success("", $this->object ? $this->object->toArray() : array()); } public function success($msg = "", $object = null) { return new \\MODX\\Revolution\\Processors\\ProcessorResponse($this->modx, array("success" => true, "message" => $msg, "object" => $object)); } }');
+namespace MODX\Revolution\Processors\Model {
+    class CreateProcessor extends \modObjectCreateProcessor
+    {
+    }
 
-eval('namespace MODX\\Revolution\\Processors; class ModelProcessor { public $modx; public $properties = array(); public $classKey = ""; public function __construct($modx = null, array $properties = array()) { $this->modx = $modx; $this->properties = $properties; } public function getProperty($key, $default = null) { return array_key_exists($key, $this->properties) ? $this->properties[$key] : $default; } public function setProperties(array $properties) { $this->properties = array_merge($this->properties, $properties); } public function initialize() { return true; } public function process() { return $this->failure(); } public function success($msg = "", $object = null) { return new ProcessorResponse($this->modx, array("success" => true, "message" => $msg, "object" => $object)); } public function failure($msg = "", $object = null) { return new ProcessorResponse($this->modx, array("success" => false, "message" => $msg, "object" => $object)); } }');
+    class UpdateProcessor extends \modObjectUpdateProcessor
+    {
+    }
 
-eval('namespace MODX\\Revolution\\Sources; class modMediaSource { public $errors = array(); public function get($key) { return null; } public function set($key, $value) {} public function initialize() { return true; } public function getPropertyList() { return array(); } public function createContainer($path, $slash = "/") { return true; } public function getObjectUrl($path) { return $path; } public function removeObject($path) { return true; } public function uploadObjectsToContainer($path, array $objects) { return true; } } class modFileMediaSource extends modMediaSource { public function createObject($path, $name, $content) { return true; } }');
+    class GetProcessor extends \modObjectCreateProcessor
+    {
+        public function initialize()
+        {
+            return true;
+        }
 
-class_alias('modObjectCreateProcessor', 'MODX\\Revolution\\Processors\\Resource\\Create');
-class_alias('modObjectUpdateProcessor', 'MODX\\Revolution\\Processors\\Resource\\Update');
+        public function cleanup()
+        {
+            return $this->success('', $this->object ? $this->object->toArray() : array());
+        }
+
+        public function success($msg = '', $object = null)
+        {
+            return new \MODX\Revolution\Processors\ProcessorResponse(
+                $this->modx,
+                array('success' => true, 'message' => $msg, 'object' => $object)
+            );
+        }
+    }
+}
+
+namespace MODX\Revolution\Sources {
+    class modMediaSource
+    {
+        public $errors = array();
+
+        public function get($key)
+        {
+            unset($key);
+
+            return null;
+        }
+
+        public function set($key, $value)
+        {
+            unset($key, $value);
+        }
+
+        public function initialize()
+        {
+            return true;
+        }
+
+        public function getPropertyList()
+        {
+            return array();
+        }
+
+        public function createContainer($path, $slash = '/')
+        {
+            unset($path, $slash);
+
+            return true;
+        }
+
+        public function getObjectUrl($path)
+        {
+            return $path;
+        }
+
+        public function removeObject($path)
+        {
+            unset($path);
+
+            return true;
+        }
+
+        public function uploadObjectsToContainer($path, array $objects)
+        {
+            unset($path, $objects);
+
+            return true;
+        }
+    }
+
+    class modFileMediaSource extends modMediaSource
+    {
+        public function createObject($path, $name, $content)
+        {
+            unset($path, $name, $content);
+
+            return true;
+        }
+    }
+}
+
+namespace {
+
+    class_alias('modObjectCreateProcessor', 'MODX\\Revolution\\Processors\\Resource\\Create');
+    class_alias('modObjectUpdateProcessor', 'MODX\\Revolution\\Processors\\Resource\\Update');
+}

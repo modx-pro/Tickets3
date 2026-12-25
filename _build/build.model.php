@@ -46,9 +46,11 @@ $schemaHash = is_file($sources['xml']) ? hash_file('sha256', $sources['xml']) : 
 if (file_exists($metadataPath)) {
     $stamp = is_file($schemaStampPath) ? trim((string)file_get_contents($schemaStampPath)) : '';
     if ($schemaHash !== '' && $stamp !== $schemaHash) {
-        $modx->log(modX::LOG_LEVEL_ERROR,
+        $modx->log(
+            modX::LOG_LEVEL_ERROR,
             'Schema changed but model was not regenerated. Regenerate model from ' . $sources['xml']
-            . ' and update ' . $schemaStampPath . ' (expected ' . $schemaHash . ', got ' . ($stamp !== '' ? $stamp : 'missing') . ').'
+            . ' and update ' . $schemaStampPath . ' (expected ' . $schemaHash . ', got '
+                . ($stamp !== '' ? $stamp : 'missing') . ').'
         );
         exit(1);
     }

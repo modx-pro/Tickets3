@@ -13,40 +13,39 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
 
 
     /**
-     * @param xPDOQuery $c
+     * @param \xPDO\Om\xPDOQuery $c
      *
-     * @return xPDOQuery
+     * @return \xPDO\Om\xPDOQuery
      */
     public function prepareQueryBeforeCount(\xPDO\Om\xPDOQuery $c)
     {
         /* Get all comments by section */
         if ($section = (int)$this->getProperty('section')) {
             if ($section = $this->modx->getObject('MODX\Revolution\modResource', $section)) {
-                $parents = $this->modx->getChildIds($section->get('id'), 1,
-                    array('context' => $section->get('context_key')));
+                $parents = $this->modx->getChildIds(
+                    $section->get('id'),
+                    1,
+                    array('context' => $section->get('context_key'))
+                );
                 if (empty($parents)) {
                     $parents = array('0');
                 }
                 $c->where(array('Thread.resource:IN' => $parents));
             }
-        } /* OR get all comments by threads list */
-        elseif ($threads = $this->getProperty('threads')) {
+        } elseif ($threads = $this->getProperty('threads')) {
+            // OR get all comments by threads list
             if (!is_array($threads)) {
                 $threads = explode(',', $threads);
             }
-            if (!empty($threads)) {
-                $c->where(array('TicketComment.thread:IN' => $threads));
-            }
-        } /* OR get all comments by tickets list */
-        elseif ($parents = $this->getProperty('parents')) {
+            $c->where(array('TicketComment.thread:IN' => $threads));
+        } elseif ($parents = $this->getProperty('parents')) {
+            // OR get all comments by tickets list
             if (!is_array($parents)) {
                 $parents = explode(',', $parents);
             }
-            if (!empty($parents)) {
-                $c->where(array('Thread.resource:IN' => $parents));
-            }
-        } /* OR get all comments */
-        else {
+            $c->where(array('Thread.resource:IN' => $parents));
+        } else {
+            // OR get all comments
             //$c->where(array('Thread.resource:!=' => 0));
         }
 
@@ -102,7 +101,7 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
 
 
     /**
-     * @param xPDOObject $object
+     * @param \xPDO\Om\xPDOObject $object
      *
      * @return array
      */
@@ -228,6 +227,4 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
 
         return $array;
     }
-
 }
-

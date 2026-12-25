@@ -4,7 +4,7 @@ define('MODX_API_MODE', true);
 
 /** @noinspection PhpIncludeInspection */
 require_once dirname(dirname(dirname(dirname(dirname(__FILE__))))) . '/index.php';
-/** @var modX $modx */
+/** @var \MODX\Revolution\modX $modx */
 $modx->services->add('error', new \MODX\Revolution\Error\modError($modx));
 $modx->error = $modx->services->get('error');
 $modx->getRequest();

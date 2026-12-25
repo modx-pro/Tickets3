@@ -1,21 +1,21 @@
 <?php
+
 namespace tickets\Model\mysql;
 
 use xPDO\xPDO;
 
 class TicketComment extends \tickets\Model\TicketComment
 {
-
     public static $metaMap = array (
         'package' => 'tickets\\Model',
         'version' => '3.0',
         'table' => 'tickets_comments',
         'extends' => 'xPDO\\Om\\xPDOSimpleObject',
-        'tableMeta' => 
+        'tableMeta' =>
         array (
             'engine' => 'InnoDB',
         ),
-        'fields' => 
+        'fields' =>
         array (
             'thread' => 0,
             'parent' => 0,
@@ -27,19 +27,19 @@ class TicketComment extends \tickets\Model\TicketComment
             'rating' => 0,
             'rating_plus' => 0,
             'rating_minus' => 0,
-            'createdon' => NULL,
+            'createdon' => null,
             'createdby' => 0,
-            'editedon' => NULL,
+            'editedon' => null,
             'editedby' => 0,
             'published' => 1,
             'deleted' => 0,
-            'deletedon' => NULL,
+            'deletedon' => null,
             'deletedby' => 0,
-            'properties' => NULL,
+            'properties' => null,
         ),
-        'fieldMeta' => 
+        'fieldMeta' =>
         array (
-            'thread' => 
+            'thread' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -48,7 +48,7 @@ class TicketComment extends \tickets\Model\TicketComment
                 'null' => false,
                 'default' => 0,
             ),
-            'parent' => 
+            'parent' =>
             array (
                 'dbtype' => 'integer',
                 'precision' => '10',
@@ -57,21 +57,21 @@ class TicketComment extends \tickets\Model\TicketComment
                 'null' => false,
                 'default' => 0,
             ),
-            'text' => 
+            'text' =>
             array (
                 'dbtype' => 'text',
                 'phptype' => 'string',
                 'null' => false,
                 'default' => '',
             ),
-            'raw' => 
+            'raw' =>
             array (
                 'dbtype' => 'text',
                 'phptype' => 'string',
                 'null' => false,
                 'default' => '',
             ),
-            'name' => 
+            'name' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '255',
@@ -79,7 +79,7 @@ class TicketComment extends \tickets\Model\TicketComment
                 'null' => false,
                 'default' => '',
             ),
-            'email' => 
+            'email' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '255',
@@ -87,7 +87,7 @@ class TicketComment extends \tickets\Model\TicketComment
                 'null' => false,
                 'default' => '',
             ),
-            'ip' => 
+            'ip' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '16',
@@ -95,7 +95,7 @@ class TicketComment extends \tickets\Model\TicketComment
                 'null' => false,
                 'default' => '0.0.0.0',
             ),
-            'rating' => 
+            'rating' =>
             array (
                 'dbtype' => 'smallint',
                 'precision' => '5',
@@ -103,7 +103,7 @@ class TicketComment extends \tickets\Model\TicketComment
                 'null' => true,
                 'default' => 0,
             ),
-            'rating_plus' => 
+            'rating_plus' =>
             array (
                 'dbtype' => 'smallint',
                 'precision' => '5',
@@ -111,7 +111,7 @@ class TicketComment extends \tickets\Model\TicketComment
                 'null' => true,
                 'default' => 0,
             ),
-            'rating_minus' => 
+            'rating_minus' =>
             array (
                 'dbtype' => 'smallint',
                 'precision' => '5',
@@ -119,13 +119,13 @@ class TicketComment extends \tickets\Model\TicketComment
                 'null' => true,
                 'default' => 0,
             ),
-            'createdon' => 
+            'createdon' =>
             array (
                 'dbtype' => 'datetime',
                 'phptype' => 'datetime',
                 'null' => true,
             ),
-            'createdby' => 
+            'createdby' =>
             array (
                 'dbtype' => 'integer',
                 'precision' => '10',
@@ -134,13 +134,13 @@ class TicketComment extends \tickets\Model\TicketComment
                 'null' => false,
                 'default' => 0,
             ),
-            'editedon' => 
+            'editedon' =>
             array (
                 'dbtype' => 'datetime',
                 'phptype' => 'datetime',
                 'null' => true,
             ),
-            'editedby' => 
+            'editedby' =>
             array (
                 'dbtype' => 'integer',
                 'precision' => '10',
@@ -149,7 +149,7 @@ class TicketComment extends \tickets\Model\TicketComment
                 'null' => false,
                 'default' => 0,
             ),
-            'published' => 
+            'published' =>
             array (
                 'dbtype' => 'tinyint',
                 'precision' => '1',
@@ -158,7 +158,7 @@ class TicketComment extends \tickets\Model\TicketComment
                 'null' => false,
                 'default' => 1,
             ),
-            'deleted' => 
+            'deleted' =>
             array (
                 'dbtype' => 'tinyint',
                 'precision' => '1',
@@ -167,13 +167,13 @@ class TicketComment extends \tickets\Model\TicketComment
                 'null' => false,
                 'default' => 0,
             ),
-            'deletedon' => 
+            'deletedon' =>
             array (
                 'dbtype' => 'datetime',
                 'phptype' => 'datetime',
                 'null' => true,
             ),
-            'deletedby' => 
+            'deletedby' =>
             array (
                 'dbtype' => 'integer',
                 'precision' => '10',
@@ -182,24 +182,24 @@ class TicketComment extends \tickets\Model\TicketComment
                 'null' => false,
                 'default' => 0,
             ),
-            'properties' => 
+            'properties' =>
             array (
                 'dbtype' => 'text',
                 'phptype' => 'json',
                 'null' => true,
             ),
         ),
-        'indexes' => 
+        'indexes' =>
         array (
-            'thread' => 
+            'thread' =>
             array (
                 'alias' => 'thread',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'thread' => 
+                    'thread' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -207,15 +207,15 @@ class TicketComment extends \tickets\Model\TicketComment
                     ),
                 ),
             ),
-            'parent' => 
+            'parent' =>
             array (
                 'alias' => 'parent',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'parent' => 
+                    'parent' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -223,15 +223,15 @@ class TicketComment extends \tickets\Model\TicketComment
                     ),
                 ),
             ),
-            'deleted' => 
+            'deleted' =>
             array (
                 'alias' => 'deleted',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'deleted' => 
+                    'deleted' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -239,15 +239,15 @@ class TicketComment extends \tickets\Model\TicketComment
                     ),
                 ),
             ),
-            'published' => 
+            'published' =>
             array (
                 'alias' => 'published',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'published' => 
+                    'published' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -255,15 +255,15 @@ class TicketComment extends \tickets\Model\TicketComment
                     ),
                 ),
             ),
-            'rating' => 
+            'rating' =>
             array (
                 'alias' => 'rating',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'rating' => 
+                    'rating' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -271,33 +271,33 @@ class TicketComment extends \tickets\Model\TicketComment
                     ),
                 ),
             ),
-            'creator_published_deleted_created' => 
+            'creator_published_deleted_created' =>
             array (
                 'alias' => 'creator_published_deleted_created',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'createdby' => 
+                    'createdby' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'deleted' => 
+                    'deleted' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'published' => 
+                    'published' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'createdon' => 
+                    'createdon' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -305,33 +305,33 @@ class TicketComment extends \tickets\Model\TicketComment
                     ),
                 ),
             ),
-            'thread_published_deleted_created' => 
+            'thread_published_deleted_created' =>
             array (
                 'alias' => 'thread_published_deleted_created',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'thread' => 
+                    'thread' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'published' => 
+                    'published' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'deleted' => 
+                    'deleted' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'createdon' => 
+                    'createdon' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -340,9 +340,9 @@ class TicketComment extends \tickets\Model\TicketComment
                 ),
             ),
         ),
-        'composites' => 
+        'composites' =>
         array (
-            'Votes' => 
+            'Votes' =>
             array (
                 'class' => 'tickets\\Model\\TicketVote',
                 'local' => 'id',
@@ -350,7 +350,7 @@ class TicketComment extends \tickets\Model\TicketComment
                 'cardinality' => 'many',
                 'owner' => 'local',
             ),
-            'Total' => 
+            'Total' =>
             array (
                 'class' => 'tickets\\Model\\TicketTotal',
                 'local' => 'id',
@@ -359,9 +359,9 @@ class TicketComment extends \tickets\Model\TicketComment
                 'owner' => 'local',
             ),
         ),
-        'aggregates' => 
+        'aggregates' =>
         array (
-            'User' => 
+            'User' =>
             array (
                 'class' => 'MODX\\Revolution\\modUser',
                 'local' => 'createdby',
@@ -369,7 +369,7 @@ class TicketComment extends \tickets\Model\TicketComment
                 'cardinality' => 'one',
                 'owner' => 'foreign',
             ),
-            'UserProfile' => 
+            'UserProfile' =>
             array (
                 'class' => 'MODX\\Revolution\\modUserProfile',
                 'local' => 'createdby',
@@ -377,7 +377,7 @@ class TicketComment extends \tickets\Model\TicketComment
                 'cardinality' => 'one',
                 'owner' => 'foreign',
             ),
-            'Thread' => 
+            'Thread' =>
             array (
                 'class' => 'tickets\\Model\\TicketThread',
                 'local' => 'thread',
@@ -385,7 +385,7 @@ class TicketComment extends \tickets\Model\TicketComment
                 'cardinality' => 'one',
                 'owner' => 'foreign',
             ),
-            'Parent' => 
+            'Parent' =>
             array (
                 'class' => 'tickets\\Model\\TicketComment',
                 'local' => 'parent',
@@ -393,7 +393,7 @@ class TicketComment extends \tickets\Model\TicketComment
                 'cardinality' => 'one',
                 'owner' => 'foreign',
             ),
-            'Children' => 
+            'Children' =>
             array (
                 'class' => 'tickets\\Model\\TicketComment',
                 'local' => 'id',
@@ -403,5 +403,4 @@ class TicketComment extends \tickets\Model\TicketComment
             ),
         ),
     );
-
 }

@@ -4,7 +4,7 @@ namespace Tickets\Processors\Mgr\Comment;
 
 class Remove extends \MODX\Revolution\Processors\Model\RemoveProcessor
 {
-    /** @var TicketComment $object */
+    /** @var \tickets\Model\TicketComment $object */
     public $object;
     public $checkRemovePermission = true;
     public $objectType = 'TicketComment';
@@ -47,13 +47,13 @@ class Remove extends \MODX\Revolution\Processors\Model\RemoveProcessor
 
 
     /**
-     * @param TicketComment $parent
+     * @param \tickets\Model\TicketComment $parent
      */
     protected function getChildren(\tickets\Model\TicketComment $parent)
     {
         $children = $parent->getMany('Children');
         if (count($children) > 0) {
-            /** @var TicketComment $child */
+            /** @var \tickets\Model\TicketComment $child */
             foreach ($children as $child) {
                 $this->children[] = $child->get('id');
                 $this->getChildren($child);
@@ -68,8 +68,9 @@ class Remove extends \MODX\Revolution\Processors\Model\RemoveProcessor
     public function afterRemove()
     {
         $this->object->clearTicketCache();
-        /** @var TicketThread $thread */
-        if ($thread = $this->object->getOne('Thread')) {
+        /** @var TicketThread|null $thread */
+        $thread = $this->object->getOne('Thread');
+        if ($thread) {
             $thread->updateLastComment();
         }
 
@@ -85,9 +86,10 @@ class Remove extends \MODX\Revolution\Processors\Model\RemoveProcessor
      */
     public function logManagerAction()
     {
-        $this->modx->logManagerAction($this->objectType . '_remove', $this->classKey,
-            $this->object->get($this->primaryKeyField));
+        $this->modx->logManagerAction(
+            $this->objectType . '_remove',
+            $this->classKey,
+            $this->object->get($this->primaryKeyField)
+        );
     }
-
 }
-

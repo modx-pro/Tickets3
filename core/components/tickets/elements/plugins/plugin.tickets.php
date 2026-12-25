@@ -1,7 +1,7 @@
 <?php
-/** @var modX $modx */
-switch ($modx->event->name) {
 
+/** @var \MODX\Revolution\modX $modx */
+switch ($modx->event->name) {
     case 'OnSiteRefresh':
         if ($modx->cacheManager->refresh(array('default/tickets' => array()))) {
             $modx->log(\MODX\Revolution\modX::LOG_LEVEL_INFO, $modx->lexicon('refresh_default') . ': Tickets');
@@ -40,8 +40,9 @@ switch ($modx->event->name) {
         $section_uri = implode('/', $matches) . '/';
 
         if ($section_id = $modx->findResource($section_uri)) {
-            /** @var \tickets\Model\TicketsSection $section */
-            if ($section = $modx->getObject('tickets\Model\TicketsSection', array('id' => $section_id))) {
+            /** @var \tickets\Model\TicketsSection|null $section */
+            $section = $modx->getObject('tickets\Model\TicketsSection', array('id' => $section_id));
+            if ($section) {
                 if (is_numeric($ticket_uri)) {
                     $ticket_id = $ticket_uri;
                 } elseif (preg_match('#^\d+#', $ticket_uri, $tmp)) {
@@ -59,8 +60,10 @@ switch ($modx->event->name) {
                 if (!empty($ticket_id)) {
                     if ($ticket = $modx->getObject('tickets\Model\Ticket', array('id' => $ticket_id, 'deleted' => 0))) {
                         if ($ticket->published) {
-                            $modx->sendRedirect($modx->makeUrl($ticket_id),
-                                array('responseCode' => 'HTTP/1.1 301 Moved Permanently'));
+                            $modx->sendRedirect(
+                                $modx->makeUrl($ticket_id),
+                                array('responseCode' => 'HTTP/1.1 301 Moved Permanently')
+                            );
                         } elseif ($unp_id = $modx->getOption('tickets.unpublished_ticket_page')) {
                             $modx->sendForward($unp_id, 'HTTP/1.1 403 Forbidden');
                         }
@@ -117,7 +120,8 @@ switch ($modx->event->name) {
         $params = is_array($modx->event->params) ? $modx->event->params : array();
         $mode = isset($params['mode']) ? (string)$params['mode'] : '';
         $user = isset($params['user']) ? $params['user'] : null;
-        if ($mode === 'new' && $user instanceof \MODX\Revolution\modUser
+        if (
+            $mode === 'new' && $user instanceof \MODX\Revolution\modUser
             && !$modx->getObject('tickets\Model\TicketAuthor', $user->get('id'))
         ) {
             $profile = $modx->newObject('tickets\Model\TicketAuthor');
@@ -144,7 +148,10 @@ switch ($modx->event->name) {
         }
         $ticketClass = 'tickets\Model\Ticket';
         foreach ($ids as $id) {
-            foreach ($modx->getIterator('tickets\Model\TicketFile', array('class' => $ticketClass, 'parent' => $id)) as $file) {
+            foreach (
+                $modx->getIterator('tickets\Model\TicketFile', array('class' => $ticketClass,
+                'parent' => $id)) as $file
+            ) {
                 $file->remove();
             }
             $modx->removeCollection('tickets\Model\TicketVote', array('id' => $id, 'class' => $ticketClass));
@@ -152,7 +159,8 @@ switch ($modx->event->name) {
             $modx->removeCollection('tickets\Model\TicketView', array('parent' => $id));
 
             $q = $modx->newQuery('tickets\Model\TicketAuthorAction', array('ticket' => $id));
-            $q->select($modx->getSelectColumns('tickets\Model\TicketAuthorAction', 'TicketAuthorAction', '', array('id', 'action', 'owner', 'createdby')));
+            $q->select($modx->getSelectColumns('tickets\Model\TicketAuthorAction', 'TicketAuthorAction', '', array('id',
+                'action', 'owner', 'createdby')));
             $actions = array();
             if ($q->prepare() && $q->stmt->execute()) {
                 $actions = $q->stmt->fetchAll(PDO::FETCH_ASSOC) ?: array();
@@ -169,14 +177,14 @@ switch ($modx->event->name) {
         break;
 
     case 'OnResourceDuplicate':
-        /** @var \MODX\Revolution\modResource $newResource */
-        if (empty($newResource) || !is_object($newResource)) {
+        /** @var \MODX\Revolution\modResource|null $newResource */
+        if (!$newResource instanceof \MODX\Revolution\modResource) {
             break;
         }
         if ($newResource->get('class_key') !== 'tickets\Model\Ticket') {
             break;
         }
-        /** @var \tickets\Model\Ticket $ticket */
+        /** @var \tickets\Model\Ticket|null $ticket */
         $ticket = ($newResource instanceof \tickets\Model\Ticket)
             ? $newResource
             : $modx->getObject('tickets\Model\Ticket', $newResource->get('id'));
@@ -184,5 +192,4 @@ switch ($modx->event->name) {
             $ticket->regenerateAliasUri();
         }
         break;
-
 }

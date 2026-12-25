@@ -1,4 +1,5 @@
 <?php
+
 /**
  * In-process smoke for the MODX 3 web increment (#262 Phase A
  * increment 5): seeds section/ticket/thread/comment/file through
@@ -58,7 +59,8 @@ $_SESSION['mgrValidated'] = 1;
 
 $modx->addPackage('tickets\Model', MODX_CORE_PATH . 'components/tickets/model/', null);
 
-$created = array('file' => null, 'comment' => null, 'thread' => null, 'ticket' => null, 'section' => null, 'author' => null);
+$created = array('file' => null, 'comment' => null, 'thread' => null, 'ticket' => null, 'section' => null,
+    'author' => null);
 $cleanup = function () use ($modx, &$created) {
     foreach (array('file', 'comment', 'thread', 'ticket', 'section', 'author') as $key) {
         if ($created[$key] && $obj = $modx->getObject($created[$key]['class'], $created[$key]['id'])) {
@@ -227,7 +229,8 @@ $check(strpos($out, $ticketMarker) !== false, 'TicketLatest(tickets) renders see
 
 $out = (string)$modx->runSnippet('TicketLatest', array('action' => 'comments'));
 $excerpt('TicketLatestComments', $out);
-$check(strpos($out, $ticketMarker) !== false && strpos($out, 'Smoke Guest') !== false, 'TicketLatest(comments) renders seeded comment');
+$check(strpos($out, $ticketMarker) !== false && strpos($out, 'Smoke Guest') !== false, 'TicketLatest(comments) renders '
+    . 'seeded comment');
 
 // #32: TicketForm session must stay bounded and never leak the whole map.
 require_once MODX_CORE_PATH . 'components/tickets/model/tickets/tickets.class.php';
@@ -235,7 +238,8 @@ $_SESSION['TicketForm'] = array();
 for ($i = 0; $i < 30; $i++) {
     \Tickets\Tickets::storeFormConfig(array('tid' => $i, 'ctx' => 'web'));
 }
-$check(count($_SESSION['TicketForm']) <= 20, 'TicketForm session is bounded (count=' . count($_SESSION['TicketForm']) . ')');
+$check(count($_SESSION['TicketForm']) <= 20, 'TicketForm session is bounded (count=' . count($_SESSION['TicketForm'])
+    . ')');
 $missing = \Tickets\Tickets::getFormConfig('no-such-key');
 $check($missing === null, 'Unknown form_key returns null (no session map leak)');
 $knownKey = \Tickets\Tickets::storeFormConfig(array('tid' => 99, 'ctx' => 'web'));
@@ -291,7 +295,8 @@ $check(strpos($response->getResponse(), $commentMarker) !== false, 'Thread Get r
 
 $response = $run('Tickets\Processors\Web\Comment\Vote', array('id' => (int)$comment->get('id'), 'value' => 0));
 $check(!$response->isError(), 'Comment Vote accepts value 0 as abstain: ' . $response->getMessage());
-$abstainRow = $modx->getObject('tickets\Model\TicketVote', array('id' => (int)$comment->get('id'), 'class' => 'tickets\Model\TicketComment', 'createdby' => 1));
+$abstainRow = $modx->getObject('tickets\Model\TicketVote', array('id' => (int)$comment->get('id'),
+    'class' => 'tickets\Model\TicketComment', 'createdby' => 1));
 $check($abstainRow && (int)$abstainRow->get('value') === 0, 'abstain comment vote row stores value 0');
 
 // #30: rating_minus is a positive counter, like Ticket::getRating().
@@ -308,19 +313,25 @@ $negativeVote->fromArray(array(
 $check((bool)$negativeVote->save(), 'negative comment vote fixture saved');
 $comment->updateRating();
 $commentReloaded = $modx->getObject('tickets\Model\TicketComment', (int)$comment->get('id'), false);
-$check($commentReloaded && (int)$commentReloaded->get('rating_minus') === 1,
-    'comment rating_minus is stored as a positive count');
+$check(
+    $commentReloaded && (int)$commentReloaded->get('rating_minus') === 1,
+    'comment rating_minus is stored as a positive count'
+);
 // #30: the rendered comment must not print a negative rating_minus.
 $response = $run('Tickets\Processors\Web\Thread\Get', array('thread' => $threadName));
 $check(!$response->isError(), 'Thread Get runs with comment votes: ' . $response->getMessage());
 $out = (string)$response->getResponse();
-$check(strpos($out, '↓-1') === false,
-    'thread HTML does not render ↓-1 for the comment rating');
+$check(
+    strpos($out, '↓-1') === false,
+    'thread HTML does not render ↓-1 for the comment rating'
+);
 $negativeVote->remove();
 $comment->updateRating();
 $commentReloaded = $modx->getObject('tickets\Model\TicketComment', (int)$comment->get('id'), false);
-$check($commentReloaded && (int)$commentReloaded->get('rating_minus') === 0,
-    'comment rating_minus drops back after vote removal');
+$check(
+    $commentReloaded && (int)$commentReloaded->get('rating_minus') === 0,
+    'comment rating_minus drops back after vote removal'
+);
 
 // modResource::beforeSave forces createdby to the current user
 // on insert; flip the fixture to another author so the admin's
@@ -346,22 +357,30 @@ $check(!$response->isError(), 'Ticket Vote processor runs: ' . $response->getMes
 $ticketId = (int)$ticket->get('id');
 $total = $modx->getObject('tickets\Model\TicketTotal', array('id' => $ticketId, 'class' => 'tickets\Model\Ticket'));
 $ratingBefore = $total ? (int)$total->get('rating') : 0;
-$actionRow = $modx->getObject('tickets\Model\TicketAuthorAction',
-    array('id' => $ticketId, 'action' => 'vote_ticket', 'owner' => 2, 'createdby' => 1));
+$actionRow = $modx->getObject(
+    'tickets\Model\TicketAuthorAction',
+    array('id' => $ticketId, 'action' => 'vote_ticket', 'owner' => 2, 'createdby' => 1)
+);
 $check($actionRow !== null && (int)$actionRow->get('rating') > 0, 'ticket vote created an author action');
-$voteRow = $modx->getObject('tickets\Model\TicketVote',
-    array('id' => $ticketId, 'class' => 'tickets\Model\Ticket', 'createdby' => 1));
+$voteRow = $modx->getObject(
+    'tickets\Model\TicketVote',
+    array('id' => $ticketId, 'class' => 'tickets\Model\Ticket', 'createdby' => 1)
+);
 $check($voteRow !== null, 'ticket vote row exists');
 if ($voteRow && $actionRow) {
     $actionRating = (int)$actionRow->get('rating');
     $voteRow->remove();
     $total = $modx->getObject('tickets\Model\TicketTotal', array('id' => $ticketId, 'class' => 'tickets\Model\Ticket'));
     $ratingAfter = $total ? (int)$total->get('rating') : 0;
-    $check($ratingAfter === $ratingBefore - $actionRating,
-        'removing a vote repairs TicketTotal rating (' . $ratingBefore . ' -> ' . $ratingAfter . ')');
+    $check(
+        $ratingAfter === $ratingBefore - $actionRating,
+        'removing a vote repairs TicketTotal rating (' . $ratingBefore . ' -> ' . $ratingAfter . ')'
+    );
     $authorRow = $modx->getObject('tickets\Model\TicketAuthor', 2);
-    $check($authorRow && (int)$authorRow->get('rating') === $authorRatingBefore,
-        'removing a vote repairs the author rating');
+    $check(
+        $authorRow && (int)$authorRow->get('rating') === $authorRatingBefore,
+        'removing a vote repairs the author rating'
+    );
 }
 
 // #29: removeExpired() deletes out-of-window votes through the model.
@@ -386,12 +405,20 @@ $expiredVote->fromArray(array(
 $check((bool)$expiredVote->save(), 'expired vote fixture saved');
 $removed = \tickets\Model\TicketVote::removeExpired($modx);
 $check($removed >= 1, 'removeExpired() removed the out-of-window vote (removed=' . $removed . ')');
-$check($modx->getObject('tickets\Model\TicketVote',
-    array('id' => $ticketId, 'class' => 'tickets\Model\Ticket', 'createdby' => 3)) === null,
-    'expired vote row is gone');
-$check($modx->getObject('tickets\Model\TicketAuthorAction',
-    array('id' => $ticketId, 'action' => 'vote_ticket', 'owner' => 2, 'createdby' => 3)) === null,
-    'expired vote action is gone');
+$check(
+    $modx->getObject(
+        'tickets\Model\TicketVote',
+        array('id' => $ticketId, 'class' => 'tickets\Model\Ticket', 'createdby' => 3)
+    ) === null,
+    'expired vote row is gone'
+);
+$check(
+    $modx->getObject(
+        'tickets\Model\TicketAuthorAction',
+        array('id' => $ticketId, 'action' => 'vote_ticket', 'owner' => 2, 'createdby' => 3)
+    ) === null,
+    'expired vote action is gone'
+);
 
 $ticketRow->set('createdon', $originalCreatedon);
 $ticketRow->save();
@@ -408,9 +435,13 @@ $check(!$response->isError(), 'Ticket Star processor runs: ' . $response->getMes
 $out = (string)$modx->runSnippet('getStars', array('class' => 'Ticket', 'user' => 1));
 $check(strpos($out, $ticketMarker) !== false, 'getStars renders starred ticket after Ticket Star');
 
-$response = $run('Tickets\Processors\Web\File\Desc', array('id' => (int)$file->get('id'), 'description' => 'Smoke desc'));
+$response = $run('Tickets\Processors\Web\File\Desc', array('id' => (int)$file->get('id'),
+    'description' => 'Smoke desc'));
 $check(!$response->isError(), 'File Desc processor runs: ' . $response->getMessage());
-$check($modx->getObject('tickets\Model\TicketFile', (int)$file->get('id'))->get('description') === 'Smoke desc', 'File Desc persisted');
+$check(
+    $modx->getObject('tickets\Model\TicketFile', (int)$file->get('id'))->get('description') === 'Smoke desc',
+    'File Desc persisted'
+);
 
 $response = $run('Tickets\Processors\Web\File\Sort', array());
 $check($response->isError(), 'File Sort without rank is rejected');
@@ -420,11 +451,15 @@ $check($response->isError(), 'File Sort with non-array rank is rejected');
 
 $response = $run('Tickets\Processors\Web\File\Sort', array('rank' => array(5 => (int)$file->get('id'))));
 $check(!$response->isError(), 'File Sort processor runs: ' . $response->getMessage());
-$check((int)$modx->getObject('tickets\Model\TicketFile', (int)$file->get('id'))->get('rank') === 5, 'File Sort persisted');
+$check(
+    (int)$modx->getObject('tickets\Model\TicketFile', (int)$file->get('id'))->get('rank') === 5,
+    'File Sort persisted'
+);
 
 $response = $run('Tickets\Processors\Web\File\Delete', array('id' => (int)$file->get('id')));
 $check(!$response->isError(), 'File Delete processor runs: ' . $response->getMessage());
-$check((int)$modx->getObject('tickets\Model\TicketFile', (int)$file->get('id'))->get('deleted') === 1, 'File Delete toggled deleted');
+$check((int)$modx->getObject('tickets\Model\TicketFile', (int)$file->get('id'))->get('deleted') === 1, 'File Delete '
+    . 'toggled deleted');
 
 // Delete/Undelete are owner-only: reassign authorship to the
 // admin after the vote/star checks above used createdby=0.
@@ -434,18 +469,23 @@ $ticketRow->save();
 
 $response = $run('Tickets\Processors\Web\Ticket\Delete', array('id' => (int)$ticket->get('id')));
 $check(!$response->isError(), 'Ticket Delete processor runs: ' . $response->getMessage());
-$check((int)$modx->getObject('MODX\Revolution\modResource', (int)$ticket->get('id'))->get('deleted') === 1, 'Ticket Delete soft-deleted the ticket');
+$check((int)$modx->getObject('MODX\Revolution\modResource', (int)$ticket->get('id'))->get('deleted') === 1, 'Ticket '
+    . 'Delete soft-deleted the ticket');
 
 $response = $run('Tickets\Processors\Web\Ticket\Undelete', array('id' => (int)$ticket->get('id')));
 $check(!$response->isError(), 'Ticket Undelete processor runs: ' . $response->getMessage());
-$check((int)$modx->getObject('MODX\Revolution\modResource', (int)$ticket->get('id'))->get('deleted') === 0, 'Ticket Undelete restored the ticket');
+$check((int)$modx->getObject('MODX\Revolution\modResource', (int)$ticket->get('id'))->get('deleted') === 0, 'Ticket '
+    . 'Undelete restored the ticket');
 
 $cleanup();
 
 if (!empty($failures)) {
     $errorLog = MODX_CORE_PATH . 'cache/logs/error.log';
     if (is_file($errorLog)) {
-        echo 'DEBUG MODX errorlog tail: ' . substr(preg_replace('/\s+/', ' ', (string)file_get_contents($errorLog)), -4000) . "\n";
+        echo 'DEBUG MODX errorlog tail: ' . substr(
+            preg_replace('/\s+/', ' ', (string)file_get_contents($errorLog)),
+            -4000
+        ) . "\n";
     }
     fwrite(STDERR, 'SMOKE3W_FAIL: ' . implode('; ', $failures) . "\n");
     exit(1);

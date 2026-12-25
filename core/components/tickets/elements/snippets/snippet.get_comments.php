@@ -1,10 +1,13 @@
 <?php
+
+/** @var \MODX\Revolution\modX $modx */
+
 /** @var array $scriptProperties */
-/** @var Tickets $Tickets */
+/** @var \Tickets\Tickets $Tickets */
 $Tickets = new \Tickets\Tickets($modx, $scriptProperties);
 $Tickets->initialize($modx->context->key, $scriptProperties);
 
-/** @var pdoFetch $pdoFetch */
+/** @var \ModxPro\PdoTools\Fetch|null $pdoFetch */
 $pdoFetch = $modx->getService('pdoFetch');
 // Fenom-first pipeline (pdoTools3): converted {$field} tags render
 // via Fenom; remaining MODX tags resolve via fastProcess.
@@ -49,9 +52,9 @@ if (!empty($parents) || !empty($resources) || !empty($threads)) {
                 continue;
             }
             if ($v[0] == '-') {
-                $threads_out[] = abs($v);
+                $threads_out[] = abs((int) $v);
             } else {
-                $threads_in[] = abs($v);
+                $threads_in[] = abs((int) $v);
             }
         }
         if (!empty($threads_in)) {
@@ -116,9 +119,9 @@ if (!empty($comments)) {
             continue;
         }
         if ($v[0] == '-') {
-            $comments_out[] = abs($v);
+            $comments_out[] = abs((int) $v);
         } else {
-            $comments_in[] = abs($v);
+            $comments_in[] = abs((int) $v);
         }
     }
     if (!empty($comments_in)) {
@@ -138,18 +141,21 @@ $innerJoin = array(
 );
 $leftJoin = array(
     'User' => array('class' => 'MODX\Revolution\modUser', 'on' => '`User`.`id` = `TicketComment`.`createdby`'),
-    'Profile' => array('class' => 'MODX\Revolution\modUserProfile', 'on' => '`Profile`.`internalKey` = `TicketComment`.`createdby`'),
+    'Profile' => array('class' => 'MODX\Revolution\modUserProfile', 'on' => '`Profile`.`internalKey` = '
+        . '`TicketComment`.`createdby`'),
     'Ticket' => array('class' => 'tickets\Model\Ticket', 'on' => '`Ticket`.`id` = `Thread`.`resource`'),
     'Section' => array('class' => 'tickets\Model\TicketsSection', 'on' => '`Section`.`id` = `Ticket`.`parent`'),
 );
 if ($Tickets->authenticated) {
     $leftJoin['Vote'] = array(
         'class' => 'tickets\Model\TicketVote',
-        'on' => '`Vote`.`id` = `TicketComment`.`id` AND `Vote`.`class` = "tickets\\\\Model\\\\TicketComment" AND `Vote`.`createdby` = ' . $modx->user->id,
+        'on' => '`Vote`.`id` = `TicketComment`.`id` AND `Vote`.`class` = "tickets\\\\Model\\\\TicketComment" AND '
+            . '`Vote`.`createdby` = ' . $modx->user->id,
     );
     $leftJoin['Star'] = array(
         'class' => 'tickets\Model\TicketStar',
-        'on' => '`Star`.`id` = `TicketComment`.`id` AND `Star`.`class` = "tickets\\\\Model\\\\TicketComment" AND `Star`.`createdby` = ' . $modx->user->id,
+        'on' => '`Star`.`id` = `TicketComment`.`id` AND `Star`.`class` = "tickets\\\\Model\\\\TicketComment" AND '
+            . '`Star`.`createdby` = ' . $modx->user->id,
     );
 }
 // Fields to select
@@ -158,8 +164,13 @@ $select = array(
     'Thread' => '`Thread`.`resource`, `Thread`.`comments`',
     'User' => '`User`.`username`',
     // sessionid excluded: pdoTools3 rejects sensitive user columns.
-    'Profile' => $modx->getSelectColumns('MODX\Revolution\modUserProfile', 'Profile', '', array('id', 'email', 'sessionid'),
-            true) . ',`Profile`.`email` as `user_email`',
+    'Profile' => $modx->getSelectColumns(
+        'MODX\Revolution\modUserProfile',
+        'Profile',
+        '',
+        array('id', 'email', 'sessionid'),
+        true
+    ) . ',`Profile`.`email` as `user_email`',
     'Ticket' => !empty($includeContent)
         ? $modx->getSelectColumns('tickets\Model\Ticket', 'Ticket', 'ticket.')
         : $modx->getSelectColumns('tickets\Model\Ticket', 'Ticket', 'ticket.', array('content'), true),
@@ -225,12 +236,15 @@ if (!empty($rows)) {
 $pdoFetch->addTime('Returning processed chunks');
 $log = '';
 if ($modx->user->hasSessionContext('mgr') && !empty($showLog)) {
-    $log .= '<pre class="getCommentsLog">' . print_r($pdoFetch->getTime(), 1) . '</pre>';
+    $log .= '<pre class="getCommentsLog">' . print_r($pdoFetch->getTime(), true) . '</pre>';
 }
 
 // Return output
 if (!empty($toSeparatePlaceholders)) {
-    $modx->setPlaceholders(array('output' => implode($outputSeparator, $output), 'log' => $log), $toSeparatePlaceholders);
+    $modx->setPlaceholders(
+        array('output' => implode($outputSeparator, $output), 'log' => $log),
+        $toSeparatePlaceholders
+    );
 } else {
     $output = implode($outputSeparator, $output);
     $output .= $log;

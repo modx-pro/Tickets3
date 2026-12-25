@@ -1,26 +1,26 @@
 <?php
+
 namespace tickets\Model\mysql;
 
 use xPDO\xPDO;
 
 class Ticket extends \tickets\Model\Ticket
 {
-
     public static $metaMap = array (
         'package' => 'tickets\\Model',
         'version' => '3.0',
         'extends' => 'MODX\\Revolution\\modResource',
-        'tableMeta' => 
+        'tableMeta' =>
         array (
             'engine' => 'InnoDB',
         ),
-        'fields' => 
+        'fields' =>
         array (
             'class_key' => 'tickets\\Model\\Ticket',
         ),
-        'fieldMeta' => 
+        'fieldMeta' =>
         array (
-            'class_key' => 
+            'class_key' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '100',
@@ -29,9 +29,9 @@ class Ticket extends \tickets\Model\Ticket
                 'default' => 'tickets\\Model\\Ticket',
             ),
         ),
-        'composites' => 
+        'composites' =>
         array (
-            'Views' => 
+            'Views' =>
             array (
                 'class' => 'tickets\\Model\\TicketView',
                 'local' => 'id',
@@ -39,7 +39,7 @@ class Ticket extends \tickets\Model\Ticket
                 'cardinality' => 'many',
                 'owner' => 'local',
             ),
-            'Votes' => 
+            'Votes' =>
             array (
                 'class' => 'tickets\\Model\\TicketVote',
                 'local' => 'id',
@@ -47,7 +47,7 @@ class Ticket extends \tickets\Model\Ticket
                 'cardinality' => 'many',
                 'owner' => 'local',
             ),
-            'Stars' => 
+            'Stars' =>
             array (
                 'class' => 'tickets\\Model\\TicketStar',
                 'local' => 'id',
@@ -55,7 +55,7 @@ class Ticket extends \tickets\Model\Ticket
                 'cardinality' => 'many',
                 'owner' => 'local',
             ),
-            'Files' => 
+            'Files' =>
             array (
                 'class' => 'tickets\\Model\\TicketFile',
                 'local' => 'id',
@@ -63,7 +63,7 @@ class Ticket extends \tickets\Model\Ticket
                 'cardinality' => 'many',
                 'owner' => 'local',
             ),
-            'Total' => 
+            'Total' =>
             array (
                 'class' => 'tickets\\Model\\TicketTotal',
                 'local' => 'id',
@@ -72,9 +72,9 @@ class Ticket extends \tickets\Model\Ticket
                 'owner' => 'local',
             ),
         ),
-        'aggregates' => 
+        'aggregates' =>
         array (
-            'Section' => 
+            'Section' =>
             array (
                 'class' => 'tickets\\Model\\TicketsSection',
                 'local' => 'parent',
@@ -82,7 +82,7 @@ class Ticket extends \tickets\Model\Ticket
                 'cardinality' => 'one',
                 'owner' => 'foreign',
             ),
-            'Threads' => 
+            'Threads' =>
             array (
                 'class' => 'tickets\\Model\\TicketThread',
                 'local' => 'id',
@@ -92,5 +92,4 @@ class Ticket extends \tickets\Model\Ticket
             ),
         ),
     );
-
 }

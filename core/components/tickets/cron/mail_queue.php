@@ -4,7 +4,7 @@ define('MODX_API_MODE', true);
 
 /** @noinspection PhpIncludeInspection */
 require_once dirname(dirname(dirname(dirname(dirname(__FILE__))))) . '/index.php';
-/** @var modX $modx */
+/** @var \MODX\Revolution\modX $modx */
 $modx->services->add('error', new \MODX\Revolution\Error\modError($modx));
 $modx->error = $modx->services->get('error');
 $modx->getRequest();
@@ -34,14 +34,22 @@ if ($modx->loadClass('tickets\\Model\\TicketQueue')) {
     $profilesByUid = array();
     if (!empty($uids)) {
         $uids = array_unique($uids);
+        /** @var \MODX\Revolution\modUser $user */
         foreach ($modx->getCollection('MODX\\Revolution\\modUser', array('id:IN' => $uids)) as $user) {
             $usersById[(int)$user->get('id')] = $user;
         }
-        foreach ($modx->getCollection('MODX\\Revolution\\modUserProfile', array('internalKey:IN' => $uids)) as $profile) {
+        /** @var \MODX\Revolution\modUserProfile $profile */
+        foreach (
+            $modx->getCollection(
+                'MODX\\Revolution\\modUserProfile',
+                array('internalKey:IN' => $uids)
+            ) as $profile
+        ) {
             $profilesByUid[(int)$profile->get('internalKey')] = $profile;
         }
     }
 
+    /** @var \tickets\Model\TicketQueue $letter */
     foreach ($queue as $letter) {
         $letterId = (int)$letter->get('id');
         $uid = (int)$letter->get('uid');
@@ -70,24 +78,32 @@ if ($modx->loadClass('tickets\\Model\\TicketQueue')) {
                 true
             );
         } catch (Throwable $throwable) {
-            $modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR,
-                '[Tickets] Sending mail queue letter #' . $letterId . ' failed with ' . get_class($throwable) . ': ' . $throwable->getMessage());
+            $modx->log(
+                \MODX\Revolution\modX::LOG_LEVEL_ERROR,
+                '[Tickets] Sending mail queue letter #' . $letterId . ' failed with ' . get_class($throwable) . ': '
+                    . $throwable->getMessage()
+            );
             $sent = false;
         }
         if ($sent === true) {
             continue;
         }
         if ($attempts >= 5) {
-            $modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR,
-                '[Tickets] Dropping mail queue letter #' . $letterId . ' (uid ' . $uid . ') after ' . $attempts . ' failed attempts.');
+            $modx->log(
+                \MODX\Revolution\modX::LOG_LEVEL_ERROR,
+                '[Tickets] Dropping mail queue letter #' . $letterId . ' (uid ' . $uid . ') after ' . $attempts
+                    . ' failed attempts.'
+            );
             continue;
         }
         // Re-queue at the tail: retries spread over time instead of
         // burning all attempts in consecutive runs (#257 review).
         $retry = $modx->newObject('tickets\\Model\\TicketQueue', $requeue);
         if (!$retry->save()) {
-            $modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR,
-                '[Tickets] Could not re-queue mail letter #' . $letterId . ' (uid ' . $uid . '); the letter is lost.');
+            $modx->log(
+                \MODX\Revolution\modX::LOG_LEVEL_ERROR,
+                '[Tickets] Could not re-queue mail letter #' . $letterId . ' (uid ' . $uid . '); the letter is lost.'
+            );
         }
     }
 }

@@ -29,4 +29,3 @@ class GetUnpublishedCount extends \MODX\Revolution\Processors\Processor
         return $this->success('', array('count' => (int)$count));
     }
 }
-

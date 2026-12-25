@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Schema parity check between a released MODX 2 Tickets package
  * (1.15.x mysql maps) and the MODX 3 `tickets\Model` model:
@@ -106,7 +107,10 @@ foreach ($classes as $name) {
             $diffs++;
             continue;
         }
-        foreach (array('dbtype', 'precision', 'phptype', 'null', 'default', 'attributes', 'index', 'generated') as $key) {
+        foreach (
+            array('dbtype', 'precision', 'phptype', 'null', 'default', 'attributes', 'index',
+            'generated') as $key
+        ) {
             $ov = $meta[$key] ?? null;
             $nv = $nm[$k][$key] ?? null;
             if ($ov != $nv) {
@@ -133,7 +137,8 @@ foreach ($classes as $name) {
         }
         $oc = array_keys($idx['columns'] ?? array());
         $nc = array_keys($ni[$k]['columns'] ?? array());
-        if ($oc !== $nc
+        if (
+            $oc !== $nc
             || ($idx['primary'] ?? false) != ($ni[$k]['primary'] ?? false)
             || ($idx['unique'] ?? false) != ($ni[$k]['unique'] ?? false)
         ) {

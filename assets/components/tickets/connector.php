@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Manager connector for Tickets processors (MODX 3).
  *

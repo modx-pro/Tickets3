@@ -86,7 +86,4 @@ class Rebuild extends \MODX\Revolution\Processors\Processor
 
         $this->modx->removeCollection('tickets\Model\TicketAuthorAction', array());
     }
-
-
 }
-

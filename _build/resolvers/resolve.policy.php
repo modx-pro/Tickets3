@@ -1,4 +1,5 @@
 <?php
+
 /** @var xPDOTransport $transport */
 /** @var array $options */
 /** @var modX $modx */
@@ -9,50 +10,75 @@ if ($transport->xpdo) {
         case xPDOTransport::ACTION_UPGRADE:
             // Assign policy to template
             if ($policy = $modx->getObject('MODX\Revolution\modAccessPolicy', array('name' => 'TicketUserPolicy'))) {
-                if ($template = $modx->getObject('MODX\Revolution\modAccessPolicyTemplate',
-                    array('name' => 'TicketsUserPolicyTemplate'))
+                if (
+                    $template = $modx->getObject(
+                        'MODX\Revolution\modAccessPolicyTemplate',
+                        array('name' => 'TicketsUserPolicyTemplate')
+                    )
                 ) {
                     $policy->set('template', $template->get('id'));
                     $policy->save();
                 } else {
-                    $modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR,
-                        '[Tickets] Could not find TicketsUserPolicyTemplate Access Policy Template!');
+                    $modx->log(
+                        \MODX\Revolution\modX::LOG_LEVEL_ERROR,
+                        '[Tickets] Could not find TicketsUserPolicyTemplate Access Policy Template!'
+                    );
                 }
             } else {
-                $modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not find TicketUserPolicy Access Policy!');
+                $modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not find TicketUserPolicy Access '
+                    . 'Policy!');
             }
 
             if ($policy = $modx->getObject('MODX\Revolution\modAccessPolicy', array('name' => 'TicketVipPolicy'))) {
-                if ($template = $modx->getObject('MODX\Revolution\modAccessPolicyTemplate',
-                    array('name' => 'TicketsUserPolicyTemplate'))
+                if (
+                    $template = $modx->getObject(
+                        'MODX\Revolution\modAccessPolicyTemplate',
+                        array('name' => 'TicketsUserPolicyTemplate')
+                    )
                 ) {
                     $policy->set('template', $template->get('id'));
                     $policy->save();
                 } else {
-                    $modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR,
-                        '[Tickets] Could not find TicketsUserPolicyTemplate Access Policy Template!');
+                    $modx->log(
+                        \MODX\Revolution\modX::LOG_LEVEL_ERROR,
+                        '[Tickets] Could not find TicketsUserPolicyTemplate Access Policy Template!'
+                    );
                 }
             } else {
-                $modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not find TicketVipPolicy Access Policy!');
+                $modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not find TicketVipPolicy Access '
+                    . 'Policy!');
             }
 
             if ($policy = $modx->getObject('MODX\Revolution\modAccessPolicy', array('name' => 'TicketSectionPolicy'))) {
-                if ($template = $modx->getObject('MODX\Revolution\modAccessPolicyTemplate',
-                    array('name' => 'TicketsSectionPolicyTemplate'))
+                if (
+                    $template = $modx->getObject(
+                        'MODX\Revolution\modAccessPolicyTemplate',
+                        array('name' => 'TicketsSectionPolicyTemplate')
+                    )
                 ) {
                     $policy->set('template', $template->get('id'));
                     $policy->save();
                 } else {
-                    $modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR,
-                        '[Tickets] Could not find TicketsSectionPolicyTemplate Access Policy Template!');
+                    $modx->log(
+                        \MODX\Revolution\modX::LOG_LEVEL_ERROR,
+                        '[Tickets] Could not find TicketsSectionPolicyTemplate Access Policy Template!'
+                    );
                 }
             } else {
-                $modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not find TicketSectionPolicy Access Policy!');
+                $modx->log(
+                    \MODX\Revolution\modX::LOG_LEVEL_ERROR,
+                    '[Tickets] Could not find TicketSectionPolicy Access Policy!'
+                );
             }
 
             foreach (array('TicketUserPolicy', 'TicketVipPolicy') as $policyName) {
                 /** @var modAccessPolicy $existingPolicy */
-                if (!$existingPolicy = $modx->getObject('MODX\Revolution\modAccessPolicy', array('name' => $policyName))) {
+                if (
+                    !$existingPolicy = $modx->getObject(
+                        'MODX\Revolution\modAccessPolicy',
+                        array('name' => $policyName)
+                    )
+                ) {
                     continue;
                 }
                 $raw = $existingPolicy->get('data');

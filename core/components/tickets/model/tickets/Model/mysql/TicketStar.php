@@ -1,31 +1,31 @@
 <?php
+
 namespace tickets\Model\mysql;
 
 use xPDO\xPDO;
 
 class TicketStar extends \tickets\Model\TicketStar
 {
-
     public static $metaMap = array (
         'package' => 'tickets\\Model',
         'version' => '3.0',
         'table' => 'tickets_stars',
         'extends' => 'xPDO\\Om\\xPDOObject',
-        'tableMeta' => 
+        'tableMeta' =>
         array (
             'engine' => 'InnoDB',
         ),
-        'fields' => 
+        'fields' =>
         array (
             'id' => 0,
             'class' => 'Ticket',
             'owner' => 0,
-            'createdon' => NULL,
+            'createdon' => null,
             'createdby' => 0,
         ),
-        'fieldMeta' => 
+        'fieldMeta' =>
         array (
-            'id' => 
+            'id' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -35,7 +35,7 @@ class TicketStar extends \tickets\Model\TicketStar
                 'default' => 0,
                 'index' => 'pk',
             ),
-            'class' => 
+            'class' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '100',
@@ -44,7 +44,7 @@ class TicketStar extends \tickets\Model\TicketStar
                 'default' => 'Ticket',
                 'index' => 'pk',
             ),
-            'owner' => 
+            'owner' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -54,14 +54,14 @@ class TicketStar extends \tickets\Model\TicketStar
                 'default' => 0,
                 'index' => 'index',
             ),
-            'createdon' => 
+            'createdon' =>
             array (
                 'dbtype' => 'datetime',
                 'phptype' => 'datetime',
                 'null' => true,
                 'index' => 'index',
             ),
-            'createdby' => 
+            'createdby' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -72,29 +72,29 @@ class TicketStar extends \tickets\Model\TicketStar
                 'index' => 'pk',
             ),
         ),
-        'indexes' => 
+        'indexes' =>
         array (
-            'PRIMARY' => 
+            'PRIMARY' =>
             array (
                 'alias' => 'PRIMARY',
                 'primary' => true,
                 'unique' => true,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'id' => 
+                    'id' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'createdby' => 
+                    'createdby' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'class' => 
+                    'class' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -102,15 +102,15 @@ class TicketStar extends \tickets\Model\TicketStar
                     ),
                 ),
             ),
-            'createdon' => 
+            'createdon' =>
             array (
                 'alias' => 'createdon',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'createdon' => 
+                    'createdon' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -118,15 +118,15 @@ class TicketStar extends \tickets\Model\TicketStar
                     ),
                 ),
             ),
-            'owner' => 
+            'owner' =>
             array (
                 'alias' => 'owner',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'owner' => 
+                    'owner' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -134,27 +134,27 @@ class TicketStar extends \tickets\Model\TicketStar
                     ),
                 ),
             ),
-            'creator_class_id' => 
+            'creator_class_id' =>
             array (
                 'alias' => 'creator_class_id',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'createdby' => 
+                    'createdby' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'class' => 
+                    'class' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'id' => 
+                    'id' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -164,5 +164,4 @@ class TicketStar extends \tickets\Model\TicketStar
             ),
         ),
     );
-
 }

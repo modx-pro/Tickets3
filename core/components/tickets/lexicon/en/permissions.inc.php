@@ -1,10 +1,12 @@
 <?php
+
 /**
  * English permissions Lexicon Entries for Tickets
  *
  * @package tickets
  * @subpackage lexicon
  */
+
 $_lang['ticket_save'] = 'Create and update tickets.';
 $_lang['ticket_delete'] = 'Delete own tickets.';
 $_lang['ticket_publish'] = 'Publish and unpublish own tickets.';

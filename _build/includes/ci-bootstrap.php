@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Shared MODX bootstrap for Tickets CI smoke scripts.
  *

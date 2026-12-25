@@ -1,8 +1,15 @@
 <?php
+
+/** @var \MODX\Revolution\modX $modx */
+
 /** @var array $scriptProperties */
 if (empty($thread)) {
-    $scriptProperties['thread'] = $modx->getOption('thread', $scriptProperties, 'resource-' . $modx->resource->id,
-        true);
+    $scriptProperties['thread'] = $modx->getOption(
+        'thread',
+        $scriptProperties,
+        'resource-' . $modx->resource->id,
+        true
+    );
 }
 $scriptProperties['resource'] = $modx->resource->get('id');
 // Fenom-first pipeline (pdoTools3): converted {$field} tags render
@@ -22,23 +29,32 @@ $tplCommentGuest = $modx->getOption('tplCommentGuest', $scriptProperties, 'tpl.T
 $tplLoginToComment = $modx->getOption('tplLoginToComment', $scriptProperties, 'tpl.Tickets.comment.login');
 $outputSeparator = $modx->getOption('outputSeparator', $scriptProperties, "\n");
 
-/** @var Tickets $Tickets */
+/** @var \Tickets\Tickets $Tickets */
 $Tickets = new \Tickets\Tickets($modx, $scriptProperties);
 $Tickets->initialize($modx->context->key, $scriptProperties);
 
-$tplFiles = $Tickets->config['tplFiles'] = $modx->getOption('tplFiles', $scriptProperties, 'tpl.Tickets.comment.form.files');
+$tplFiles = $Tickets->config['tplFiles'] = $modx->getOption(
+    'tplFiles',
+    $scriptProperties,
+    'tpl.Tickets.comment.form.files'
+);
 $tplFile = $Tickets->config['tplFile'] = $modx->getOption('tplFile', $scriptProperties, 'tpl.Tickets.form.file', true);
-$tplImage = $Tickets->config['tplImage'] = $modx->getOption('tplImage', $scriptProperties, 'tpl.Tickets.form.image',
-    true);
+$tplImage = $Tickets->config['tplImage'] = $modx->getOption(
+    'tplImage',
+    $scriptProperties,
+    'tpl.Tickets.form.image',
+    true
+);
 
-/** @var pdoFetch $pdoFetch */
+/** @var \ModxPro\PdoTools\Fetch|null $pdoFetch */
 $pdoFetch = $modx->getService('pdoFetch');
 $pdoFetch->setConfig($scriptProperties);
 $pdoFetch->addTime('pdoTools loaded');
 
 // Prepare Ticket Thread
-/** @var TicketThread $thread */
-if (!$thread = $modx->getObject('tickets\Model\TicketThread', array('name' => $scriptProperties['thread']))) {
+/** @var TicketThread|null $thread */
+$thread = $modx->getObject('tickets\Model\TicketThread', array('name' => $scriptProperties['thread']));
+if (!$thread) {
     $thread = $modx->newObject('tickets\Model\TicketThread');
     $thread->fromArray(array(
         'name' => $scriptProperties['thread'],
@@ -64,7 +80,8 @@ $thread->set('resource', $modx->resource->get('id'));
 $thread->set('properties', $scriptProperties);
 // Persist only on change: this snippet runs on every ticket page
 // view and used to UPDATE the thread row each time (#256).
-if ($thread->isNew()
+if (
+    $thread->isNew()
     || $thread->get('resource') != $threadSnapshot[0]
     || json_encode($thread->get('properties')) !== json_encode($threadSnapshot[1])
     || $thread->get('subscribers') != $threadSnapshot[2]
@@ -73,10 +90,12 @@ if ($thread->isNew()
 }
 
 $ratings = array();
-/** @var Ticket $ticket */
-if ($ticket = $thread->getOne('Ticket')) {
-    /** @var TicketsSection $section */
-    if ($section = $ticket->getOne('Section')) {
+/** @var Ticket|null $ticket */
+$ticket = $thread->getOne('Ticket');
+if ($ticket) {
+    /** @var TicketsSection|null $section */
+    $section = $ticket->getOne('Section');
+    if ($section) {
         $sectionProperties = $section->get('properties');
         $ratings = is_array($sectionProperties) ? ($sectionProperties['ratings'] ?? null) : null;
     }
@@ -93,23 +112,27 @@ if (empty($showUnpublished)) {
 $innerJoin = array(
     'Thread' => array(
         'class' => 'tickets\Model\TicketThread',
-        'on' => '`Thread`.`id` = `TicketComment`.`thread` AND `Thread`.`name` = ' . $modx->quote((string)$thread->get('name')),
+        'on' => '`Thread`.`id` = `TicketComment`.`thread` AND `Thread`.`name` = '
+            . $modx->quote((string)$thread->get('name')),
     ),
 );
 $leftJoin = array(
     'User' => array('class' => 'MODX\Revolution\modUser', 'on' => '`User`.`id` = `TicketComment`.`createdby`'),
-    'Profile' => array('class' => 'MODX\Revolution\modUserProfile', 'on' => '`Profile`.`internalKey` = `TicketComment`.`createdby`'),
+    'Profile' => array('class' => 'MODX\Revolution\modUserProfile', 'on' => '`Profile`.`internalKey` = '
+        . '`TicketComment`.`createdby`'),
 );
 if ($Tickets->authenticated) {
     $leftJoin['Vote'] = array(
         'class' => 'tickets\Model\TicketVote',
         // Stored class values are FQCNs (vote/star processors); the
         // escaped backslashes keep MySQL from eating them.
-        'on' => '`Vote`.`id` = `TicketComment`.`id` AND `Vote`.`class` = "tickets\\\\Model\\\\TicketComment" AND `Vote`.`createdby` = ' . (int)$modx->user->id,
+        'on' => '`Vote`.`id` = `TicketComment`.`id` AND `Vote`.`class` = "tickets\\\\Model\\\\TicketComment" AND '
+            . '`Vote`.`createdby` = ' . (int)$modx->user->id,
     );
     $leftJoin['Star'] = array(
         'class' => 'tickets\Model\TicketStar',
-        'on' => '`Star`.`id` = `TicketComment`.`id` AND `Star`.`class` = "tickets\\\\Model\\\\TicketComment" AND `Star`.`createdby` = ' . (int)$modx->user->id,
+        'on' => '`Star`.`id` = `TicketComment`.`id` AND `Star`.`class` = "tickets\\\\Model\\\\TicketComment" AND '
+            . '`Star`.`createdby` = ' . (int)$modx->user->id,
     );
 }
 // Fields to select
@@ -120,8 +143,13 @@ $select = array(
     'User' => '`User`.`username`',
     // sessionid excluded: pdoTools3's security check rejects any
     // query touching user tables that mentions sensitive columns.
-    'Profile' => $modx->getSelectColumns('MODX\Revolution\modUserProfile', 'Profile', '', array('id', 'email', 'sessionid'),
-            true) . ',`Profile`.`email` as `user_email`',
+    'Profile' => $modx->getSelectColumns(
+        'MODX\Revolution\modUserProfile',
+        'Profile',
+        '',
+        array('id', 'email', 'sessionid'),
+        true
+    ) . ',`Profile`.`email` as `user_email`',
 );
 if ($Tickets->authenticated) {
     $select['Vote'] = '`Vote`.`value` as `vote`';
@@ -297,14 +325,18 @@ $pls = array('thread' => $scriptProperties['thread'], 'files' => '', 'captcha' =
 if (!empty($allowFiles)) {
     if ($Tickets->authenticated) {
         if (empty($source)) {
-            $source = $Tickets->config['source'] = $modx->getOption('tickets.source_default', null,
-                $modx->getOption('default_media_source'));
+            $source = $Tickets->config['source'] = $modx->getOption(
+                'tickets.source_default',
+                null,
+                $modx->getOption('default_media_source')
+            );
         }
 
         $pls['files'] = $Tickets->getFileComment();
 
-        /** @var modMediaSource $source */
-        if ($source = $modx->getObject('MODX\Revolution\Sources\modMediaSource', array('id' => $source))) {
+        /** @var modMediaSource|null $source */
+        $source = $modx->getObject('MODX\Revolution\Sources\modMediaSource', array('id' => $source));
+        if ($source) {
             $properties = $source->getPropertyList();
             $config = array(
                 'size' => !empty($properties['maxUploadSize'])
@@ -320,8 +352,10 @@ if (!empty($allowFiles)) {
                     ? $properties['allowedFileTypes']
                     : 'jpg,jpeg,png,gif',
             );
-            $modx->regClientStartupScript('<script type="text/javascript">TicketsConfig.source=' . json_encode($config) . ';</script>',
-                true);
+            $modx->regClientStartupScript(
+                '<script type="text/javascript">TicketsConfig.source=' . json_encode($config) . ';</script>',
+                true
+            );
         }
         $modx->regClientScript($Tickets->config['jsUrl'] . 'web/lib/plupload/plupload.full.min.js');
         $modx->regClientScript($Tickets->config['jsUrl'] . 'web/files.js');
@@ -330,8 +364,7 @@ if (!empty($allowFiles)) {
         if ($lang != 'en' && file_exists($Tickets->config['jsPath'] . 'web/lib/plupload/i18n/' . $lang . '.js')) {
             $modx->regClientScript($Tickets->config['jsUrl'] . 'web/lib/plupload/i18n/' . $lang . '.js');
         }
-    }
-    else {
+    } else {
         $pls['allowFiles'] = 1;
     }
 }
@@ -353,7 +386,8 @@ if (!$Tickets->authenticated && empty($allowGuest)) {
         $pls['captcha_field'] = '<div class="comment-form__field form-group">'
             . '<label class="comment-form__label" for="comment-captcha" data-captcha-label>'
             . htmlspecialchars($pls['captcha'], ENT_QUOTES, 'UTF-8') . '</label>'
-            . '<input type="text" name="captcha" value="" id="comment-captcha" class="form-control comment-form__input"/>'
+            . '<input type="text" name="captcha" value="" id="comment-captcha" class="form-control '
+                . 'comment-form__input"/>'
             . '<span class="comment-form__error error" data-error></span></div>';
     }
     $form = $pdoFetch->getChunk($tplCommentFormGuest, $pls);
@@ -370,18 +404,22 @@ $output = !empty($formBefore)
     : '<div class="thread" data-thread id="' . $threadAttr . '">' . $commentsThread . $commentForm . '</div>';
 
 if ($modx->user->hasSessionContext('mgr') && !empty($showLog)) {
-    $output .= '<pre class="CommentsLog">' . print_r($pdoFetch->getTime(), 1) . '</pre>';
+    $output .= '<pre class="CommentsLog">' . print_r($pdoFetch->getTime(), true) . '</pre>';
 }
 
-$modx->regClientStartupScript('<script type="text/javascript">TicketsConfig.formBefore = ' . (int)!empty($formBefore) . ';TicketsConfig.thread_depth = ' . (int)$depth . ';TicketsConfig.thread_tree = ' . (int)$threadTree . ';</script>',
-    true);
+$modx->regClientStartupScript(
+    '<script type="text/javascript">TicketsConfig.formBefore = ' . (int)!empty($formBefore)
+        . ';TicketsConfig.thread_depth = ' . (int)$depth . ';TicketsConfig.thread_tree = ' . (int)$threadTree
+            . ';</script>',
+    true
+);
 
 // Return output
 if (!empty($toPlaceholder)) {
     $modx->setPlaceholder($toPlaceholder, $output);
     if (!empty($separatePlaceholder)) {
-        $modx->setPlaceholder($toPlaceholder.'_form', $commentForm);
-        $modx->setPlaceholder($toPlaceholder.'_thread', $commentsThread);
+        $modx->setPlaceholder($toPlaceholder . '_form', $commentForm);
+        $modx->setPlaceholder($toPlaceholder . '_thread', $commentsThread);
     }
 } else {
     return $output;

@@ -1,4 +1,5 @@
 <?php
+
 namespace tickets\Model;
 
 use xPDO\xPDO;
@@ -11,8 +12,6 @@ use xPDO\xPDO;
  */
 class TicketStar extends \xPDO\Om\xPDOObject
 {
-
-
     /**
      * @param null $cacheFlag
      *
@@ -28,10 +27,12 @@ class TicketStar extends \xPDO\Om\xPDOObject
             $ticket_id = 0;
             if ($class == 'tickets\Model\TicketComment') {
                 $type = 'star_comment';
-                /** @var TicketComment $comment */
-                if ($comment = $this->xpdo->getObject('tickets\Model\TicketComment', $this->id)) {
-                    /** @var TicketThread $comment */
-                    if ($thread = $comment->getOne('Thread')) {
+                /** @var TicketComment|null $comment */
+                $comment = $this->xpdo->getObject('tickets\Model\TicketComment', $this->id);
+                if ($comment) {
+                    /** @var TicketThread|null $thread */
+                    $thread = $comment->getOne('Thread');
+                    if ($thread) {
                         $ticket_id = $thread->get('resource');
                     }
                 }
@@ -40,8 +41,9 @@ class TicketStar extends \xPDO\Om\xPDOObject
                 $ticket_id = $this->id;
             }
             if (!empty($type) && !empty($ticket_id)) {
-                /** @var TicketAuthor $profile */
-                if ($profile = $this->xpdo->getObject('tickets\Model\TicketAuthor', $this->get('owner'))) {
+                /** @var TicketAuthor|null $profile */
+                $profile = $this->xpdo->getObject('tickets\Model\TicketAuthor', $this->get('owner'));
+                if ($profile) {
                     $profile->addAction($type, $this->id, $ticket_id, $this->get('createdby'));
                 }
             }
@@ -66,8 +68,9 @@ class TicketStar extends \xPDO\Om\xPDOObject
             $type = 'star_ticket';
         }
         if (!empty($type)) {
-            /** @var TicketAuthor $profile */
-            if ($profile = $this->xpdo->getObject('tickets\Model\TicketAuthor', $this->get('owner'))) {
+            /** @var TicketAuthor|null $profile */
+            $profile = $this->xpdo->getObject('tickets\Model\TicketAuthor', $this->get('owner'));
+            if ($profile) {
                 $profile->removeAction($type, $this->id, $this->get('createdby'));
             }
         }
