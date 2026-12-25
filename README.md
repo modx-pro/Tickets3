@@ -142,7 +142,7 @@ cd core/components/tickets
 composer phpstan
 ```
 
-To refresh the baseline after intentional fixes, regenerate it and review the diff:
+To refresh the baseline after intentional fixes or after adding a path in `phpstan.neon` (for example `processors`), regenerate it and review the diff:
 
 ```bash
 cd core/components/tickets
