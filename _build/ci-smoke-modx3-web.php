@@ -412,6 +412,12 @@ $response = $run('Tickets\Processors\Web\File\Desc', array('id' => (int)$file->g
 $check(!$response->isError(), 'File Desc processor runs: ' . $response->getMessage());
 $check($modx->getObject('tickets\Model\TicketFile', (int)$file->get('id'))->get('description') === 'Smoke desc', 'File Desc persisted');
 
+$response = $run('Tickets\Processors\Web\File\Sort', array());
+$check($response->isError(), 'File Sort without rank is rejected');
+
+$response = $run('Tickets\Processors\Web\File\Sort', array('rank' => 'broken'));
+$check($response->isError(), 'File Sort with non-array rank is rejected');
+
 $response = $run('Tickets\Processors\Web\File\Sort', array('rank' => array(5 => (int)$file->get('id'))));
 $check(!$response->isError(), 'File Sort processor runs: ' . $response->getMessage());
 $check((int)$modx->getObject('tickets\Model\TicketFile', (int)$file->get('id'))->get('rank') === 5, 'File Sort persisted');
