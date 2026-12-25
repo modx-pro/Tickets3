@@ -75,7 +75,6 @@ final class FileUploadSaveTest extends TestCase
      */
     private function makeProcessor(object $file, int $tid = 0): array
     {
-        $this->ensureGallery3xStubPath();
         require_once dirname(__DIR__, 2) . '/processors/web/file/upload.class.php';
 
         $source = new class extends \MODX\Revolution\Sources\modFileMediaSource {
@@ -227,24 +226,5 @@ final class FileUploadSaveTest extends TestCase
                 return true;
             }
         };
-    }
-
-    private function ensureGallery3xStubPath(): void
-    {
-        $src = dirname(__DIR__, 2) . '/model/tickets/Model/Gallery3xSync.php';
-        $dest = MODX_CORE_PATH . 'components/tickets/model/tickets/Model/Gallery3xSync.php';
-        if (realpath($dest) === realpath($src)) {
-            return;
-        }
-        $dir = dirname($dest);
-        if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
-            $this->fail('Cannot create ' . $dir);
-        }
-        if (is_link($dest) || is_file($dest)) {
-            unlink($dest);
-        }
-        if (!symlink($src, $dest)) {
-            $this->fail('Cannot link Gallery3xSync into the unit MODX_CORE_PATH');
-        }
     }
 }

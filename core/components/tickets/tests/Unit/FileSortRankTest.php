@@ -72,7 +72,6 @@ final class FileSortRankTest extends TestCase
      */
     private function makeProcessor(array $properties, array $files = array()): \Tickets\Processors\Web\File\Sort
     {
-        $this->ensureGallery3xStubPath();
         require_once dirname(__DIR__, 2) . '/processors/web/file/sort.class.php';
 
         $modx = new class($files) extends \modX {
@@ -126,24 +125,5 @@ final class FileSortRankTest extends TestCase
         ));
 
         return $file;
-    }
-
-    private function ensureGallery3xStubPath(): void
-    {
-        $src = dirname(__DIR__, 2) . '/model/tickets/Model/Gallery3xSync.php';
-        $dest = MODX_CORE_PATH . 'components/tickets/model/tickets/Model/Gallery3xSync.php';
-        if (realpath($dest) === realpath($src)) {
-            return;
-        }
-        $dir = dirname($dest);
-        if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
-            $this->fail('Cannot create ' . $dir);
-        }
-        if (is_link($dest) || is_file($dest)) {
-            unlink($dest);
-        }
-        if (!symlink($src, $dest)) {
-            $this->fail('Cannot link Gallery3xSync into the unit MODX_CORE_PATH');
-        }
     }
 }

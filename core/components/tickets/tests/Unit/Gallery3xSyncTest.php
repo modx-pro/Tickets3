@@ -7,8 +7,6 @@ namespace ModxPro\Tickets\Tests\Unit;
 use PHPUnit\Framework\TestCase;
 use tickets\Model\Gallery3xSync;
 
-require_once dirname(__DIR__, 2) . '/model/tickets/Model/Gallery3xSync.php';
-
 final class Gallery3xSyncTest extends TestCase
 {
     public function testSettingOffByDefault(): void

@@ -35,3 +35,6 @@ if (!defined('MODX_ASSETS_URL')) {
 }
 
 require __DIR__ . '/Stubs/ModxStub.php';
+
+require_once dirname(__DIR__) . '/autoload.php';
+tickets_register_model_autoload(dirname(__DIR__));
