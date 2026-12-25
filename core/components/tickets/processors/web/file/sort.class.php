@@ -27,6 +27,9 @@ class Sort extends \MODX\Revolution\Processors\ModelProcessor
     public function process()
     {
         $rank = $this->getProperty('rank');
+        if (!is_array($rank) || $rank === array()) {
+            return $this->failure($this->modx->lexicon('ticket_err_file_ns'));
+        }
         $Tickets = $this->modx->getService('tickets');
         foreach ($rank as $idx => $id) {
             if (!$file = $this->modx->getObject($this->classKey, (int)$id)) {
