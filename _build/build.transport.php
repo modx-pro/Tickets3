@@ -266,7 +266,9 @@ $builder->putVehicle($vehicle);
 if (defined('BUILD_MENU_UPDATE')) {
     $menus = include $sources['data'] . 'transport.menu.php';
     $attributes = array(
-        xPDOTransport::PRESERVE_KEYS => false,
+        // modMenu primary key is the string field `text`. Without
+        // PRESERVE_KEYS the vehicle drops it and installs an empty key.
+        xPDOTransport::PRESERVE_KEYS => true,
         xPDOTransport::UPDATE_OBJECT => BUILD_MENU_UPDATE,
         xPDOTransport::UNIQUE_KEY => array('text', 'parent'),
     );
