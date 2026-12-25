@@ -8,6 +8,7 @@
  * the package built and installed.
  */
 
+use MODX\Revolution\modMenu;
 use MODX\Revolution\modNamespace;
 use MODX\Revolution\modSnippet;
 use MODX\Revolution\modSystemSetting;
@@ -46,6 +47,11 @@ $check(
 );
 
 $check((bool)$modx->getObject(modNamespace::class, array('name' => 'tickets')), 'namespace "tickets" registered');
+$menu = $modx->getObject(modMenu::class, array('text' => 'tickets', 'namespace' => 'tickets'));
+$check(
+    $menu && $menu->get('parent') === 'components' && $menu->get('action') === 'home',
+    'manager menu tickets installed under components'
+);
 $check(
     (bool)$modx->getObject(modSnippet::class, array('name' => 'TicketComments')),
     'snippet TicketComments installed'
