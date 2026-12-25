@@ -73,6 +73,9 @@ $_lang['setting_tickets.snippet_prepare_comment_desc'] = 'Ein spezielles Snippet
 $_lang['setting_tickets.comment_edit_time'] = 'Bearbeitungszeit';
 $_lang['setting_tickets.comment_edit_time_desc'] = 'Zeit in Sekunden, in welcher Kommentare noch bearbeitet werden '
     . 'können.';
+$_lang['setting_tickets.comment_poll_interval'] = 'Intervall der Kommentar-Abfrage';
+$_lang['setting_tickets.comment_poll_interval_desc'] = 'Sekunden zwischen Abfragen neuer Kommentare für angemeldete '
+    . 'Besucher. 0 schaltet die Abfrage aus. Die Eigenschaft pollInterval von TicketComments überschreibt diesen Wert.';
 $_lang['setting_tickets.clear_cache_on_comment_save'] = 'Cache leeren beim Kommentieren';
 $_lang['setting_tickets.clear_cache_on_comment_save_desc'] = 'Mit dieser Einstellung können Sie den Ticket-Cache '
     . 'löschen, wenn Sie mit Kommentaren arbeiten (Erstellen/Bearbeiten/Löschen). Das ist nur notwendig, wenn Sie '

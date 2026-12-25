@@ -68,6 +68,9 @@ $_lang['setting_tickets.snippet_prepare_comment_desc'] = 'Special snippet, that 
     . 'variables.';
 $_lang['setting_tickets.comment_edit_time'] = 'Time to edit';
 $_lang['setting_tickets.comment_edit_time_desc'] = 'Time in seconds for editing own comment.';
+$_lang['setting_tickets.comment_poll_interval'] = 'Comment poll interval';
+$_lang['setting_tickets.comment_poll_interval_desc'] = 'Seconds between comment list polls for a signed-in visitor. '
+    . '0 turns polling off. The TicketComments pollInterval property overrides this value.';
 $_lang['setting_tickets.clear_cache_on_comment_save'] = 'Clear cache on commenting';
 $_lang['setting_tickets.clear_cache_on_comment_save_desc'] = 'If true, cache of ticket will be cleared on any action '
     . 'with comment: create\update\remove. It needed only if you call snippet "TicketComments" uncached.';

@@ -120,29 +120,147 @@ Tickets.comment = {
          * Polls for new comments in a thread and inserts them,
          * re-polling while the server reports has_more.
          * @param {string} [thread_id] - CSS selector of the thread container
+         * @param {{silent?: boolean, done?: Function}} [options]
          * @returns {boolean}
          */
-        getlist: function (thread_id) {
+        getlist: function (thread_id, options) {
             thread_id = thread_id || '';
+            options = options || {};
+            const silent = !!options.silent;
+            const done = typeof options.done === 'function' ? options.done : function () {};
             const form = document.querySelector(thread_id + ' [data-comment-form]');
             const thread = form ? form.querySelector('[name="thread"]') : null;
             if (!thread) {
+                done();
                 return false;
             }
-            Tickets.tpanel.start(thread_id);
+            let anchor = null;
+            const isComposing = function () {
+                return !!(form && document.activeElement && form.contains(document.activeElement));
+            };
+            const captureAnchor = function () {
+                if (anchor) {
+                    return;
+                }
+                if (form && (isComposing() || form.closest('[data-comment-id]'))) {
+                    anchor = {kind: 'form', top: form.getBoundingClientRect().top};
+                    return;
+                }
+                if (!silent) {
+                    return;
+                }
+                const root = Tickets.tpanel.root(thread_id);
+                if (!root) {
+                    return;
+                }
+                const nodes = root.querySelectorAll('[data-comment-id]');
+                for (let i = 0; i < nodes.length; i++) {
+                    const rect = nodes[i].getBoundingClientRect();
+                    if (rect.bottom > 0 && nodes[i].id) {
+                        anchor = {kind: 'comment', id: nodes[i].id, top: rect.top};
+                        return;
+                    }
+                }
+            };
+            const hostWillChange = function (comments) {
+                if (!form) {
+                    return false;
+                }
+                let node = form.closest('[data-comment-id]');
+                while (node) {
+                    const id = node.getAttribute('data-comment-id');
+                    if (id && Object.prototype.hasOwnProperty.call(comments, id)) {
+                        return true;
+                    }
+                    node = node.parentElement ? node.parentElement.closest('[data-comment-id]') : null;
+                }
+                return false;
+            };
+            const parkForm = function () {
+                const placeholder = document.querySelector(thread_id + ' [data-comment-form-placeholder]');
+                const text = form.querySelector('textarea[name="text"]');
+                const host = form.closest('[data-comment-id]');
+                const state = {
+                    hostId: host ? host.getAttribute('data-comment-id') : '',
+                    text: text ? text.value : '',
+                    focused: form.contains(document.activeElement)
+                };
+                if (placeholder && placeholder.parentNode) {
+                    placeholder.parentNode.insertBefore(form, placeholder.nextSibling);
+                }
+                return state;
+            };
+            const restoreForm = function (state) {
+                if (!state) {
+                    return;
+                }
+                if (state.hostId) {
+                    const actions = document.querySelector(
+                        thread_id + ' #comment-' + state.hostId + ' [data-comment-actions]'
+                    );
+                    if (actions && actions.parentNode) {
+                        actions.parentNode.insertBefore(form, actions.nextSibling);
+                        Tickets.findAll('a, button', actions).forEach(function (link) {
+                            link.style.display = 'none';
+                        });
+                    }
+                }
+                const text = form.querySelector('textarea[name="text"]');
+                if (text) {
+                    text.value = state.text;
+                    if (state.focused) {
+                        text.focus({preventScroll: true});
+                    }
+                }
+            };
+            if (!silent) {
+                Tickets.tpanel.start(thread_id);
+            }
+            const finish = function () {
+                if (anchor && anchor.kind === 'form' && form && document.body.contains(form)) {
+                    const delta = form.getBoundingClientRect().top - anchor.top;
+                    if (delta) {
+                        window.scrollBy(0, delta);
+                    }
+                } else if (anchor && anchor.kind === 'comment') {
+                    const node = document.getElementById(anchor.id);
+                    if (node) {
+                        const delta = node.getBoundingClientRect().top - anchor.top;
+                        if (delta) {
+                            window.scrollBy(0, delta);
+                        }
+                    }
+                }
+                if (isComposing()) {
+                    const active = document.activeElement;
+                    if (active && typeof active.focus === 'function') {
+                        active.focus({preventScroll: true});
+                    }
+                }
+                Tickets.tpanel.stop(thread_id);
+                done();
+            };
             const fetchBatch = function () {
                 Tickets.post({action: 'comment/getlist', thread: thread.value}, function (response) {
                     const comments = (response.data && response.data.comments) || {};
-                    for (let key in comments) {
-                        if (Object.prototype.hasOwnProperty.call(comments, key)) {
-                            Tickets.comment.insert(thread_id, comments[key], true);
-                        }
+                    if (Object.keys(comments).length > 0) {
+                        captureAnchor();
                     }
+                    const parked = hostWillChange(comments) ? parkForm() : null;
+                    for (let key in comments) {
+                        if (!Object.prototype.hasOwnProperty.call(comments, key)) {
+                            continue;
+                        }
+                        Tickets.comment.insert(thread_id, comments[key], true);
+                    }
+                    restoreForm(parked);
                     const root = Tickets.tpanel.root(thread_id);
-                    const count = root.querySelectorAll('[data-comment-id]').length;
-                    Tickets.findAll('[data-comment-total]', root).forEach(function (element) {
-                        element.textContent = count;
-                    });
+                    if (root) {
+                        const count = root.querySelectorAll('[data-comment-id]').length;
+                        Tickets.findAll('[data-comment-total]', root).forEach(function (element) {
+                            element.textContent = count;
+                        });
+                    }
 
                     // Server bounds each fetch (has_more): keep polling
                     // until the unseen backlog is drained (#255).
@@ -150,11 +268,65 @@ Tickets.comment = {
                         fetchBatch();
                         return;
                     }
-                    Tickets.tpanel.stop(thread_id);
+                    finish();
                 });
             };
             fetchBatch();
             return true;
+        },
+
+        /**
+         * Starts optional thread polling from TicketsConfig.commentPoll.
+         * Interval is in seconds. Hidden tabs pause the timer.
+         */
+        poll: function () {
+            const map = TicketsConfig.commentPoll || {};
+            const selectors = Object.keys(map);
+            if (!selectors.length || !TicketsConfig.tpanel) {
+                return;
+            }
+            const busy = {};
+            const timers = {};
+            const tick = function (selector) {
+                if (document.hidden || busy[selector]) {
+                    return;
+                }
+                busy[selector] = true;
+                Tickets.comment.getlist(selector, {
+                    silent: true,
+                    done: function () {
+                        busy[selector] = false;
+                    }
+                });
+            };
+            const stopAll = function () {
+                selectors.forEach(function (selector) {
+                    if (timers[selector]) {
+                        clearInterval(timers[selector]);
+                        timers[selector] = 0;
+                    }
+                });
+            };
+            const startAll = function () {
+                selectors.forEach(function (selector) {
+                    const seconds = parseInt(map[selector], 10);
+                    if (!seconds || seconds < 1 || timers[selector]) {
+                        return;
+                    }
+                    timers[selector] = setInterval(function () {
+                        tick(selector);
+                    }, seconds * 1000);
+                });
+            };
+            startAll();
+            document.addEventListener('visibilitychange', function () {
+                if (document.hidden) {
+                    stopAll();
+                    return;
+                }
+                selectors.forEach(tick);
+                startAll();
+            });
         },
 
 /**

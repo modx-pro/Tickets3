@@ -11,11 +11,11 @@ Tickets.forms = {
                 newLink.style.display = '';
             }
 
-            clearInterval(form._ticketsTimer);
             const form = document.querySelector(thread_id + ' [data-comment-form]');
             if (!form) {
                 return false;
             }
+            clearInterval(form._ticketsTimer);
             let time = form.querySelector('[data-comment-time]');
             if (time) {
                 time.textContent = '';
@@ -95,8 +95,6 @@ Tickets.forms = {
             if (focus !== false) {
                 focus = true;
             }
-            clearInterval(form._ticketsTimer);
-
             const newLink = document.querySelector(thread_id + ' [data-comment-create-link]');
             if (newLink) {
                 newLink.style.display = 'none';
@@ -106,6 +104,7 @@ Tickets.forms = {
             if (!form) {
                 return false;
             }
+            clearInterval(form._ticketsTimer);
             let time = form.querySelector('[data-comment-time]');
             if (time) {
                 time.textContent = '';
@@ -168,14 +167,14 @@ Tickets.forms = {
                 if (!response.success) {
                     Tickets.Message.error(response.message);
                 } else {
-                    clearInterval(form._ticketsTimer);
-                    Tickets.findAll(thread_id + ' [data-comment-actions] a, ' + thread_id + ' [data-comment-actions] button').forEach(function (link) {
-                        link.style.display = '';
-                    });
                     const form = document.querySelector(thread_id + ' [data-comment-form]');
                     if (!form) {
                         return;
                     }
+                    clearInterval(form._ticketsTimer);
+                    Tickets.findAll(thread_id + ' [data-comment-actions] a, ' + thread_id + ' [data-comment-actions] button').forEach(function (link) {
+                        link.style.display = '';
+                    });
                     const placeholder = document.querySelector(thread_id + ' [data-preview-placeholder="comment"]');
                     if (placeholder) {
                         placeholder.style.display = 'none';

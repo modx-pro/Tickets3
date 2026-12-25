@@ -116,6 +116,20 @@ final class CommentsServiceTest extends TestCase
         $this->assertSame(array('CUSTOM_LIST_ROW'), $tickets->chunks);
     }
 
+    public function testGetNewCommentsSelectsTicketCommentAlias(): void
+    {
+        $source = file_get_contents(dirname(__DIR__, 2) . '/model/tickets/Service/Comments.php');
+        $this->assertNotFalse($source);
+        $this->assertStringContainsString(
+            "'tickets\\Model\\TicketComment',\n                    'TicketComment',",
+            $source
+        );
+        $this->assertStringNotContainsString(
+            "'tickets\\Model\\TicketComment',\n                    'tickets\\Model\\TicketComment',",
+            $source
+        );
+    }
+
     public function testVoteCommentRejectsEmptyId(): void
     {
         $modx = new \modX();

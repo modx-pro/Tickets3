@@ -86,6 +86,10 @@ $_lang['setting_tickets.snippet_prepare_comment_desc'] = 'Специальный
 $_lang['setting_tickets.comment_edit_time'] = 'Время редактирования';
 $_lang['setting_tickets.comment_edit_time_desc'] = 'Время в секундах, в течении которого '
     . 'можно редактировать свой комментарий.';
+$_lang['setting_tickets.comment_poll_interval'] = 'Интервал опроса комментариев';
+$_lang['setting_tickets.comment_poll_interval_desc'] = 'Интервал в секундах, с которым страница '
+    . 'запрашивает новые комментарии для авторизованного посетителя. 0 выключает опрос. '
+    . 'Свойство pollInterval сниппета TicketComments перекрывает это значение.';
 $_lang['setting_tickets.clear_cache_on_comment_save'] = 'Очищать кэш при комментировании';
 $_lang['setting_tickets.clear_cache_on_comment_save_desc'] =
     'Эта настройка включает очистку кэша тикета при действии с '

@@ -91,6 +91,11 @@ openBlockWith:"<ol>\n", closeBlockWith:"\n</ol>"},
         'value' => 600,
         'area' => 'tickets.comment',
     ),
+    'comment_poll_interval' => array(
+        'xtype' => 'numberfield',
+        'value' => 0,
+        'area' => 'tickets.comment',
+    ),
     'clear_cache_on_comment_save' => array(
         'xtype' => 'combo-boolean',
         'value' => false,
