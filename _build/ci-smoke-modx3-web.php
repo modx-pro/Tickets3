@@ -213,6 +213,19 @@ $out = (string)$modx->runSnippet('getTickets', array('parents' => (int)$section-
 $excerpt('getTickets', $out);
 $check(strpos($out, $ticketMarker) !== false, 'getTickets renders seeded ticket');
 
+$section->setProperties(array(1), 'subscribers', false);
+$check((bool)$section->save(), 'section subscribers saved');
+$modx->resource = $modx->getObject('tickets\\Model\\TicketsSection', (int)$section->get('id'));
+$wrapped = (string)$modx->runSnippet('getTickets', array(
+    'parents' => (int)$section->get('id'),
+    'tplWrapper' => 'tpl.Tickets.sections.wrapper',
+));
+$check(
+    (bool)preg_match('/data-action="subscribe-section"[^>]*\bchecked\b/', $wrapped),
+    'getTickets wrapper marks the section subscribe checkbox checked'
+);
+$modx->resource = $modx->getObject('tickets\\Model\\Ticket', (int)$ticket->get('id'));
+
 $out = (string)$modx->runSnippet('getComments', array('threads' => (int)$thread->get('id')));
 $excerpt('getComments', $out);
 $check(strpos($out, $commentMarker) !== false, 'getComments renders seeded comment');

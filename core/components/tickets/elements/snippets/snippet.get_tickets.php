@@ -325,7 +325,9 @@ if (!empty($toSeparatePlaceholders)) {
             $section = &$modx->resource;
             $array['subscribed'] = $section->isSubscribed();
         }
-        $output = $pdoFetch->getChunk($tplWrapper, $array, $pdoFetch->config['fastMode']);
+        // fastMode leaves [[+subscribed:...]] unresolved, so the
+        // section checkbox never receives checked after a subscription.
+        $output = $pdoFetch->getChunk($tplWrapper, $array, false);
     }
 
     if (!empty($toPlaceholder)) {
