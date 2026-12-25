@@ -76,6 +76,14 @@ $_lang['setting_tickets.comment_edit_time_desc'] = 'Zeit in Sekunden, in welcher
 $_lang['setting_tickets.comment_poll_interval'] = 'Intervall der Kommentar-Abfrage';
 $_lang['setting_tickets.comment_poll_interval_desc'] = 'Sekunden zwischen Abfragen neuer Kommentare für angemeldete '
     . 'Besucher. 0 schaltet die Abfrage aus. Die Eigenschaft pollInterval von TicketComments überschreibt diesen Wert.';
+$_lang['setting_tickets.antispam_guest_honeypot'] = 'Honeypot für Gastkommentare';
+$_lang['setting_tickets.antispam_guest_honeypot_desc'] = 'Fügt dem Gastformular ein verstecktes Feld hinzu. '
+    . 'Ein ausgefülltes Feld verwirft den Kommentar, ohne ihn zu speichern.';
+$_lang['setting_tickets.antispam_guest_limit'] = 'Limit für Gastkommentare';
+$_lang['setting_tickets.antispam_guest_limit_desc'] = 'Wie viele Gastkommentare eine IP oder Sitzung '
+    . 'im Zeitfenster speichern darf. 0 schaltet das Limit aus.';
+$_lang['setting_tickets.antispam_guest_window'] = 'Zeitfenster für Gastkommentare';
+$_lang['setting_tickets.antispam_guest_window_desc'] = 'Zeitfenster des Limits in Sekunden. Standard 600.';
 $_lang['setting_tickets.clear_cache_on_comment_save'] = 'Cache leeren beim Kommentieren';
 $_lang['setting_tickets.clear_cache_on_comment_save_desc'] = 'Mit dieser Einstellung können Sie den Ticket-Cache '
     . 'löschen, wenn Sie mit Kommentaren arbeiten (Erstellen/Bearbeiten/Löschen). Das ist nur notwendig, wenn Sie '

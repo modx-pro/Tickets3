@@ -188,6 +188,8 @@ $_lang['ticket_comment_err_empty'] = 'Ви забули написати ком�
 $_lang['ticket_comment_err_email'] = 'Ви вказали невірний email.';
 $_lang['ticket_comment_err_guest_edit'] = 'Вам не дозволено редагувати коментарі.';
 $_lang['ticket_comment_err_captcha'] = 'Вказаний невірний код захисту від спаму.';
+$_lang['ticket_comment_err_guest_limit'] = 'Забагато коментарів від цього відвідувача. Зачекайте і спробуйте знову.';
+$_lang['ticket_comment_err_guest_rejected'] = 'Коментар не збережено.';
 $_lang['ticket_comment_err_no_email'] = 'Вам потрібно вказати email в налаштуваннях '
     . 'вашого облікового запису.';
 $_lang['ticket_authors_intro'] = 'Цей розділ показує профілі авторів з '

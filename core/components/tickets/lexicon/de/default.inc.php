@@ -174,6 +174,8 @@ $_lang['ticket_comment_err_empty'] = 'Sie haben offenbar vergessen, einen Kommen
 $_lang['ticket_comment_err_email'] = 'Die angegebene E-Mail-Adresse ist ungültig.';
 $_lang['ticket_comment_err_guest_edit'] = 'Sie haben keine Berechtigung, Kommentare zu bearbeiten.';
 $_lang['ticket_comment_err_captcha'] = 'Ungültiger Spamschutz-Code';
+$_lang['ticket_comment_err_guest_limit'] = 'Zu viele Kommentare von diesem Besucher. Bitte warten und erneut versuchen.';
+$_lang['ticket_comment_err_guest_rejected'] = 'Der Kommentar wurde nicht gespeichert.';
 $_lang['ticket_comment_err_no_email'] = 'Sie müssen die E-Mail in Ihren Kontoeinstellungen angeben.';
 
 $_lang['ticket_authors_intro'] = 'Hier werden Profile von Autoren mit Ratings gesammelt. Die Einstellungen für die '

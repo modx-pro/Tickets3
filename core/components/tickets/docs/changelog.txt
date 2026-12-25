@@ -14,6 +14,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - ms2Gallery file sync removed on the MODX 3 line (no MODX 3 release). Gallery3x is the successor; Tickets files stay in their own media source and remain usable in chunks.
 - Optional Gallery3x sync (`tickets.gallery3x_sync`, off by default): ticket and comment files are mirrored into the ticket gallery (`gallery3x_files` / `gallery3x_attachments`) without copying files out of the Tickets media source (#12).
 - `TicketComments` может опрашивать новые комментарии. Пустой `&pollInterval=` берёт системную настройку `tickets.comment_poll_interval`. По умолчанию оба значения 0, опрос выключен. Для авторизованного посетителя страница периодически вызывает `comment/getlist`, вставляет комментарии без дублей по id и обновляет бейдж панели. Скрытая вкладка ставит таймер на паузу. Пока посетитель пишет ответ, вставка не сдвигает форму и не забирает фокус (#16).
+- Гостевые комментарии можно ограничить honeypot и лимитом. `tickets.antispam_guest_honeypot` по умолчанию выключен. Включённый honeypot добавляет скрытое поле, заполненное значение не сохраняет комментарий. `tickets.antispam_guest_limit` по умолчанию 0. Положительный лимит считает сохранения с одного IP и одной сессии за `tickets.antispam_guest_window` секунд и отвечает текстом из лексикона. Авторизованных посетителей эти проверки не касаются (#18).
 
 ### Changed
 

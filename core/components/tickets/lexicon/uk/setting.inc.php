@@ -81,6 +81,14 @@ $_lang['setting_tickets.comment_poll_interval'] = 'Інтервал опитув
 $_lang['setting_tickets.comment_poll_interval_desc'] = 'Інтервал у секундах, з яким сторінка '
     . 'запитує нові коментарі для авторизованого відвідувача. 0 вимикає опитування. '
     . 'Властивість pollInterval сніпета TicketComments перекриває це значення.';
+$_lang['setting_tickets.antispam_guest_honeypot'] = 'Honeypot гостьових коментарів';
+$_lang['setting_tickets.antispam_guest_honeypot_desc'] = 'Додає приховане поле в гостьову форму коментаря. '
+    . 'Заповнене поле відкидає коментар без збереження.';
+$_lang['setting_tickets.antispam_guest_limit'] = 'Ліміт гостьових коментарів';
+$_lang['setting_tickets.antispam_guest_limit_desc'] = 'Скільки гостьових коментарів може зберегти одна IP '
+    . 'або одна сесія за вікно. 0 вимикає ліміт.';
+$_lang['setting_tickets.antispam_guest_window'] = 'Вікно ліміту гостьових коментарів';
+$_lang['setting_tickets.antispam_guest_window_desc'] = 'Вікно ліміту в секундах. За замовчуванням 600.';
 $_lang['setting_tickets.clear_cache_on_comment_save'] = 'Очищати кеш під час коментування';
 $_lang['setting_tickets.clear_cache_on_comment_save_desc'] = 'Очищає кеш тікета під час '
     . 'створення, зміни чи видалення коментаря. Потрібно, якщо '

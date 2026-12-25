@@ -84,6 +84,56 @@ class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
         return !empty($this->ticketsConfigValue('allowGuest'));
     }
 
+    /**
+     * @return \Tickets\Service\Comments|null
+     */
+    private function guestComments()
+    {
+        $tickets = $this->modx->getService(
+            'tickets',
+            'Tickets',
+            $this->modx->getOption(
+                'tickets.core_path',
+                null,
+                $this->modx->getOption('core_path') . 'components/tickets/'
+            ) . 'model/tickets/'
+        );
+        if (!$tickets instanceof \Tickets\Tickets) {
+            return null;
+        }
+
+        return new \Tickets\Service\Comments($tickets);
+    }
+
+    /**
+     * @return bool|string
+     */
+    private function guestAntispam()
+    {
+        $comments = $this->guestComments();
+        if (!$comments) {
+            return $this->modx->lexicon('tickets_err_unknown');
+        }
+        $data = $this->getProperties();
+        if (
+            $comments->guestHoneypotTripped($data)
+            || $comments->guestHoneypotKeyInvalid((string)$this->getProperty('form_key'))
+        ) {
+            return $this->modx->lexicon('ticket_comment_err_guest_rejected');
+        }
+        $limitMessage = $comments->guestRateLimitMessage();
+        if ($limitMessage !== '') {
+            return $limitMessage;
+        }
+        foreach (array_keys($this->getProperties()) as $field) {
+            if (is_string($field) && preg_match('/^hp_[a-f0-9]{8}$/', $field)) {
+                $this->unsetProperty($field);
+            }
+        }
+
+        return true;
+    }
+
 
     /**
      * @return bool|null|string
@@ -91,6 +141,12 @@ class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
     public function beforeSet()
     {
         $this->pendingFormKey = (string)$this->getProperty('form_key');
+        if ($this->guest) {
+            $guard = $this->guestAntispam();
+            if ($guard !== true) {
+                return $guard;
+            }
+        }
         $tid = $this->getProperty('thread');
         if (
             !$this->thread = $this->modx->getObject(
@@ -303,6 +359,10 @@ class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
             $_SESSION['TicketComments']['name'] = $this->object->get('name');
             $_SESSION['TicketComments']['email'] = $this->object->get('email');
             $_SESSION['TicketComments']['ids'][$this->object->get('id')] = 1;
+            $comments = $this->guestComments();
+            if ($comments) {
+                $comments->rememberGuestComment();
+            }
         }
 
         $this->thread->updateCommentsCount();

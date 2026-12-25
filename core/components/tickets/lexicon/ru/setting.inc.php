@@ -90,6 +90,14 @@ $_lang['setting_tickets.comment_poll_interval'] = 'Интервал опроса
 $_lang['setting_tickets.comment_poll_interval_desc'] = 'Интервал в секундах, с которым страница '
     . 'запрашивает новые комментарии для авторизованного посетителя. 0 выключает опрос. '
     . 'Свойство pollInterval сниппета TicketComments перекрывает это значение.';
+$_lang['setting_tickets.antispam_guest_honeypot'] = 'Honeypot гостевых комментариев';
+$_lang['setting_tickets.antispam_guest_honeypot_desc'] = 'Добавляет скрытое поле в гостевую форму комментария. '
+    . 'Заполненное поле отбрасывает комментарий без сохранения.';
+$_lang['setting_tickets.antispam_guest_limit'] = 'Лимит гостевых комментариев';
+$_lang['setting_tickets.antispam_guest_limit_desc'] = 'Сколько гостевых комментариев может сохранить один IP '
+    . 'или одна сессия за окно. 0 выключает лимит.';
+$_lang['setting_tickets.antispam_guest_window'] = 'Окно лимита гостевых комментариев';
+$_lang['setting_tickets.antispam_guest_window_desc'] = 'Окно лимита в секундах. По умолчанию 600.';
 $_lang['setting_tickets.clear_cache_on_comment_save'] = 'Очищать кэш при комментировании';
 $_lang['setting_tickets.clear_cache_on_comment_save_desc'] =
     'Эта настройка включает очистку кэша тикета при действии с '

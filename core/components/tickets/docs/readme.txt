@@ -22,6 +22,7 @@ Pending uploads stay with the form that uploaded them.
 File lists sort by TicketFile.rank so MySQL 8 does not drop the query on the reserved word RANK.
 After a draft save the first form reopens with tid. A later form uses tid-2, or tid plus the instance suffix.
 TicketComments can poll for new comments. Empty &pollInterval= uses tickets.comment_poll_interval. Both default to 0.
+Guest comments can use a honeypot and a rate limit. Both stay off until tickets.antispam_guest_honeypot or tickets.antispam_guest_limit is enabled.
 
 Documentation: https://docs.modx.pro/components/tickets/
 Package:       https://modstore.pro/packages/users/tickets

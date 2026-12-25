@@ -96,6 +96,21 @@ openBlockWith:"<ol>\n", closeBlockWith:"\n</ol>"},
         'value' => 0,
         'area' => 'tickets.comment',
     ),
+    'antispam_guest_honeypot' => array(
+        'xtype' => 'combo-boolean',
+        'value' => false,
+        'area' => 'tickets.comment',
+    ),
+    'antispam_guest_limit' => array(
+        'xtype' => 'numberfield',
+        'value' => 0,
+        'area' => 'tickets.comment',
+    ),
+    'antispam_guest_window' => array(
+        'xtype' => 'numberfield',
+        'value' => 600,
+        'area' => 'tickets.comment',
+    ),
     'clear_cache_on_comment_save' => array(
         'xtype' => 'combo-boolean',
         'value' => false,
