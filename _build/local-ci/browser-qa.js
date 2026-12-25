@@ -14,6 +14,10 @@
 const puppeteer = require('puppeteer-core');
 
 const BASE = process.env.BASE || 'http://127.0.0.1:18923';
+const CMS_PASSWORD = process.env.MODX_CMS_PASSWORD || '';
+if (!CMS_PASSWORD) {
+  throw new Error('MODX_CMS_PASSWORD is not set');
+}
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -56,15 +60,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // 1) Open manager (login page), then log in via fetch (same as UI flow).
   await page.goto(BASE + '/manager/index.php', { waitUntil: 'networkidle2', timeout: 60000 });
   result.steps.loginPageLoaded = true;
-  const login = await page.evaluate(async () => {
+  const login = await page.evaluate(async (password) => {
     const fd = new FormData();
     fd.append('action', 'Security/Login');
     fd.append('username', 'admin');
-    fd.append('password', 'AdminAdmin1');
+    fd.append('password', password);
     fd.append('login_context', 'mgr');
     const res = await fetch('/connectors/index.php', { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
     return { status: res.status, body: (await res.text()).slice(0, 300) };
-  });
+  }, CMS_PASSWORD);
   result.steps.login = login;
   if (!login.body.includes('"success":true')) {
     console.log(JSON.stringify(result, null, 2));

@@ -14,6 +14,11 @@ if (!is_string($base) || $base === '') {
     fwrite(STDERR, "MODX_TEST_BASE is not set\n");
     exit(2);
 }
+$cmsPassword = getenv('MODX_CMS_PASSWORD');
+if (!is_string($cmsPassword) || $cmsPassword === '') {
+    fwrite(STDERR, "MODX_CMS_PASSWORD is not set\n");
+    exit(2);
+}
 $base = rtrim($base, '/') . '/';
 require $base . 'config.core.php';
 require_once MODX_CORE_PATH . 'vendor/autoload.php';
@@ -195,7 +200,7 @@ if ($code !== 200) {
 list($code, $body) = $http('POST', $root . '/connectors/index.php', array(
     'action' => 'Security/Login',
     'username' => 'admin',
-    'password' => 'AdminAdmin1',
+    'password' => $cmsPassword,
     'login_context' => 'mgr',
 ), array('X-Requested-With: XMLHttpRequest'));
 $decoded = json_decode($body, true);

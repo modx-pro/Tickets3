@@ -45,11 +45,21 @@ jobs:
       - name: Install package deps
         working-directory: core/components/tickets
         run: composer install --no-interaction --prefer-dist
-      - name: Download MODX 3.2.4-pl
+      - name: Load CI defaults
         run: |
-          curl -fsSL -o modx.zip https://modx.s3.amazonaws.com/releases/3.2.4/modx-3.2.4-pl.zip
+          # shellcheck disable=SC1091
+          . _build/local-ci/load-defaults.sh
+          {
+            echo "MODX_VERSION=${MODX_VERSION}"
+            echo "MODX_DB_PASSWORD=${MODX_DB_PASSWORD}"
+            echo "MODX_CMS_PASSWORD=${MODX_CMS_PASSWORD}"
+          } >> "${GITHUB_ENV}"
+          test "${MODX_DB_PASSWORD}" = "root"
+      - name: Download MODX
+        run: |
+          curl -fsSL -o modx.zip "https://modx.s3.amazonaws.com/releases/${MODX_VERSION}/modx-${MODX_VERSION}-pl.zip"
           unzip -q modx.zip
-          mv modx-3.2.4-pl modx
+          mv "modx-${MODX_VERSION}-pl" modx
           rm modx.zip
       - name: Install MODX (CLI)
         working-directory: modx
@@ -62,7 +72,7 @@ jobs:
             <database_server>127.0.0.1</database_server>
             <database>modx</database>
             <database_user>root</database_user>
-            <database_password>root</database_password>
+            <database_password>${MODX_DB_PASSWORD}</database_password>
             <database_connection_charset>utf8mb4</database_connection_charset>
             <database_charset>utf8mb4</database_charset>
             <database_collation>utf8mb4_unicode_ci</database_collation>
@@ -73,7 +83,7 @@ jobs:
             <unpacked>0</unpacked>
             <language>en</language>
             <cmsadmin>admin</cmsadmin>
-            <cmspassword>AdminAdmin1</cmspassword>
+            <cmspassword>${MODX_CMS_PASSWORD}</cmspassword>
             <cmsadminemail>admin@example.com</cmsadminemail>
             <core_path>${MODX_ROOT}/core/</core_path>
             <context_mgr_path>${MODX_ROOT}/manager/</context_mgr_path>
