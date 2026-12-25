@@ -46,6 +46,7 @@ class TicketStar extends \xPDO\Om\xPDOObject
                 if ($profile) {
                     $profile->addAction($type, $this->id, $ticket_id, $this->get('createdby'));
                 }
+                TicketTotal::refreshTicketAndSection($this->xpdo, (int)$ticket_id);
             }
         }
 
@@ -75,6 +76,20 @@ class TicketStar extends \xPDO\Om\xPDOObject
             }
         }
 
-        return parent::remove($ancestors);
+        $ticketId = 0;
+        if ($class == 'tickets\Model\Ticket') {
+            $ticketId = (int)$this->id;
+        } elseif ($class == 'tickets\Model\TicketComment') {
+            $comment = $this->xpdo->getObject('tickets\Model\TicketComment', $this->id);
+            if ($comment && $thread = $comment->getOne('Thread')) {
+                $ticketId = (int)$thread->get('resource');
+            }
+        }
+        $removed = parent::remove($ancestors);
+        if ($removed && $ticketId) {
+            TicketTotal::refreshTicketAndSection($this->xpdo, $ticketId);
+        }
+
+        return $removed;
     }
 }
