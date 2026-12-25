@@ -85,6 +85,12 @@ class Update extends \MODX\Revolution\Processors\Resource\Update
     public function handleProperties()
     {
         $properties = $this->getProperty('properties');
+        if (is_string($properties)) {
+            $decoded = json_decode($properties, true);
+            $properties = is_array($decoded) ? $decoded : array();
+        } elseif (!is_array($properties)) {
+            $properties = array();
+        }
         if (!empty($properties['tickets'])) {
             foreach ($properties['tickets'] as &$property) {
                 if ($property == 'true') {

@@ -243,6 +243,31 @@ if ($createdSectionId) {
         $reloaded && $reloaded->get('pagetitle') === $sectionMarker . 'Updated',
         'Section Update persisted pagetitle'
     );
+
+    $subscribed = $modx->getObject('tickets\\Model\\TicketsSection', $createdSectionId);
+    if ($subscribed) {
+        $subscribed->setProperties(array(1), 'subscribers', false);
+        $subscribed->save();
+    }
+    $managerSave = $modx->runProcessor('MODX\\Revolution\\Processors\\Resource\\Update', array(
+        'class_key' => 'tickets\\Model\\TicketsSection',
+        'id' => $createdSectionId,
+        'pagetitle' => $sectionMarker . 'Updated',
+        'parent' => 0,
+        'context_key' => 'web',
+        'properties' => array(
+            'tickets' => $subscribed ? $subscribed->getProperties('tickets') : array(),
+            'ratings' => $subscribed ? $subscribed->getProperties('ratings') : array(),
+        ),
+        'syncsite' => 0,
+    ));
+    $afterManagerSave = $modx->getObject('tickets\\Model\\TicketsSection', $createdSectionId);
+    $check(
+        !$managerSave->isError()
+            && $afterManagerSave
+            && $afterManagerSave->getProperties('subscribers') === array(1),
+        'Manager Resource/Update keeps section subscribers'
+    );
 }
 
 $response = $runOk('Tickets\Processors\Mgr\Section\GetList', array(

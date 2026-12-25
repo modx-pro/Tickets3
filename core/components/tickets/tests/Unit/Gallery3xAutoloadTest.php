@@ -30,6 +30,8 @@ final class Gallery3xAutoloadTest extends TestCase
         $source = (string)file_get_contents(dirname(__DIR__, 2) . '/bootstrap.php');
         $this->assertStringContainsString("autoload.php", $source);
         $this->assertStringContainsString('tickets_register_model_autoload(', $source);
+        $this->assertStringContainsString('tickets\\\\Model\\\\TicketsSectionUpdateProcessor', $source);
+        $this->assertStringContainsString('Tickets\\\\Processors\\\\Mgr\\\\Section\\\\Update', $source);
     }
 
     public function testAutoloadDoesNotLoadTraversalClassNames(): void

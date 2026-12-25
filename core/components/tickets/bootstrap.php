@@ -35,3 +35,19 @@ spl_autoload_register(function ($class) use ($namespace) {
         }
     }
 });
+
+// MODX 3 Resource Create/Update looks up {class_key}CreateProcessor
+// and {class_key}UpdateProcessor. The manager form posts
+// Resource/Update, so these aliases keep section subscribers and
+// the ticket save rules on that path (#129).
+$ticketsProcessorAliases = array(
+    'tickets\\Model\\TicketsSectionCreateProcessor' => 'Tickets\\Processors\\Mgr\\Section\\Create',
+    'tickets\\Model\\TicketsSectionUpdateProcessor' => 'Tickets\\Processors\\Mgr\\Section\\Update',
+    'tickets\\Model\\TicketCreateProcessor' => 'Tickets\\Processors\\Mgr\\Ticket\\Create',
+    'tickets\\Model\\TicketUpdateProcessor' => 'Tickets\\Processors\\Mgr\\Ticket\\Update',
+);
+foreach ($ticketsProcessorAliases as $alias => $target) {
+    if (!class_exists($alias, false) && class_exists($target)) {
+        class_alias($target, $alias);
+    }
+}
