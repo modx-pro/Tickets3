@@ -291,7 +291,13 @@ class TicketFile extends \xPDO\Om\xPDOSimpleObject
             */
         }
 
-        return parent::remove($ancestors);
+        $fileId = (int)$this->get('id');
+        $removed = parent::remove($ancestors);
+        if ($removed) {
+            Gallery3xSync::deactivateFile($this->xpdo, $fileId);
+        }
+
+        return $removed;
     }
 
     /**

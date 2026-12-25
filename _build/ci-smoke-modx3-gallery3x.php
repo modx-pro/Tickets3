@@ -67,9 +67,17 @@ $dropStubTables = function () use ($modx, $filesTable, $attachTable) {
     $modx->query('DROP TABLE IF EXISTS `' . $attachTable . '`');
 };
 
-$created = array('ticket' => null, 'section' => null, 'image' => null, 'doc' => null);
+$created = array(
+    'ticket' => null,
+    'section' => null,
+    'image' => null,
+    'doc' => null,
+    'missing' => null,
+    'trash' => null,
+    'quiet' => null,
+);
 $cleanup = function () use ($modx, &$created, $dropStubTables) {
-    foreach (array('image', 'doc', 'ticket', 'section') as $key) {
+    foreach (array('image', 'doc', 'ticket', 'missing', 'trash', 'quiet', 'section') as $key) {
         if ($created[$key] && $obj = $modx->getObject($created[$key]['class'], $created[$key]['id'])) {
             $obj->remove();
         }
@@ -182,6 +190,46 @@ $errorAfterMissing = is_file($errorLog) ? (string)file_get_contents($errorLog) :
 $check($errorAfterMissing === $errorBefore, 'sync without Gallery3x tables writes no error.log');
 $check(!Gallery3xSync::isReady($modx), 'sync stays idle when Gallery3x tables are absent');
 
+$missingTicket = $modx->newObject('tickets\Model\Ticket');
+$missingTicket->fromArray(array(
+    'pagetitle' => 'G3xMissingTicket' . bin2hex(random_bytes(3)),
+    'alias' => 'g3x-missing-ticket-' . bin2hex(random_bytes(4)),
+    'published' => 1,
+    'parent' => (int)$section->get('id'),
+    'context_key' => 'web',
+    'content' => 'missing tables',
+    'content_type' => 1,
+    'createdby' => 1,
+    'createdon' => $now,
+    'publishedon' => $now,
+    'hidemenu' => 1,
+    'deleted' => 0,
+));
+if (!$missingTicket->save()) {
+    $cleanup();
+    $fail('missing-tables ticket fixture save failed');
+}
+$created['missing'] = array('class' => 'tickets\Model\Ticket', 'id' => (int)$missingTicket->get('id'));
+$missingFile = $makeFile(array(
+    'parent' => (int)$missingTicket->get('id'),
+    'path' => (int)$missingTicket->get('id') . '/',
+    'name' => 'g3x-missing.txt',
+    'file' => 'g3x-missing.txt',
+    'type' => 'file',
+    'hash' => sha1('g3x-missing-file'),
+    'size' => 12,
+));
+if (!$missingFile) {
+    $cleanup();
+    $fail('missing-tables file fixture save failed');
+}
+$errorBeforeMissingRemove = is_file($errorLog) ? (string)file_get_contents($errorLog) : '';
+$check((bool)$missingTicket->remove(), 'Ticket::remove() succeeds without Gallery3x tables');
+$created['missing'] = null;
+$errorAfterMissingRemove = is_file($errorLog) ? (string)file_get_contents($errorLog) : '';
+$missingRemoveErrors = substr($errorAfterMissingRemove, strlen($errorBeforeMissingRemove));
+$check($missingRemoveErrors === '' || stripos($missingRemoveErrors, 'Gallery3x') === false, 'missing Gallery3x tables write no errors on ticket remove');
+
 $modx->query(
     'CREATE TABLE `' . $filesTable . '` (
         `id` int unsigned NOT NULL AUTO_INCREMENT,
@@ -285,6 +333,116 @@ $image->set('deleted', 0);
 $image->save();
 Gallery3xSync::syncFile($modx, $image);
 $check($activeByMarker($filesTable, $imageMarker) === 1, 'restored ticket file reactivates Gallery3x image');
+
+$imageRemoved = (bool)$image->remove();
+$check($imageRemoved, 'hard remove of ticket image succeeds');
+if ($imageRemoved) {
+    $created['image'] = null;
+}
+$check($activeByMarker($filesTable, $imageMarker) === 0, 'hard remove deactivates Gallery3x image');
+
+$activeTicketsRows = function (int $resourceId) use ($modx, $filesTable, $attachTable) {
+    $count = 0;
+    foreach (array($filesTable, $attachTable) as $table) {
+        $stmt = $modx->query(
+            'SELECT COUNT(*) FROM `' . $table . '` WHERE `resource_id` = ' . (int)$resourceId
+            . ' AND `extra_text2` LIKE ' . $modx->quote('tickets-file:%')
+            . ' AND `active` = 1'
+        );
+        $count += $stmt ? (int)$stmt->fetchColumn() : 0;
+    }
+
+    return $count;
+};
+$trashTicket = $modx->newObject('tickets\Model\Ticket');
+$trashTicket->fromArray(array(
+    'pagetitle' => 'G3xTrashTicket' . bin2hex(random_bytes(3)),
+    'alias' => 'g3x-trash-ticket-' . bin2hex(random_bytes(4)),
+    'published' => 1,
+    'parent' => (int)$section->get('id'),
+    'context_key' => 'web',
+    'content' => 'trash',
+    'content_type' => 1,
+    'createdby' => 1,
+    'createdon' => $now,
+    'publishedon' => $now,
+    'hidemenu' => 1,
+    'deleted' => 0,
+));
+if (!$trashTicket->save()) {
+    $cleanup();
+    $fail('trash ticket fixture save failed');
+}
+$trashTicketId = (int)$trashTicket->get('id');
+$created['trash'] = array('class' => 'tickets\Model\Ticket', 'id' => $trashTicketId);
+$trashFile = $makeFile(array(
+    'parent' => $trashTicketId,
+    'path' => $trashTicketId . '/',
+    'name' => 'g3x-trash.jpg',
+    'file' => 'g3x-trash.jpg',
+    'type' => 'image',
+    'hash' => sha1('g3x-trash-image'),
+    'size' => 400,
+    'properties' => array('mime' => 'image/jpeg', 'width' => 80, 'height' => 80),
+));
+if (!$trashFile) {
+    $cleanup();
+    $fail('trash file fixture save failed');
+}
+Gallery3xSync::syncFile($modx, $trashFile);
+$trashMarker = Gallery3xSync::markerForFile((int)$trashFile->get('id'));
+$check($activeByMarker($filesTable, $trashMarker) === 1, 'trash fixture image synced into Gallery3x');
+$modx->invokeEvent('OnEmptyTrash', array('ids' => array($trashTicketId)));
+$check($activeByMarker($filesTable, $trashMarker) === 0, 'OnEmptyTrash deactivates Gallery3x image');
+$check($activeTicketsRows($trashTicketId) === 0, 'OnEmptyTrash leaves no active Gallery3x rows for the ticket');
+$trashTicket->remove();
+$created['trash'] = null;
+
+$check((bool)$ticket->remove(), 'Ticket::remove() succeeds after Gallery3x sync');
+$created['ticket'] = null;
+$created['doc'] = null;
+$check($activeTicketsRows($ticketId) === 0, 'Ticket::remove() leaves no active Gallery3x rows for the ticket');
+
+$modx->config['tickets.gallery3x_sync'] = false;
+$quietTicket = $modx->newObject('tickets\Model\Ticket');
+$quietTicket->fromArray(array(
+    'pagetitle' => 'G3xQuietTicket' . bin2hex(random_bytes(3)),
+    'alias' => 'g3x-quiet-ticket-' . bin2hex(random_bytes(4)),
+    'published' => 1,
+    'parent' => (int)$section->get('id'),
+    'context_key' => 'web',
+    'content' => 'quiet',
+    'content_type' => 1,
+    'createdby' => 1,
+    'createdon' => $now,
+    'publishedon' => $now,
+    'hidemenu' => 1,
+    'deleted' => 0,
+));
+if (!$quietTicket->save()) {
+    $cleanup();
+    $fail('quiet ticket fixture save failed');
+}
+$created['quiet'] = array('class' => 'tickets\Model\Ticket', 'id' => (int)$quietTicket->get('id'));
+$quietFile = $makeFile(array(
+    'parent' => (int)$quietTicket->get('id'),
+    'path' => (int)$quietTicket->get('id') . '/',
+    'name' => 'g3x-quiet.txt',
+    'file' => 'g3x-quiet.txt',
+    'type' => 'file',
+    'hash' => sha1('g3x-quiet-file'),
+    'size' => 10,
+));
+if (!$quietFile) {
+    $cleanup();
+    $fail('quiet file fixture save failed');
+}
+$errorBeforeQuiet = is_file($errorLog) ? (string)file_get_contents($errorLog) : '';
+$check((bool)$quietTicket->remove(), 'Ticket::remove() succeeds with Gallery3x sync disabled');
+$created['quiet'] = null;
+$errorAfterQuiet = is_file($errorLog) ? (string)file_get_contents($errorLog) : '';
+$quietErrors = substr($errorAfterQuiet, strlen($errorBeforeQuiet));
+$check($quietErrors === '' || stripos($quietErrors, 'Gallery3x') === false, 'disabled sync writes no Gallery3x errors on ticket remove');
 
 $errorAfter = is_file($errorLog) ? (string)file_get_contents($errorLog) : '';
 $newErrors = substr($errorAfter, strlen($errorBefore));
