@@ -17,10 +17,10 @@
                     {$rating}
                 </span>
                 <span class="vote__button vote__button--plus" title="[[%ticket_like]]">
-                    <i class="glyphicon glyphicon-arrow-up"></i>
+                    <svg class="tickets-icon" viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 2l6 7h-4v5H6V9H2l6-7z"/></svg>
                 </span>
                 <span class="vote__button vote__button--minus" title="[[%ticket_dislike]]">
-                    <i class="glyphicon glyphicon-arrow-down"></i>
+                    <svg class="tickets-icon" viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 14L2 7h4V2h4v5h4l-6 7z"/></svg>
                 </span>
             </span>
         </div>
