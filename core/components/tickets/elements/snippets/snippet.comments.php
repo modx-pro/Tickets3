@@ -402,6 +402,10 @@ if (!$Tickets->authenticated && empty($allowGuest)) {
             . '<span class="comment-form__error error" data-error></span></div>';
     }
     $form = $pdoFetch->getChunk($tplCommentFormGuest, $pls);
+    $honeypot = (new \Tickets\Service\Comments($Tickets))->guestHoneypotHtml($key);
+    if ($honeypot !== '' && strpos($form, '</form>') !== false) {
+        $form = preg_replace('/<\/form>/', $honeypot . '</form>', $form, 1);
+    }
 } else {
     $form = $pdoFetch->getChunk($tplCommentForm, $pls);
 }

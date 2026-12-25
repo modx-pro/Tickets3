@@ -212,6 +212,8 @@ $_lang['ticket_comment_err_email'] = 'Вы указали неверный email
 $_lang['ticket_comment_err_guest_edit'] =
     'Вам запрещено редактировать комментарии.';
 $_lang['ticket_comment_err_captcha'] = 'Указан неверный код защиты от спама.';
+$_lang['ticket_comment_err_guest_limit'] = 'Слишком много комментариев от этого посетителя. Подождите и попробуйте снова.';
+$_lang['ticket_comment_err_guest_rejected'] = 'Комментарий не сохранён.';
 $_lang['ticket_comment_err_no_email'] = 'Вам нужно указать email в настройках вашего '
     . 'аккаунта.';
 

@@ -146,6 +146,23 @@ class Comments
             }
             $data['email'] = $this->tickets->modx->user->Profile->get('email');
         } else {
+            if ($this->guestHoneypotTripped($data)) {
+                return $this->tickets->success('', array());
+            }
+            if ($this->guestHoneypotKeyInvalid((string)($data['form_key'] ?? ''))) {
+                return $this->tickets->error(
+                    $this->tickets->modx->lexicon('ticket_comment_err_guest_rejected')
+                );
+            }
+            $limitMessage = $this->guestRateLimitMessage();
+            if ($limitMessage !== '') {
+                return $this->tickets->error($limitMessage);
+            }
+            foreach (array_keys($data) as $field) {
+                if (is_string($field) && preg_match('/^hp_[a-f0-9]{8}$/', $field)) {
+                    unset($data[$field]);
+                }
+            }
             if (!empty($this->tickets->config['enableCaptcha'])) {
                 if ($data['captcha'] != $_SESSION['TicketComments']['captcha']) {
                     $captcha = $this->tickets->modx->lexicon('ticket_comment_captcha', $this->getCaptcha());
@@ -661,5 +678,181 @@ class Comments
         $_SESSION['TicketComments']['captcha'] = $a + $b;
 
         return array('a' => $a, 'b' => $b);
+    }
+
+    /**
+     * Hidden field name for one guest form. Empty when honeypot is off.
+     *
+     * @param string $formKey
+     *
+     * @return string
+     */
+    public function guestHoneypotName($formKey)
+    {
+        if (!$this->guestHoneypotEnabled() || $formKey === '') {
+            return '';
+        }
+        if (!isset($_SESSION['TicketsGuestHoneypot']) || !is_array($_SESSION['TicketsGuestHoneypot'])) {
+            $_SESSION['TicketsGuestHoneypot'] = array();
+        }
+        if (empty($_SESSION['TicketsGuestHoneypot'][$formKey])) {
+            $_SESSION['TicketsGuestHoneypot'][$formKey] = 'hp_' . bin2hex(random_bytes(4));
+        }
+
+        return (string)$_SESSION['TicketsGuestHoneypot'][$formKey];
+    }
+
+    /**
+     * Markup for the guest honeypot. Empty when honeypot is off.
+     *
+     * @param string $formKey
+     *
+     * @return string
+     */
+    public function guestHoneypotHtml($formKey)
+    {
+        $name = $this->guestHoneypotName($formKey);
+        if ($name === '') {
+            return '';
+        }
+        $safe = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+
+        return '<div class="comment-form__hp" aria-hidden="true" style="position:absolute;left:-10000px;'
+            . 'width:1px;height:1px;overflow:hidden;">'
+            . '<label for="' . $safe . '">' . $safe . '</label>'
+            . '<input type="text" name="' . $safe . '" id="' . $safe . '" value="" tabindex="-1" '
+            . 'autocomplete="off"/>'
+            . '</div>';
+    }
+
+    /**
+     * True when the guest filled the honeypot that belongs to this form.
+     *
+     * @param array $data
+     *
+     * @return bool
+     */
+    public function guestHoneypotTripped(array $data)
+    {
+        if (!$this->guestHoneypotEnabled()) {
+            return false;
+        }
+        $names = array();
+        if (isset($_SESSION['TicketsGuestHoneypot']) && is_array($_SESSION['TicketsGuestHoneypot'])) {
+            foreach ($_SESSION['TicketsGuestHoneypot'] as $stored) {
+                if (is_string($stored) && $stored !== '') {
+                    $names[$stored] = true;
+                }
+            }
+        }
+        foreach (array_keys($data) as $field) {
+            if (is_string($field) && preg_match('/^hp_[a-f0-9]{8}$/', $field)) {
+                $names[$field] = true;
+            }
+        }
+        foreach (array_keys($names) as $name) {
+            if (!array_key_exists($name, $data)) {
+                continue;
+            }
+            $value = $data[$name];
+            if (is_array($value) || trim((string)$value) !== '') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * True when honeypot is on and the form key was not issued in this session.
+     *
+     * @param string $formKey
+     *
+     * @return bool
+     */
+    public function guestHoneypotKeyInvalid($formKey)
+    {
+        if (!$this->guestHoneypotEnabled()) {
+            return false;
+        }
+        if ($formKey === '' || !isset($_SESSION['TicketsGuestHoneypot'][$formKey])) {
+            return true;
+        }
+        $stored = $_SESSION['TicketsGuestHoneypot'][$formKey];
+
+        return !is_string($stored) || $stored === '';
+    }
+
+    /**
+     * Lexicon error when the guest is over the comment limit. Empty when allowed.
+     *
+     * @return string
+     */
+    public function guestRateLimitMessage()
+    {
+        $limit = (int)$this->tickets->modx->getOption('tickets.antispam_guest_limit', null, 0);
+        if ($limit < 1 || $this->tickets->authenticated) {
+            return '';
+        }
+        foreach ($this->guestRateKeys() as $key) {
+            $row = $this->tickets->modx->cacheManager->get($key);
+            $count = is_array($row) ? (int)($row['count'] ?? 0) : 0;
+            if ($count >= $limit) {
+                return $this->tickets->modx->lexicon('ticket_comment_err_guest_limit');
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Count one accepted guest comment against the IP and the session.
+     *
+     * @return void
+     */
+    public function rememberGuestComment()
+    {
+        $limit = (int)$this->tickets->modx->getOption('tickets.antispam_guest_limit', null, 0);
+        if ($limit < 1 || $this->tickets->authenticated) {
+            return;
+        }
+        $window = (int)$this->tickets->modx->getOption('tickets.antispam_guest_window', null, 600);
+        if ($window < 1) {
+            $window = 600;
+        }
+        foreach ($this->guestRateKeys() as $key) {
+            $row = $this->tickets->modx->cacheManager->get($key);
+            $count = is_array($row) ? (int)($row['count'] ?? 0) : 0;
+            $payload = array('count' => $count + 1);
+            $this->tickets->modx->cacheManager->set($key, $payload, $window);
+        }
+    }
+
+    /**
+     * @return bool
+     */
+    private function guestHoneypotEnabled()
+    {
+        $value = $this->tickets->modx->getOption('tickets.antispam_guest_honeypot', null, false);
+
+        return filter_var($value, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
+     * @return string[]
+     */
+    private function guestRateKeys()
+    {
+        $ip = $this->tickets->modx->request->getClientIp();
+        $address = is_array($ip) ? (string)($ip['ip'] ?? '') : '';
+        $session = session_id();
+        if ($session === '') {
+            $session = 'none';
+        }
+
+        return array(
+            'tickets/antispam/ip/' . sha1($address),
+            'tickets/antispam/session/' . sha1($session),
+        );
     }
 }
