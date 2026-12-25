@@ -19,6 +19,8 @@ use tickets\Model\TicketVote;
 use tickets\Model\TicketView;
 use tickets\Model\TicketTotal;
 
+require_once __DIR__ . '/Service/Files.php';
+
 class Tickets
 {
     /** @var modX $modx */
@@ -47,6 +49,8 @@ class Tickets
     private $prepareCommentCustom = null;
     private $last_view = 0;
     private $first_unread_marked = array();
+    /** @var \Tickets\Service\Files|null */
+    private $filesService = null;
 
 
     /**
@@ -331,15 +335,7 @@ class Tickets
      */
     public function canManageFileByOwner($ownerId)
     {
-        $user = $this->modx->user;
-        if (!$user) {
-            return false;
-        }
-        if ($user->get('sudo') || $user->isMember('Administrator') || $this->modx->hasPermission('edit_document')) {
-            return true;
-        }
-
-        return (int)$ownerId === (int)$user->get('id');
+        return $this->files()->canManageFileByOwner($ownerId);
     }
 
     /**
@@ -1028,41 +1024,7 @@ class Tickets
      */
     public function getFileComment($tid = 0)
     {
-        if (empty($this->config['allowFiles'])) {
-            return '';
-        }
-        $q = $this->modx->newQuery('tickets\Model\TicketFile');
-        $q->where(array('class' => 'tickets\Model\TicketComment'));
-        if (!empty($tid)) {
-            $q->andCondition(array('parent' => $tid, 'createdby' => $this->modx->user->id), null, 1);
-        } else {
-            $q->andCondition(array('parent' => 0, 'createdby' => $this->modx->user->id), null, 1);
-        }
-        $q->sortby('rank', 'ASC');
-        $q->sortby('createdon', 'ASC');
-        $collection = $this->modx->getIterator('tickets\Model\TicketFile', $q);
-        $files = '';
-        /** @var TicketFile $item */
-        foreach ($collection as $item) {
-            if ($item->get('deleted') && !$item->get('parent')) {
-                $item->remove();
-            } else {
-                $item = $item->toArray();
-                $item['size'] = round($item['size'] / 1024, 2);
-                $item['new'] = empty($item['parent']);
-                $item = $this->decorateFileItem($item);
-                $tpl = $item['type'] == 'image'
-                    ? $this->config['tplImage']
-                    : $this->config['tplFile'];
-                $files .= $this->getChunk($tpl, $item);
-            }
-        }
-
-        $chunk = $this->getChunk($this->config['tplFiles'], array(
-            'files' => $files,
-        ));
-
-        return $chunk;
+        return $this->files()->getFileComment($tid);
     }
 
     /**
@@ -1489,25 +1451,7 @@ class Tickets
      */
     public function decorateFileItem(array $item)
     {
-        // Fenom cannot render {$field|escape} for null values (the
-        // whole chunk falls back to raw template text), and file
-        // rows carry NULL description/thumb by default.
-        foreach ($item as $key => $value) {
-            if ($value === null) {
-                $item[$key] = '';
-            }
-        }
-        $item['file_class'] = (!empty($item['deleted']) ? ' file--deleted' : '')
-            . (!empty($item['new']) ? ' file--new' : '');
-        if (!empty($item['thumb'])) {
-            $item['file_preview'] = '<img src="' . htmlspecialchars($item['thumb'], ENT_QUOTES, 'UTF-8')
-                . '" class="file__image" data-file-image alt="'
-                . htmlspecialchars($item['description'] ?? '', ENT_QUOTES, 'UTF-8') . '"/>';
-        } else {
-            $item['file_preview'] = htmlspecialchars($item['file'] ?? ($item['name'] ?? ''), ENT_QUOTES, 'UTF-8');
-        }
-
-        return $item;
+        return $this->files()->decorateFileItem($item);
     }
 
 
@@ -2134,29 +2078,7 @@ class Tickets
      */
     public function fileUpload($data, $class = 'tickets\Model\Ticket')
     {
-        if (!$this->authenticated || empty($this->config['allowFiles'])) {
-            return $this->error('ticket_err_access_denied');
-        }
-
-        $data['source'] = $this->config['source'];
-        $data['class'] = $class;
-
-        /** @var modProcessorResponse $response */
-        $response = $this->runProcessor('Tickets\\Processors\\Web\\File\\Upload', $data);
-        if ($response->isError()) {
-            return $this->error($response->getMessage());
-        }
-        $file = $response->getObject();
-        $file['size'] = round($file['size'] / 1024, 2);
-        $file['new'] = empty($file['new']);
-        $file = $this->decorateFileItem($file);
-
-        $tpl = $file['type'] == 'image'
-            ? $this->config['tplImage']
-            : $this->config['tplFile'];
-        $html = $this->getChunk($tpl, $file);
-
-        return $this->success('', $html);
+        return $this->files()->fileUpload($data, $class);
     }
 
     /**
@@ -2169,29 +2091,7 @@ class Tickets
      */
     public function fileUploadComment($data, $class = 'tickets\Model\TicketComment')
     {
-        if (!$this->authenticated || empty($this->config['allowFiles'])) {
-            return $this->error('ticket_err_access_denied');
-        }
-
-        $data['source'] = $this->config['source'];
-        $data['class'] = $class;
-
-        /** @var modProcessorResponse $response */
-        $response = $this->runProcessor('Tickets\\Processors\\Web\\File\\UploadComment', $data);
-        if ($response->isError()) {
-            return $this->error($response->getMessage());
-        }
-        $file = $response->getObject();
-        $file['size'] = round($file['size'] / 1024, 2);
-        $file['new'] = empty($file['new']);
-        $file = $this->decorateFileItem($file);
-
-        $tpl = $file['type'] == 'image'
-            ? $this->config['tplImage']
-            : $this->config['tplFile'];
-        $html = $this->getChunk($tpl, $file);
-
-        return $this->success('', $html);
+        return $this->files()->fileUploadComment($data, $class);
     }
 
     /**
@@ -2203,16 +2103,7 @@ class Tickets
      */
     public function fileDelete($id)
     {
-        if (!$this->authenticated || empty($this->config['allowFiles'])) {
-            return $this->error('ticket_err_access_denied');
-        }
-        /** @var modProcessorResponse $response */
-        $response = $this->runProcessor('Tickets\\Processors\\Web\\File\\Delete', array('id' => $id));
-        if ($response->isError()) {
-            return $this->error($response->getMessage());
-        }
-
-        return $this->success();
+        return $this->files()->fileDelete($id);
     }
 
 
@@ -2226,19 +2117,7 @@ class Tickets
      */
     public function fileDesc($id, $description)
     {
-        if (!$this->authenticated || empty($this->config['allowFiles'])) {
-            return $this->error('ticket_err_access_denied');
-        }
-        /** @var modProcessorResponse $response */
-        $response = $this->runProcessor('Tickets\\Processors\\Web\\File\\Desc', array(
-            'id' => (int)$id,
-            'description' => $description,
-        ));
-        if ($response->isError()) {
-            return $this->error($response->getMessage());
-        }
-
-        return $this->success('', $response->getObject());
+        return $this->files()->fileDesc($id, $description);
     }
 
 
@@ -2249,15 +2128,21 @@ class Tickets
      *
      * @return array|string
     */
-    public function fileSort($rank) {
-        if (!$this->authenticated) {
-            return $this->error('ticket_err_access_denied');
+    public function fileSort($rank)
+    {
+        return $this->files()->fileSort($rank);
+    }
+
+    /**
+     * @return \Tickets\Service\Files
+     */
+    private function files()
+    {
+        if ($this->filesService === null) {
+            $this->filesService = new \Tickets\Service\Files($this);
         }
-        $response = $this->runProcessor('Tickets\\Processors\\Web\\File\\Sort', array('rank' => $rank));
-        if ($response->isError()) {
-            return $this->error($response->getMessage());
-        }
-        return $this->success();
+
+        return $this->filesService;
     }
 
 
@@ -2265,7 +2150,7 @@ class Tickets
      * This method returns an error of the cart
      *
      * @param string $message A lexicon key for error message
-     * @param array $data Additional data
+     * @param array|string $data Additional data
      * @param array $placeholders Array with placeholders for lexicon entry
      *
      * @return array|string $response
@@ -2288,7 +2173,7 @@ class Tickets
      * This method returns an success of the cart
      *
      * @param string $message
-     * @param array $data
+     * @param array|string $data
      * @param array $placeholders
      *
      * @return array|string
@@ -2386,5 +2271,4 @@ class Tickets
             $controller->addLastJavascript($ticketsJsUrl . 'author/authors.grid.js');
         }
     }
-
 }
