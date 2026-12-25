@@ -19,6 +19,11 @@ $tstart = $mtime;
 set_time_limit(0);
 
 require_once 'build.config.php';
+passthru('php ' . escapeshellarg(dirname(__FILE__) . '/concat-frontend-js.php'), $concatStatus);
+if ($concatStatus !== 0) {
+    echo 'Could not concatenate frontend JS modules into default.js.';
+    exit(1);
+}
 // Refresh model (path via __FILE__: relative to CWD this check
 // silently failed when invoked from the repository root, which is
 // how CI runs ci-install-package.php).

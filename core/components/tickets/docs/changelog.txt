@@ -26,6 +26,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Почтовые методы `sendTicketMails()`, `sendCommentMails()` и `addQueue()` вынесены в `Tickets\Service\Mail`. Публичные сигнатуры фасада не менялись (#88).
 - Методы комментариев и треда (`previewComment`, `saveComment`, голос/звезда, `getComment`, `getNewComments`, `templateNode`, `subscribeThread`, `getCaptcha`) вынесены в `Tickets\Service\Comments`. Публичные сигнатуры фасада не менялись (#88).
 - Формы тикета, голос/звезда тикета и подписки на раздел/автора вынесены в `Tickets\Service\TicketForms`. Публичные сигнатуры фасада не менялись (#88).
+- Фронтовый контроллер `default.js` собирается из модулей `_build/frontend-js` (`core`, `initialize`, `ticket`, `comment`, `author`, `forms`, `utils`, `Message`, `Vote`, `Star`, `thread`, `tpanel`, `boot`). Путь `tickets.frontend_js` и публичные имена `Tickets.*` не менялись (#89).
 
 ### Fixed
 

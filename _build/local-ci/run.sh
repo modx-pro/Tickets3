@@ -26,6 +26,7 @@ echo "== PHP lint + unit tests (host) =="
 find core/components/tickets -name '*.php' -not -path '*/vendor/*' -not -path '*/tests/tmp/*' -print0 \
     | xargs -0 -n1 php -l >/dev/null
 (cd core/components/tickets && composer install --no-interaction --prefer-dist && composer test)
+php _build/concat-frontend-js.php --check
 
 echo "== Docker image ${IMAGE} =="
 docker build -q -t "${IMAGE}" _build/local-ci
