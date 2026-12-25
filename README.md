@@ -142,6 +142,8 @@ cd core/components/tickets
 composer phpstan
 ```
 
+If a change touches a file listed in `phpstan-baseline.neon`, drop the baseline entries that the change closes. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 To refresh the baseline after intentional fixes or after adding a path in `phpstan.neon` (for example `processors`), regenerate it and review the diff:
 
 ```bash

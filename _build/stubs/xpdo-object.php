@@ -33,6 +33,12 @@ namespace xPDO\Om {
 }
 namespace MODX\Revolution {
     class modX {
+        public const LOG_LEVEL_FATAL = 0;
+        public const LOG_LEVEL_ERROR = 1;
+        public const LOG_LEVEL_WARN = 2;
+        public const LOG_LEVEL_INFO = 3;
+        public const LOG_LEVEL_DEBUG = 4;
+
         public $user;
         public $context;
         public $resource;

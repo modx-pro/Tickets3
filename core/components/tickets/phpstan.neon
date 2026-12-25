@@ -15,7 +15,7 @@ parameters:
     bootstrapFiles:
         - ../../../_build/stubs/xpdo-object.php
         - ../../../_build/stubs/modx-processor.php
-    reportUnmatchedIgnoredErrors: false
+    reportUnmatchedIgnoredErrors: true
     ignoreErrors:
         -
             identifier: class.notFound
