@@ -2,12 +2,17 @@
 /** @var \MODX\Revolution\modX $modx */
 /** @var array $namespace */
 
+require_once $namespace['path'] . 'autoload.php';
+tickets_register_model_autoload($namespace['path']);
+
 require_once $namespace['path'] . 'model/tickets/tickets.class.php';
 
 // Register the model package on every request: processor-only
 // requests (e.g. mgr connector calls) may run before the Tickets
 // service is ever constructed, and xPDO cannot load
 // tickets\Model\* classes (path casing) without the package.
+// Helper classes such as Gallery3xSync are not on the xPDO map;
+// tickets_register_model_autoload() loads them from Model/*.php.
 $modx->addPackage('tickets\\Model', $namespace['path'] . 'model/', null);
 
 $modx->services->add('tickets', function ($c) use ($modx) {

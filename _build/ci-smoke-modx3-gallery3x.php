@@ -41,7 +41,8 @@ if (!$admin) {
 $modx->user = $admin;
 
 $modx->addPackage('tickets\Model', MODX_CORE_PATH . 'components/tickets/model/', null);
-require_once MODX_CORE_PATH . 'components/tickets/model/tickets/Model/Gallery3xSync.php';
+require_once MODX_CORE_PATH . 'components/tickets/autoload.php';
+tickets_register_model_autoload(MODX_CORE_PATH . 'components/tickets/');
 
 $fetchRow = function (string $table, string $marker) use ($modx) {
     $stmt = $modx->query(
