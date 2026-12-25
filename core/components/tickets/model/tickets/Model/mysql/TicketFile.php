@@ -1,44 +1,44 @@
 <?php
+
 namespace tickets\Model\mysql;
 
 use xPDO\xPDO;
 
 class TicketFile extends \tickets\Model\TicketFile
 {
-
     public static $metaMap = array (
         'package' => 'tickets\\Model',
         'version' => '3.0',
         'table' => 'tickets_files',
         'extends' => 'xPDO\\Om\\xPDOSimpleObject',
-        'tableMeta' => 
+        'tableMeta' =>
         array (
             'engine' => 'InnoDB',
         ),
-        'fields' => 
+        'fields' =>
         array (
             'parent' => 0,
-            'class' => NULL,
+            'class' => null,
             'source' => 1,
-            'name' => NULL,
-            'description' => NULL,
-            'path' => NULL,
-            'file' => NULL,
-            'type' => NULL,
+            'name' => null,
+            'description' => null,
+            'path' => null,
+            'file' => null,
+            'type' => null,
             'size' => 0,
-            'createdon' => NULL,
+            'createdon' => null,
             'createdby' => 0,
             'rank' => 0,
-            'url' => NULL,
-            'thumb' => NULL,
-            'thumbs' => NULL,
+            'url' => null,
+            'thumb' => null,
+            'thumbs' => null,
             'deleted' => 0,
-            'properties' => NULL,
+            'properties' => null,
             'hash' => '',
         ),
-        'fieldMeta' => 
+        'fieldMeta' =>
         array (
-            'parent' => 
+            'parent' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -47,13 +47,13 @@ class TicketFile extends \tickets\Model\TicketFile
                 'null' => false,
                 'default' => 0,
             ),
-            'class' => 
+            'class' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '100',
                 'phptype' => 'string',
             ),
-            'source' => 
+            'source' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -62,41 +62,41 @@ class TicketFile extends \tickets\Model\TicketFile
                 'null' => true,
                 'default' => 1,
             ),
-            'name' => 
+            'name' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '255',
                 'phptype' => 'string',
                 'null' => false,
             ),
-            'description' => 
+            'description' =>
             array (
                 'dbtype' => 'text',
                 'phptype' => 'string',
                 'null' => true,
             ),
-            'path' => 
+            'path' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '255',
                 'phptype' => 'string',
                 'null' => false,
             ),
-            'file' => 
+            'file' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '255',
                 'phptype' => 'string',
                 'null' => false,
             ),
-            'type' => 
+            'type' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '50',
                 'phptype' => 'string',
                 'null' => true,
             ),
-            'size' => 
+            'size' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -105,13 +105,13 @@ class TicketFile extends \tickets\Model\TicketFile
                 'null' => false,
                 'default' => 0,
             ),
-            'createdon' => 
+            'createdon' =>
             array (
                 'dbtype' => 'datetime',
                 'phptype' => 'datetime',
                 'null' => true,
             ),
-            'createdby' => 
+            'createdby' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -120,7 +120,7 @@ class TicketFile extends \tickets\Model\TicketFile
                 'null' => false,
                 'default' => 0,
             ),
-            'rank' => 
+            'rank' =>
             array (
                 'dbtype' => 'tinyint',
                 'precision' => '1',
@@ -129,27 +129,27 @@ class TicketFile extends \tickets\Model\TicketFile
                 'null' => true,
                 'default' => 0,
             ),
-            'url' => 
+            'url' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '255',
                 'phptype' => 'string',
                 'null' => false,
             ),
-            'thumb' => 
+            'thumb' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '255',
                 'phptype' => 'string',
                 'null' => false,
             ),
-            'thumbs' => 
+            'thumbs' =>
             array (
                 'dbtype' => 'text',
                 'phptype' => 'json',
                 'null' => true,
             ),
-            'deleted' => 
+            'deleted' =>
             array (
                 'dbtype' => 'tinyint',
                 'precision' => '1',
@@ -157,13 +157,13 @@ class TicketFile extends \tickets\Model\TicketFile
                 'null' => true,
                 'default' => 0,
             ),
-            'properties' => 
+            'properties' =>
             array (
                 'dbtype' => 'text',
                 'phptype' => 'json',
                 'null' => true,
             ),
-            'hash' => 
+            'hash' =>
             array (
                 'dbtype' => 'char',
                 'precision' => '40',
@@ -173,23 +173,23 @@ class TicketFile extends \tickets\Model\TicketFile
                 'index' => 'index',
             ),
         ),
-        'indexes' => 
+        'indexes' =>
         array (
-            'parent' => 
+            'parent' =>
             array (
                 'alias' => 'parent',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'parent' => 
+                    'parent' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'class' => 
+                    'class' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -197,15 +197,15 @@ class TicketFile extends \tickets\Model\TicketFile
                     ),
                 ),
             ),
-            'source' => 
+            'source' =>
             array (
                 'alias' => 'source',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'source' => 
+                    'source' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -213,15 +213,15 @@ class TicketFile extends \tickets\Model\TicketFile
                     ),
                 ),
             ),
-            'type' => 
+            'type' =>
             array (
                 'alias' => 'type',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'type' => 
+                    'type' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -229,15 +229,15 @@ class TicketFile extends \tickets\Model\TicketFile
                     ),
                 ),
             ),
-            'deleted' => 
+            'deleted' =>
             array (
                 'alias' => 'deleted',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'deleted' => 
+                    'deleted' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -245,15 +245,15 @@ class TicketFile extends \tickets\Model\TicketFile
                     ),
                 ),
             ),
-            'hash' => 
+            'hash' =>
             array (
                 'alias' => 'hash',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'hash' => 
+                    'hash' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -263,5 +263,4 @@ class TicketFile extends \tickets\Model\TicketFile
             ),
         ),
     );
-
 }

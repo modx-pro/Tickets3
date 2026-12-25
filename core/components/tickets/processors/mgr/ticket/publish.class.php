@@ -2,12 +2,12 @@
 
 namespace Tickets\Processors\Mgr\Ticket;
 
-
 class Publish extends \MODX\Revolution\Processors\Resource\Publish
 {
     public $permission = 'ticket_publish';
 
-    public function fireAfterPublish() {
+    public function fireAfterPublish()
+    {
         parent::fireAfterPublish();
         $this->sendTicketMails();
     }
@@ -17,13 +17,13 @@ class Publish extends \MODX\Revolution\Processors\Resource\Publish
      */
     protected function sendTicketMails()
     {
-        /** @var Tickets $Tickets */
-        if ($Tickets = $this->modx->getService('tickets')) {
+        /** @var Tickets|null $Tickets */
+        $Tickets = $this->modx->getService('tickets');
+        if ($Tickets) {
             $Tickets->config['tplTicketEmailBcc'] = 'tpl.Tickets.ticket.email.bcc';
             $Tickets->config['tplTicketEmailSubscription'] = 'tpl.Tickets.ticket.email.subscription';
             $Tickets->config['tplAuthorEmailSubscription'] = 'tpl.Tickets.author.email.subscription';
-            $Tickets->sendTicketMails($this->resource->toArray(),true);
+            $Tickets->sendTicketMails($this->resource->toArray(), true);
         }
     }
 }
-

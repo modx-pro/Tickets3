@@ -12,7 +12,8 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
     public $defaultSortDirection = 'DESC';
     public $subscribers = array();
 
-    public function beforeQuery() {
+    public function beforeQuery()
+    {
         $target = intval($this->getProperty('parents'));
         if ($section = $this->modx->getObject('tickets\Model\TicketsSection', $target, false)) {
             $properties = $section->get('properties');
@@ -24,8 +25,9 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
         return true;
     }
 
-    public function prepareQueryBeforeCount(\xPDO\Om\xPDOQuery $c) {
-        $c->leftJoin('MODX\Revolution\modUserProfile','Profile');
+    public function prepareQueryBeforeCount(\xPDO\Om\xPDOQuery $c)
+    {
+        $c->leftJoin('MODX\Revolution\modUserProfile', 'Profile');
         if (empty($this->subscribers)) {
             $c->where(array(
                 'modUser.id' => 0
@@ -34,7 +36,7 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
             $where = array(
                 array('modUser.id:IN' => $this->subscribers)
             );
-            
+
             if ($query = $this->getProperty('query', null)) {
                 $query = trim($query);
                 if (is_numeric($query)) {
@@ -52,9 +54,11 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
         return $c;
     }
 
-    public function prepareQueryAfterCount(\xPDO\Om\xPDOQuery $c) {
-        $c->select($this->modx->getSelectColumns('MODX\Revolution\modUser','modUser'));
-        $c->select($this->modx->getSelectColumns('MODX\Revolution\modUserProfile','Profile','',array('fullname','email')));
+    public function prepareQueryAfterCount(\xPDO\Om\xPDOQuery $c)
+    {
+        $c->select($this->modx->getSelectColumns('MODX\Revolution\modUser', 'modUser'));
+        $c->select($this->modx->getSelectColumns('MODX\Revolution\modUserProfile', 'Profile', '', array('fullname',
+            'email')));
 
         return $c;
     }
@@ -63,7 +67,8 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
      * Get the data of the query
      * @return array
      */
-    public function getData() {
+    public function getData()
+    {
         $data = array();
 
 
@@ -73,24 +78,31 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
         /* query for chunks */
         $c = $this->modx->newQuery($this->classKey);
         $c = $this->prepareQueryBeforeCount($c);
-        $data['total'] = $this->modx->getCount($this->classKey,$c);
+        $data['total'] = $this->modx->getCount($this->classKey, $c);
         $c = $this->prepareQueryAfterCount($c);
 
         $sortClassKey = $this->getSortClassKey();
         // Alias must be the short name, not the FQCN classKey.
-        $sortKey = $this->modx->getSelectColumns($sortClassKey,$this->getProperty('sortAlias','modUser'),'',array($this->getProperty('sort')));
-        if (empty($sortKey)) $sortKey = $this->getProperty('sort');
-        $c->sortby($sortKey,$this->getProperty('dir'));
+        $sortKey = $this->modx->getSelectColumns(
+            $sortClassKey,
+            $this->getProperty('sortAlias', 'modUser'),
+            '',
+            array($this->getProperty('sort'))
+        );
+        if (empty($sortKey)) {
+            $sortKey = $this->getProperty('sort');
+        }
+        $c->sortby($sortKey, $this->getProperty('dir'));
         if ($limit > 0) {
-            $c->limit($limit,$start);
+            $c->limit($limit, $start);
         }
 
-        $data['results'] = $this->modx->getCollection($this->classKey,$c);
+        $data['results'] = $this->modx->getCollection($this->classKey, $c);
         return $data;
     }
 
     /**
-     * @param xPDOObject $object
+     * @param \xPDO\Om\xPDOObject $object
      *
      * @return array
      */
@@ -114,4 +126,3 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
         return $array;
     }
 }
-

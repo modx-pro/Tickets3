@@ -1,10 +1,13 @@
 <?php
+
+/** @var \MODX\Revolution\modX $modx */
+
 /** @var array $scriptProperties */
-/** @var Tickets $Tickets */
+/** @var \Tickets\Tickets $Tickets */
 $Tickets = new \Tickets\Tickets($modx, $scriptProperties);
 $Tickets->initialize($modx->context->key, $scriptProperties);
 
-/** @var pdoFetch $pdoFetch */
+/** @var \ModxPro\PdoTools\Fetch|null $pdoFetch */
 $pdoFetch = $modx->getService('pdoFetch');
 // Fenom-first pipeline (pdoTools3): converted {$field} tags render
 // via Fenom; remaining MODX tags resolve via fastProcess.
@@ -50,22 +53,26 @@ $leftJoin = array(
     'Section' => array('class' => 'tickets\Model\TicketsSection', 'on' => '`Section`.`id` = `Ticket`.`parent`'),
     'User' => array('class' => 'MODX\Revolution\modUser', 'on' => '`User`.`id` = `Ticket`.`createdby`'),
     'Profile' => array('class' => 'MODX\Revolution\modUserProfile', 'on' => '`Profile`.`internalKey` = `User`.`id`'),
-    'Total' => array('class' => 'tickets\Model\TicketTotal', 'on' => '`Total`.`id` = `Ticket`.`id` AND `Total`.`class` = "tickets\\\\Model\\\\Ticket"'),
+    'Total' => array('class' => 'tickets\Model\TicketTotal', 'on' => '`Total`.`id` = `Ticket`.`id` AND `Total`.`class` '
+        . '= "tickets\\\\Model\\\\Ticket"'),
 );
 if ($Tickets->authenticated) {
     $leftJoin['Vote'] = array(
         'class' => 'tickets\Model\TicketVote',
-        'on' => '`Vote`.`id` = `Ticket`.`id` AND `Vote`.`class` = "tickets\\\\Model\\\\Ticket" AND `Vote`.`createdby` = ' . $modx->user->id,
+        'on' => '`Vote`.`id` = `Ticket`.`id` AND `Vote`.`class` = "tickets\\\\Model\\\\Ticket" AND `Vote`.`createdby` '
+            . '= ' . $modx->user->id,
     );
     $leftJoin['Star'] = array(
         'class' => 'tickets\Model\TicketStar',
-        'on' => '`Star`.`id` = `Ticket`.`id` AND `Star`.`class` = "tickets\\\\Model\\\\Ticket" AND `Star`.`createdby` = ' . $modx->user->id,
+        'on' => '`Star`.`id` = `Ticket`.`id` AND `Star`.`class` = "tickets\\\\Model\\\\Ticket" AND `Star`.`createdby` '
+            . '= ' . $modx->user->id,
     );
     $leftJoin['Thread'] = array(
         'class' => 'tickets\Model\TicketThread',
         // Canonical thread only: keeps the join many-to-one so the
         // listing needs no GROUP BY (MySQL 8 ONLY_FULL_GROUP_BY, #263).
-        'on' => '`Thread`.`resource` = `Ticket`.`id` AND `Thread`.`name` = CONCAT(\'resource-\', `Ticket`.`id`) AND `Thread`.`deleted` = 0',
+        'on' => '`Thread`.`resource` = `Ticket`.`id` AND `Thread`.`name` = CONCAT(\'resource-\', `Ticket`.`id`) AND '
+            . '`Thread`.`deleted` = 0',
     );
 }
 
@@ -74,7 +81,13 @@ $select = array(
     'Section' => $modx->getSelectColumns('tickets\Model\TicketsSection', 'Section', 'section.', array('content'), true),
     'User' => $modx->getSelectColumns('MODX\Revolution\modUser', 'User', '', array('username')),
     // sessionid excluded: pdoTools3 rejects sensitive user columns.
-    'Profile' => $modx->getSelectColumns('MODX\Revolution\modUserProfile', 'Profile', '', array('id', 'sessionid'), true),
+    'Profile' => $modx->getSelectColumns(
+        'MODX\Revolution\modUserProfile',
+        'Profile',
+        '',
+        array('id', 'sessionid'),
+        true
+    ),
     'Ticket' => !empty($includeContent)
         ? $modx->getSelectColumns($class, 'Ticket')
         : $modx->getSelectColumns($class, 'Ticket', '', array('content'), true),
@@ -150,15 +163,13 @@ if ($Tickets->authenticated && !empty($rows) && is_array($rows)) {
             $threadToTicket[(int)$row['thread']] = (int)$row['id'];
         }
     }
-    if (!empty($ticketIds)) {
-        $q = $modx->newQuery('tickets\Model\TicketView');
-        $q->select('parent, MAX(timestamp) as timestamp');
-        $q->where(array('parent:IN' => $ticketIds, 'uid' => $modx->user->id));
-        $q->groupby('parent');
-        if ($q->prepare() && $q->stmt->execute()) {
-            while ($viewRow = $q->stmt->fetch(PDO::FETCH_ASSOC)) {
-                $viewsByParent[(int)$viewRow['parent']] = $viewRow['timestamp'];
-            }
+    $q = $modx->newQuery('tickets\Model\TicketView');
+    $q->select('parent, MAX(timestamp) as timestamp');
+    $q->where(array('parent:IN' => $ticketIds, 'uid' => $modx->user->id));
+    $q->groupby('parent');
+    if ($q->prepare() && $q->stmt->execute()) {
+        while ($viewRow = $q->stmt->fetch(PDO::FETCH_ASSOC)) {
+            $viewsByParent[(int)$viewRow['parent']] = $viewRow['timestamp'];
         }
     }
     // Only threads of tickets the user has actually viewed: other
@@ -293,7 +304,7 @@ $pdoFetch->addTime('Returning processed chunks');
 
 $log = '';
 if ($modx->user->hasSessionContext('mgr') && !empty($showLog)) {
-    $log .= '<pre class="getTicketsLog">' . print_r($pdoFetch->getTime(), 1) . '</pre>';
+    $log .= '<pre class="getTicketsLog">' . print_r($pdoFetch->getTime(), true) . '</pre>';
 }
 
 // Return output

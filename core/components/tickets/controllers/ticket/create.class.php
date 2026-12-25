@@ -82,8 +82,12 @@ class TicketCreateManagerController extends ResourceCreateManagerController
         <script type="text/javascript">
         // <![CDATA[
         MODx.config.publish_document = ' . (int)$this->canPublish . ';
-        MODx.config.default_template = ' . $this->modx->getOption('tickets.default_template', null,
-                $this->modx->getOption('default_template'), true) . ';
+        MODx.config.default_template = ' . $this->modx->getOption(
+            'tickets.default_template',
+            null,
+            $this->modx->getOption('default_template'),
+            true
+        ) . ';
         MODx.onDocFormRender = "' . $this->onDocFormRender . '";
         MODx.ctx = "' . $this->ctx . '";
         Ext.onReady(function() {
@@ -91,9 +95,8 @@ class TicketCreateManagerController extends ResourceCreateManagerController
         });
         // ]]>
         </script>');
-        
+
         // load RTE
         $this->loadRichTextEditor();
     }
-
 }

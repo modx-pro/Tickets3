@@ -28,7 +28,7 @@ final class FileUploadSaveTest extends TestCase
         list($modx, $source, $processor) = $this->makeProcessor($file);
 
         $this->assertTrue($processor->initialize());
-        $response = $processor->process();
+        $response = $processor->run();
 
         $this->assertTrue($response->isError());
         $this->assertSame('ticket_err_file_save', $response->getMessage());
@@ -44,7 +44,7 @@ final class FileUploadSaveTest extends TestCase
         list($modx, $source, $processor) = $this->makeProcessor($file, 15);
 
         $this->assertTrue($processor->initialize());
-        $response = $processor->process();
+        $response = $processor->run();
 
         $this->assertTrue($response->isError());
         $this->assertSame('ticket_err_file_save', $response->getMessage());
@@ -61,7 +61,7 @@ final class FileUploadSaveTest extends TestCase
         list($modx, $source, $processor) = $this->makeProcessor($file);
 
         $this->assertTrue($processor->initialize());
-        $response = $processor->process();
+        $response = $processor->run();
 
         $this->assertFalse($response->isError());
         $this->assertSame(1, $file->saveCalls);
@@ -77,42 +77,17 @@ final class FileUploadSaveTest extends TestCase
     {
         require_once dirname(__DIR__, 2) . '/processors/web/file/upload.class.php';
 
-        $source = new class extends \MODX\Revolution\Sources\modFileMediaSource {
-            public $removed = array();
-
-            public function get($key)
-            {
-                return $key === 'id' ? 5 : null;
-            }
-
-            public function getPropertyList()
-            {
-                return array(
-                    'imageExtensions' => 'jpg,jpeg,png,gif',
-                    'allowedFileTypes' => 'jpg,jpeg,png,gif',
-                );
-            }
-
-            public function removeObject($path)
-            {
-                $this->removed[] = $path;
-
-                return true;
-            }
-        };
-
-        $modx = new class($source, $file, $tid) extends \modX {
-            /** @var object */
+        $modx = new class ($file, $tid) extends \modX {
+            /** @var object|null */
             public $source;
             /** @var object */
             public $file;
             /** @var int */
             public $tid;
 
-            public function __construct($source, $file, $tid)
+            public function __construct($file, $tid)
             {
                 parent::__construct();
-                $this->source = $source;
                 $this->file = $file;
                 $this->tid = $tid;
                 $this->user->id = 1;
@@ -164,12 +139,42 @@ final class FileUploadSaveTest extends TestCase
             }
         };
 
+        $source = new class ($modx) extends \MODX\Revolution\Sources\modFileMediaSource {
+            public $removed = array();
+
+            public function __construct($xpdo)
+            {
+                unset($xpdo);
+            }
+
+            public function get($key)
+            {
+                return $key === 'id' ? 5 : null;
+            }
+
+            public function getPropertyList()
+            {
+                return array(
+                    'imageExtensions' => 'jpg,jpeg,png,gif',
+                    'allowedFileTypes' => 'jpg,jpeg,png,gif',
+                );
+            }
+
+            public function removeObject($path)
+            {
+                $this->removed[] = $path;
+
+                return true;
+            }
+        };
+        $modx->source = $source;
+
         $tmp = tempnam(sys_get_temp_dir(), 'tktup');
         $this->assertNotFalse($tmp);
         file_put_contents($tmp, 'jpeg-bytes');
         $this->tmpFiles[] = $tmp;
 
-        $processor = new class($modx, $tmp, $tid) extends Upload {
+        $processor = new class ($modx, $tmp, $tid) extends Upload {
             /** @var string */
             private $tmp;
 
@@ -198,7 +203,7 @@ final class FileUploadSaveTest extends TestCase
 
     private function fileDouble(bool $saveResult): object
     {
-        return new class($saveResult) extends \CommentTestObject {
+        return new class ($saveResult) extends \CommentTestObject {
             public $saveResult;
             public $thumbCalls = 0;
 
@@ -221,6 +226,7 @@ final class FileUploadSaveTest extends TestCase
 
             public function generateThumbnails($mediaSource = null)
             {
+                unset($mediaSource);
                 $this->thumbCalls++;
 
                 return true;

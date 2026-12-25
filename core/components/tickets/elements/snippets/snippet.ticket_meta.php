@@ -1,11 +1,14 @@
 <?php
+
+/** @var \MODX\Revolution\modX $modx */
+
 /** @var array $scriptProperties */
-/** @var Tickets $Tickets */
+/** @var \Tickets\Tickets $Tickets */
 $Tickets = new \Tickets\Tickets($modx, $scriptProperties);
 $Tickets->initialize($modx->context->key, $scriptProperties);
 
 $scriptProperties['nestedChunkPrefix'] = 'tickets_';
-/** @var pdoFetch $pdoFetch */
+/** @var \ModxPro\PdoTools\Fetch|null $pdoFetch */
 $pdoFetch = $modx->getService('pdoFetch');
 $pdoFetch->setConfig($scriptProperties);
 $pdoFetch->addTime('pdoTools loaded');
@@ -13,8 +16,9 @@ $pdoFetch->addTime('pdoTools loaded');
 if (empty($id)) {
     $id = $modx->resource->id;
 }
-/** @var \tickets\Model\Ticket|\MODX\Revolution\modResource $ticket */
-if (!$ticket = $modx->getObject('MODX\Revolution\modResource', array('id' => $id))) {
+/** @var \tickets\Model\Ticket|\MODX\Revolution\modResource|null $ticket */
+$ticket = $modx->getObject('MODX\Revolution\modResource', array('id' => $id));
+if (!$ticket) {
     return 'Could not load resource with id = ' . $id;
 }
 
@@ -27,7 +31,8 @@ $class = $ticket instanceof \tickets\Model\Ticket
 $data = $ticket->toArray();
 $data['date_ago'] = $Tickets->dateFormat($data['createdon']);
 
-$vote = $pdoFetch->getObject('tickets\Model\TicketVote',
+$vote = $pdoFetch->getObject(
+    'tickets\Model\TicketVote',
     array(
         'id' => $ticket->id,
         'class' => 'tickets\Model\Ticket',
@@ -44,7 +49,8 @@ if (!empty($vote)) {
     $data['vote'] = $vote['value'];
 }
 
-$star = $modx->getCount('tickets\Model\TicketStar', array('id' => $ticket->id, 'class' => 'tickets\Model\Ticket', 'createdby' => $modx->user->id));
+$star = $modx->getCount('tickets\Model\TicketStar', array('id' => $ticket->id, 'class' => 'tickets\Model\Ticket',
+    'createdby' => $modx->user->id));
 $data['stared'] = !empty($star);
 $data['unstared'] = empty($star);
 
@@ -84,7 +90,9 @@ if ($class != 'tickets\Model\Ticket') {
         ? 'resource-' . $ticket->id
         : $thread;
     $q = $modx->newQuery('tickets\Model\TicketThread', array('name' => $thread));
-    $q->leftJoin('tickets\Model\TicketComment', 'TicketComment',
+    $q->leftJoin(
+        'tickets\Model\TicketComment',
+        'TicketComment',
         "TicketThread.id = TicketComment.thread AND TicketComment.published = 1"
     );
     $q->select('COUNT(`TicketComment`.`id`) as `comments`');
@@ -96,7 +104,8 @@ if ($class != 'tickets\Model\Ticket') {
     }
 
     // Stars
-    $data['stars'] = $modx->getCount('tickets\Model\TicketStar', array('id' => $ticket->id, 'class' => 'tickets\Model\Ticket'));
+    $data['stars'] = $modx->getCount('tickets\Model\TicketStar', array('id' => $ticket->id,
+        'class' => 'tickets\Model\Ticket'));
 }
 
 if ($data['rating'] > 0) {
@@ -108,13 +117,15 @@ if ($data['rating'] > 0) {
 $data['rating_minus'] = abs((int)$data['rating_minus']);
 $data['rating_total'] = abs((int)$data['rating_plus']) + $data['rating_minus'];
 
-/** @var \tickets\Model\TicketsSection $section */
-if ($section = $modx->getObject('tickets\Model\TicketsSection', array('id' => $ticket->parent))) {
+/** @var \tickets\Model\TicketsSection|null $section */
+$section = $modx->getObject('tickets\Model\TicketsSection', array('id' => $ticket->parent));
+if ($section) {
     $data = array_merge($data, $section->toArray('section.'));
 }
 if (isset($data['section.properties']['ratings']['days_ticket_vote'])) {
     if ($data['section.properties']['ratings']['days_ticket_vote'] !== '') {
-        $max = strtotime($data['createdon']) + ((float)$data['section.properties']['ratings']['days_ticket_vote'] * 86400);
+        $max = strtotime($data['createdon']) + ((float)$data['section.properties']['ratings']['days_ticket_vote']
+            * 86400);
         if (time() > $max) {
             $data['cant_vote'] = 1;
         }
@@ -123,7 +134,6 @@ if (isset($data['section.properties']['ratings']['days_ticket_vote'])) {
 if (!isset($data['cant_vote'])) {
     if (!$Tickets->authenticated || $modx->user->id == $ticket->createdby) {
         $data['cant_vote'] = 1;
-
     } elseif (array_key_exists('vote', $data)) {
         if ($data['vote'] == '') {
             $data['can_vote'] = 1;
@@ -169,7 +179,8 @@ if (!empty($getUser)) {
 
 if (!empty($getFiles)) {
     $where = array('deleted' => 0, 'class' => 'tickets\Model\Ticket', 'parent' => $ticket->id);
-    $collection = $pdoFetch->getCollection('tickets\Model\TicketFile', $where, array('sortby' => 'createdon', 'sortdir' => 'ASC'));
+    $collection = $pdoFetch->getCollection('tickets\Model\TicketFile', $where, array('sortby' => 'createdon',
+        'sortdir' => 'ASC'));
     $data['files'] = $content = '';
     if (!empty($unusedFiles)) {
         $content = $ticket->getContent();
@@ -189,7 +200,8 @@ if (!empty($getFiles)) {
 $data['id'] = $ticket->get('id');
 $data = $Tickets->decorateVoteStar($data, 'ticket');
 $data['files_list'] = !empty($data['files'])
-    ? '<ul class="ticket-meta__files"><strong>' . $modx->lexicon('ticket_uploaded_files') . ':</strong>' . $data['files'] . '</ul>'
+    ? '<ul class="ticket-meta__files"><strong>' . $modx->lexicon('ticket_uploaded_files') . ':</strong>'
+        . $data['files'] . '</ul>'
     : '';
 
 return !empty($tpl)

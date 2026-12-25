@@ -145,8 +145,13 @@ final class Gallery3xSyncTest extends TestCase
 
     public function testNonFileSourceFallsBackWithoutReadingContents(): void
     {
-        $source = new class extends \MODX\Revolution\Sources\modMediaSource {
+        $source = new class (new \modX()) extends \MODX\Revolution\Sources\modMediaSource {
             public $contentsCalls = 0;
+
+            public function __construct($xpdo)
+            {
+                unset($xpdo);
+            }
 
             public function getObjectContents($path)
             {
@@ -169,7 +174,7 @@ final class Gallery3xSyncTest extends TestCase
     public function testPrepareSourceFailureFallsBackToStoredHash(): void
     {
         $md5 = md5('already-md5');
-        $file = new class($md5) {
+        $file = new class ($md5) {
             public $mediaSource;
             private $hash;
 
@@ -246,7 +251,7 @@ final class Gallery3xSyncTest extends TestCase
      */
     private function fileSource(string $base)
     {
-        return new class($base) extends \MODX\Revolution\Sources\modFileMediaSource {
+        return new class ($base) extends \MODX\Revolution\Sources\modFileMediaSource {
             public $contentsCalls = 0;
             /** @var string */
             private $base;
@@ -276,7 +281,7 @@ final class Gallery3xSyncTest extends TestCase
      */
     private function readableFile($source, array $fields): object
     {
-        return new class($source, $fields) {
+        return new class ($source, $fields) {
             /** @var object */
             public $mediaSource;
             /** @var array<string, mixed> */
@@ -312,7 +317,7 @@ final class Gallery3xSyncTest extends TestCase
      */
     private function fileStub(array $fields): object
     {
-        return new class($fields) {
+        return new class ($fields) {
             /** @var array<string, mixed> */
             private $fields;
 

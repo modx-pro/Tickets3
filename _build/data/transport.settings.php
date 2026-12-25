@@ -46,8 +46,10 @@ $tmp = array(
             {name:"Underline", className: "btn-underline", key:"U", openWith:"<u>", closeWith:"</u>" },
             {name:"Stroke through", className: "btn-stroke", key:"S", openWith:"<s>", closeWith:"</s>" },
             {separator:"---------------" },
-            {name:"Bulleted List", className: "btn-bulleted", openWith:"	<li>", closeWith:"</li>", multiline:true, openBlockWith:"<ul>\n", closeBlockWith:"\n</ul>"},
-            {name:"Numeric List", className: "btn-numeric", openWith:"	<li>", closeWith:"</li>", multiline:true, openBlockWith:"<ol>\n", closeBlockWith:"\n</ol>"},
+            {name:"Bulleted List", className: "btn-bulleted", openWith:"	<li>", closeWith:"</li>", multiline:true,
+openBlockWith:"<ul>\n", closeBlockWith:"\n</ul>"},
+            {name:"Numeric List", className: "btn-numeric", openWith:"	<li>", closeWith:"</li>", multiline:true,
+openBlockWith:"<ol>\n", closeBlockWith:"\n</ol>"},
             {separator:"---------------" },
             {name:"Quote", className: "btn-quote", openWith:"<blockquote>", closeWith:"</blockquote>"},
             {name:"Code", className: "btn-code", openWith:"<code>", closeWith:"</code>"},
@@ -241,7 +243,8 @@ foreach ($tmp as $k => $v) {
         array(
             'key' => PKG_NAME_LOWER . '.' . $k,
             'namespace' => PKG_NAME_LOWER,
-        ), $v
+        ),
+        $v
     ), '', true, true);
     $settings[] = $setting;
 }

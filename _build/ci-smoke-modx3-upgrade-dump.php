@@ -1,4 +1,5 @@
 <?php
+
 require_once __DIR__ . '/includes/ci-tables.php';
 /**
  * Real-dump data-upgrade smoke (#262 gate condition): imports
@@ -117,7 +118,8 @@ $ticket = $modx->getObject('tickets\Model\Ticket', array('class_key' => 'tickets
 if (!$ticket || $ticket->get('pagetitle') !== 'LegacyDumpTicket') {
     $fail('legacy ticket not visible after upgrade');
 }
-$section = $modx->getObject('tickets\Model\TicketsSection', array('class_key' => 'tickets\Model\TicketsSection', 'id' => 9001));
+$section = $modx->getObject('tickets\Model\TicketsSection', array('class_key' => 'tickets\Model\TicketsSection',
+    'id' => 9001));
 if (!$section) {
     $fail('legacy section not visible after upgrade');
 }
@@ -140,7 +142,11 @@ $modx->switchContext('web');
 $modx->resource = $section;
 $out = (string)$modx->runSnippet('getTickets', array('parents' => 9001));
 if (strpos($out, 'LegacyDumpTicket') === false) {
-    $fail('getTickets snippet does not render legacy ticket after upgrade: ' . substr(preg_replace('/\s+/', ' ', strip_tags($out)), 0, 300));
+    $fail('getTickets snippet does not render legacy ticket after upgrade: ' . substr(preg_replace(
+        '/\s+/',
+        ' ',
+        strip_tags($out)
+    ), 0, 300));
 }
 echo "SMOKE3UD getTickets renders legacy ticket\n";
 

@@ -1,4 +1,5 @@
 <?php
+
 namespace tickets\Model;
 
 use xPDO\xPDO;
@@ -11,7 +12,6 @@ use xPDO\xPDO;
  */
 class TicketTotal extends \xPDO\Om\xPDOObject
 {
-
     /**
      * Virtual fields stored for each class.
      *
@@ -89,16 +89,20 @@ class TicketTotal extends \xPDO\Om\xPDOObject
         ), '', true, true);
 
         if (!$total->save()) {
-            $xpdo->log(\xPDO\xPDO::LOG_LEVEL_ERROR,
-                '[Tickets] Could not create TicketTotal stub for ' . $class . '#' . $id);
+            $xpdo->log(
+                \xPDO\xPDO::LOG_LEVEL_ERROR,
+                '[Tickets] Could not create TicketTotal stub for ' . $class . '#' . $id
+            );
 
             return self::emptyValues($class);
         }
 
         $total->fetchValues();
         if ($total->hasDirtyAggregates() && !$total->save()) {
-            $xpdo->log(\xPDO\xPDO::LOG_LEVEL_ERROR,
-                '[Tickets] Could not save TicketTotal aggregates for ' . $class . '#' . $id);
+            $xpdo->log(
+                \xPDO\xPDO::LOG_LEVEL_ERROR,
+                '[Tickets] Could not save TicketTotal aggregates for ' . $class . '#' . $id
+            );
         }
 
         return $total->get(self::fieldsFor($class));
@@ -116,8 +120,9 @@ class TicketTotal extends \xPDO\Om\xPDOObject
         $class = $this->get('class');
         switch ($class) {
             case 'tickets\Model\Ticket':
-                /** @var Ticket $ticket */
-                if ($ticket = $this->xpdo->getObject('tickets\Model\Ticket', $id)) {
+                /** @var Ticket|null $ticket */
+                $ticket = $this->xpdo->getObject('tickets\Model\Ticket', $id);
+                if ($ticket) {
                     $rating = $ticket->getRating();
                     $values = array(
                         'comments' => $ticket->getCommentsCount(),
@@ -132,14 +137,16 @@ class TicketTotal extends \xPDO\Om\xPDOObject
             case 'tickets\Model\TicketComment':
                 if ($comment = $this->xpdo->getObject('tickets\Model\TicketComment', $id)) {
                     $values = array(
-                        'stars' => $this->xpdo->getCount('tickets\Model\TicketStar', array('id' => $id, 'class' => 'tickets\Model\TicketComment')),
+                        'stars' => $this->xpdo->getCount('tickets\Model\TicketStar', array('id' => $id,
+                            'class' => 'tickets\Model\TicketComment')),
                         'rating' => $comment->get('rating'),
                     );
                 }
                 break;
             case 'tickets\Model\TicketsSection':
-                /** @var TicketsSection $section */
-                if ($section = $this->xpdo->getObject('tickets\Model\TicketsSection', $id)) {
+                /** @var TicketsSection|null $section */
+                $section = $this->xpdo->getObject('tickets\Model\TicketsSection', $id);
+                if ($section) {
                     $rating = $section->getRating();
                     $values = array(
                         'tickets' => $section->getTicketsCount(),

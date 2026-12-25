@@ -4,7 +4,7 @@ namespace Tickets\Processors\Mgr\Thread;
 
 class Remove extends \MODX\Revolution\Processors\Model\RemoveProcessor
 {
-    /** @var TicketThread $object */
+    /** @var \tickets\Model\TicketThread $object */
     public $object;
     public $checkRemovePermission = true;
     public $classKey = 'tickets\Model\TicketThread';
@@ -20,7 +20,10 @@ class Remove extends \MODX\Revolution\Processors\Model\RemoveProcessor
      */
     public function beforeRemove()
     {
-        $comments = $this->modx->getIterator('tickets\Model\TicketComment', array('thread' => $this->object->get('id')));
+        $comments = $this->modx->getIterator(
+            'tickets\Model\TicketComment',
+            array('thread' => $this->object->get('id'))
+        );
         /** @var TicketComment $comment */
         foreach ($comments as $comment) {
             $comment->remove();
@@ -35,8 +38,11 @@ class Remove extends \MODX\Revolution\Processors\Model\RemoveProcessor
      */
     public function logManagerAction($action = '')
     {
-        $this->modx->logManagerAction($this->objectType . '_remove', $this->classKey,
-            $this->object->get($this->primaryKeyField));
+        $this->modx->logManagerAction(
+            $this->objectType . '_remove',
+            $this->classKey,
+            $this->object->get($this->primaryKeyField)
+        );
     }
 
 
@@ -51,6 +57,4 @@ class Remove extends \MODX\Revolution\Processors\Model\RemoveProcessor
 
         return true;
     }
-
 }
-

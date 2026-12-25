@@ -66,6 +66,4 @@ class Get extends \MODX\Revolution\Processors\Model\GetProcessor
             '%a' => date('D', $ts),
         ));
     }
-
 }
-

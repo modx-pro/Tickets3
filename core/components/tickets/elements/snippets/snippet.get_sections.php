@@ -1,10 +1,13 @@
 <?php
+
+/** @var \MODX\Revolution\modX $modx */
+
 /** @var array $scriptProperties */
-/** @var Tickets $Tickets */
+/** @var \Tickets\Tickets $Tickets */
 $Tickets = new \Tickets\Tickets($modx, $scriptProperties);
 $Tickets->initialize($modx->context->key, $scriptProperties);
 
-/** @var pdoFetch $pdoFetch */
+/** @var \ModxPro\PdoTools\Fetch|null $pdoFetch */
 $pdoFetch = $modx->getService('pdoFetch');
 // Fenom-first pipeline (pdoTools3): converted {$field} tags render
 // via Fenom; remaining MODX tags resolve via fastProcess.
@@ -36,7 +39,8 @@ $pdoFetch->addTime('Conditions prepared');
 
 // Joining tables
 $leftJoin = array(
-    'Total' => array('class' => 'tickets\Model\TicketTotal', 'on' => '`Total`.`id` = `TicketsSection`.`id` AND `Total`.`class` = "tickets\\\\Model\\\\TicketsSection"'),
+    'Total' => array('class' => 'tickets\Model\TicketTotal', 'on' => '`Total`.`id` = `TicketsSection`.`id` AND '
+        . '`Total`.`class` = "tickets\\\\Model\\\\TicketsSection"'),
 );
 
 // Fields to select
@@ -92,12 +96,15 @@ if (empty($outputSeparator)) {
 }
 $log = '';
 if ($modx->user->hasSessionContext('mgr') && !empty($showLog)) {
-    $log .= '<pre class="getSectionsLog">' . print_r($pdoFetch->getTime(), 1) . '</pre>';
+    $log .= '<pre class="getSectionsLog">' . print_r($pdoFetch->getTime(), true) . '</pre>';
 }
 
 // Return output
 if (!empty($toSeparatePlaceholders)) {
-    $modx->setPlaceholders(array('output' => implode($outputSeparator, $output), 'log' => $log), $toSeparatePlaceholders);
+    $modx->setPlaceholders(
+        array('output' => implode($outputSeparator, $output), 'log' => $log),
+        $toSeparatePlaceholders
+    );
 } else {
     $output = implode($outputSeparator, $output);
     $output .= $log;

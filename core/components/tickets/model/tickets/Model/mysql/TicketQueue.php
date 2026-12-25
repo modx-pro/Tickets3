@@ -1,21 +1,21 @@
 <?php
+
 namespace tickets\Model\mysql;
 
 use xPDO\xPDO;
 
 class TicketQueue extends \tickets\Model\TicketQueue
 {
-
     public static $metaMap = array (
         'package' => 'tickets\\Model',
         'version' => '3.0',
         'table' => 'tickets_mail_queues',
         'extends' => 'xPDO\\Om\\xPDOSimpleObject',
-        'tableMeta' => 
+        'tableMeta' =>
         array (
             'engine' => 'InnoDB',
         ),
-        'fields' => 
+        'fields' =>
         array (
             'timestamp' => 'CURRENT_TIMESTAMP',
             'uid' => 0,
@@ -24,16 +24,16 @@ class TicketQueue extends \tickets\Model\TicketQueue
             'email' => '',
             'attempts' => 0,
         ),
-        'fieldMeta' => 
+        'fieldMeta' =>
         array (
-            'timestamp' => 
+            'timestamp' =>
             array (
                 'dbtype' => 'timestamp',
                 'phptype' => 'timestamp',
                 'null' => false,
                 'default' => 'CURRENT_TIMESTAMP',
             ),
-            'uid' => 
+            'uid' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -42,7 +42,7 @@ class TicketQueue extends \tickets\Model\TicketQueue
                 'null' => false,
                 'default' => 0,
             ),
-            'subject' => 
+            'subject' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '255',
@@ -50,14 +50,14 @@ class TicketQueue extends \tickets\Model\TicketQueue
                 'null' => true,
                 'default' => '',
             ),
-            'body' => 
+            'body' =>
             array (
                 'dbtype' => 'text',
                 'phptype' => 'string',
                 'null' => true,
                 'default' => '',
             ),
-            'email' => 
+            'email' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '255',
@@ -65,7 +65,7 @@ class TicketQueue extends \tickets\Model\TicketQueue
                 'null' => true,
                 'default' => '',
             ),
-            'attempts' => 
+            'attempts' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -75,17 +75,17 @@ class TicketQueue extends \tickets\Model\TicketQueue
                 'default' => 0,
             ),
         ),
-        'indexes' => 
+        'indexes' =>
         array (
-            'uid' => 
+            'uid' =>
             array (
                 'alias' => 'uid',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'uid' => 
+                    'uid' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -93,15 +93,15 @@ class TicketQueue extends \tickets\Model\TicketQueue
                     ),
                 ),
             ),
-            'email' => 
+            'email' =>
             array (
                 'alias' => 'email',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'email' => 
+                    'email' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -109,21 +109,21 @@ class TicketQueue extends \tickets\Model\TicketQueue
                     ),
                 ),
             ),
-            'timestamp_id' => 
+            'timestamp_id' =>
             array (
                 'alias' => 'timestamp_id',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'timestamp' => 
+                    'timestamp' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'id' => 
+                    'id' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -132,9 +132,9 @@ class TicketQueue extends \tickets\Model\TicketQueue
                 ),
             ),
         ),
-        'aggregates' => 
+        'aggregates' =>
         array (
-            'User' => 
+            'User' =>
             array (
                 'class' => 'MODX\\Revolution\\modUser',
                 'local' => 'uid',
@@ -144,5 +144,4 @@ class TicketQueue extends \tickets\Model\TicketQueue
             ),
         ),
     );
-
 }

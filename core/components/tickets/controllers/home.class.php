@@ -2,7 +2,6 @@
 
 class TicketsHomeManagerController extends \MODX\Revolution\modExtraManagerController
 {
-
     /**
      * @return array
      */
@@ -59,5 +58,4 @@ class TicketsHomeManagerController extends \MODX\Revolution\modExtraManagerContr
 
         return $Tickets->config['templatesPath'] . 'home.tpl';
     }
-
 }

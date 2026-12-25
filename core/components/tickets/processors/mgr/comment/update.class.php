@@ -4,7 +4,7 @@ namespace Tickets\Processors\Mgr\Comment;
 
 class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
 {
-    /** @var TicketComment $object */
+    /** @var \tickets\Model\TicketComment $object */
     public $object;
     public $objectType = 'TicketComment';
     public $classKey = 'tickets\Model\TicketComment';
@@ -54,11 +54,13 @@ class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
         /** @var Tickets $Tickets */
         $Tickets = $this->modx->getService('tickets');
         if (!($Tickets instanceof \Tickets\Tickets)) {
-            $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not load Tickets service in mgr TicketCommentUpdateProcessor.');
+            $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not load Tickets service in mgr '
+                . 'TicketCommentUpdateProcessor.');
             return $this->modx->lexicon('tickets_err_unknown');
         }
         if (!$this->modx->getObject('MODX\Revolution\modSnippet', array('name' => 'Jevix'))) {
-            $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not load Jevix snippet in mgr TicketCommentUpdateProcessor.');
+            $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not load Jevix snippet in mgr '
+                . 'TicketCommentUpdateProcessor.');
             return $this->modx->lexicon('err_no_jevix');
         }
         $cleanText = $Tickets->Jevix($text, 'Comment');
@@ -90,6 +92,4 @@ class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
 
         return parent::afterSave();
     }
-
 }
-

@@ -1,4 +1,5 @@
 <?php
+
 namespace tickets\Model;
 
 use xPDO\xPDO;
@@ -11,8 +12,6 @@ use xPDO\xPDO;
  */
 class TicketAuthorAction extends \xPDO\Om\xPDOObject
 {
-
-
     /**
      * @param null $cacheFlag
      *

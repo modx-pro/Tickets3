@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Tickets build script (MODX 3)
  *
@@ -12,6 +13,7 @@ use MODX\Revolution\modX;
 use MODX\Revolution\Transport\modPackageBuilder;
 use MODX\Revolution\Transport\modTransportPackage;
 use xPDO\Transport\xPDOTransport;
+
 $mtime = microtime();
 $mtime = explode(' ', $mtime);
 $mtime = $mtime[1] + $mtime[0];
@@ -100,7 +102,7 @@ if (defined('BUILD_EVENT_UPDATE')) {
         }
         $modx->log(modX::LOG_LEVEL_INFO, 'Packaged in ' . count($events) . ' Plugins events.');
     }
-    unset ($events, $event, $attributes);
+    unset($events, $event, $attributes);
 }
 /* package in default access policy */
 if (defined('BUILD_POLICY_UPDATE')) {
@@ -147,7 +149,7 @@ if (defined('BUILD_POLICY_TEMPLATE_UPDATE')) {
     } else {
         $modx->log(modX::LOG_LEVEL_ERROR, 'Could not package in Access Policy Templates.');
     }
-    unset ($templates, $template, $attributes);
+    unset($templates, $template, $attributes);
 }
 
 /* create category */
@@ -229,17 +231,21 @@ if (!is_dir($sources['source_core'])) {
     $modx->log(modX::LOG_LEVEL_ERROR, 'Missing source_core directory: ' . $sources['source_core']);
     exit(1);
 }
-if (!$vehicle->resolve('file', array(
+if (
+    !$vehicle->resolve('file', array(
     'source' => $sources['source_assets'],
     'target' => "return MODX_ASSETS_PATH . 'components/';",
-))) {
+    ))
+) {
     $modx->log(modX::LOG_LEVEL_ERROR, 'Could not add assets file vehicle.');
     exit(1);
 }
-if (!$vehicle->resolve('file', array(
+if (
+    !$vehicle->resolve('file', array(
     'source' => $sources['source_core'],
     'target' => "return MODX_CORE_PATH . 'components/';",
-))) {
+    ))
+) {
     $modx->log(modX::LOG_LEVEL_ERROR, 'Could not add core file vehicle.');
     exit(1);
 }

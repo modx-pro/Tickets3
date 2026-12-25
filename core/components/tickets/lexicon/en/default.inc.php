@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Default English Lexicon Entries for Tickets
  */
@@ -32,17 +33,23 @@ $_lang['tickets_section_tab_main'] = 'Main';
 $_lang['tickets_section_tab_tickets'] = 'Children tickets';
 $_lang['tickets_section_tab_tickets_intro'] = 'All settings on this page apply only to new tickets.';
 $_lang['tickets_section_settings_template'] = 'The template of children';
-$_lang['tickets_section_settings_template_desc'] = 'Select the template that will be assigned to all new tickets that are created in this section. If template is not specified, it will be taken from the system settings <b>tickets.default_template</b>.';
+$_lang['tickets_section_settings_template_desc'] = 'Select the template that will be assigned to all new tickets that '
+    . 'are created in this section. If template is not specified, it will be taken from the system settings <b>'
+    . 'tickets.default_template</b>.';
 $_lang['tickets_section_settings_uri'] = 'URI scheme';
-$_lang['tickets_section_settings_uri_desc'] = 'You can use <b>%y</b> - the year in two digits, <b>%m</b> is the month <b>%d</b> - the day <b>%alias</b> - alias <b>%id</b> - the identifier and <b>%ext</b> - the document extension.';
+$_lang['tickets_section_settings_uri_desc'] = 'You can use <b>%y</b> - the year in two digits, <b>%m</b> is the month '
+    . '<b>%d</b> - the day <b>%alias</b> - alias <b>%id</b> - the identifier and <b>%ext</b> - the document extension.';
 $_lang['tickets_section_settings_show_in_tree'] = 'Display in the tree';
-$_lang['tickets_section_settings_show_in_tree_desc'] = 'default tickets are not shown in the document tree, to reduce the load on the admin panel, but you can enable it for new documents.';
+$_lang['tickets_section_settings_show_in_tree_desc'] = 'default tickets are not shown in the document tree, to reduce '
+    . 'the load on the admin panel, but you can enable it for new documents.';
 $_lang['tickets_section_settings_hidemenu'] = 'Hide in menu';
 $_lang['tickets_section_settings_hidemenu_desc'] = 'You can specify configuration display the new ticket in the menu.';
 $_lang['tickets_section_settings_disable_jevix'] = 'Disable Jevix';
-$_lang['tickets_section_settings_disable_jevix_desc'] = 'By default, for security purposes, all tickets are processed snippet Jevix. You can disable this processing for new tickets current topic.';
+$_lang['tickets_section_settings_disable_jevix_desc'] = 'By default, for security purposes, all tickets are processed '
+    . 'snippet Jevix. You can disable this processing for new tickets current topic.';
 $_lang['tickets_section_settings_process_tags'] = 'Process MODX tags';
-$_lang['tickets_section_settings_process_tags_desc'] = 'By default, for security purposes, in the tickets are not run MODX tags. You can include progress in new tickets current topic.';
+$_lang['tickets_section_settings_process_tags_desc'] = 'By default, for security purposes, in the tickets are not run '
+    . 'MODX tags. You can include progress in new tickets current topic.';
 
 $_lang['tickets_section_tab_ratings'] = 'Ratings';
 $_lang['tickets_section_tab_ratings_intro'] = 'Specify the rating points for different user actions in this section.';
@@ -53,9 +60,11 @@ $_lang['tickets_section_rating_comment_desc'] = 'Rating for commenting tickets i
 $_lang['tickets_section_rating_view'] = 'Views';
 $_lang['tickets_section_rating_view_desc'] = 'Rating for the view tickets in this section.';
 $_lang['tickets_section_rating_vote_ticket'] = 'Vote for the ticket';
-$_lang['tickets_section_rating_vote_ticket_desc'] = 'Rating for the author of the ticket for each voting. Negative voices take up a rating.';
+$_lang['tickets_section_rating_vote_ticket_desc'] = 'Rating for the author of the ticket for each voting. Negative '
+    . 'voices take up a rating.';
 $_lang['tickets_section_rating_vote_comment'] = 'Vote for the comment';
-$_lang['tickets_section_rating_vote_comment_desc'] = 'Rating for the author of the comment for each vote. Negative voices take up a rating.';
+$_lang['tickets_section_rating_vote_comment_desc'] = 'Rating for the author of the comment for each vote. Negative '
+    . 'voices take up a rating.';
 $_lang['tickets_section_rating_star_ticket'] = 'Ticket in the favorites';
 $_lang['tickets_section_rating_star_ticket_desc'] = 'Rating for the author of the ticket for each add to favorites.';
 $_lang['tickets_section_rating_star_comment'] = 'Comment in the favorites';
@@ -63,11 +72,13 @@ $_lang['tickets_section_rating_star_comment_desc'] = 'Rating for the author of t
 $_lang['tickets_section_rating_min_ticket_create'] = 'The rating for the ticket';
 $_lang['tickets_section_rating_min_ticket_create_desc'] = 'Minimum rating needed to create a ticket in this section.';
 $_lang['tickets_section_rating_days_ticket_vote'] = 'Vote for the ticket';
-$_lang['tickets_section_rating_days_ticket_vote_desc'] = 'The maximum number of days after the publication of the ticket, during which users can vote for it.';
+$_lang['tickets_section_rating_days_ticket_vote_desc'] = 'The maximum number of days after the publication of the '
+    . 'ticket, during which users can vote for it.';
 $_lang['tickets_section_rating_min_comment_create'] = 'The rating for the comment';
 $_lang['tickets_section_rating_min_comment_create_desc'] = 'Minimum rating needed to create a comment in this section.';
 $_lang['tickets_section_rating_days_comment_vote'] = 'Vote for comment';
-$_lang['tickets_section_rating_days_comment_vote_desc'] = 'The maximum number of days after the publication of the comment, during which users can vote for it.';
+$_lang['tickets_section_rating_days_comment_vote_desc'] = 'The maximum number of days after the publication of the '
+    . 'comment, during which users can vote for it.';
 
 $_lang['tickets_section_notify'] = 'Notify about new tickets';
 $_lang['tickets_section_subscribed'] = 'You have subscribe to notifications about new tickets in this section.';
@@ -101,7 +112,8 @@ $_lang['ticket_err_vote_own'] = 'You cannot vote for your ticket.';
 $_lang['ticket_err_vote_already'] = 'You have already voted for this ticket.';
 $_lang['ticket_err_empty'] = 'You forgot to write the text of the ticket.';
 $_lang['ticket_err_publish'] = 'You are not allowed to publish tickets.';
-$_lang['ticket_err_cut'] = 'Text length is [[+length]] characters. Add a &lt;cut/&gt; tag if the text is longer than [[+max_cut]] characters.';
+$_lang['ticket_err_cut'] = 'Text length is [[+length]] characters. Add a &lt;cut/&gt; tag if the text is longer than '
+    . '[[+max_cut]] characters.';
 $_lang['ticket_err_rating_ticket'] = 'To publish a topic in this section you need a rating more than [[+rating]].';
 $_lang['ticket_err_rating_comment'] = 'To post a comment in this section you need a rating more than [[+rating]].';
 $_lang['ticket_err_vote_ticket_days'] = 'The time for voting for this topic has expired.';
@@ -113,7 +125,9 @@ $_lang['ticket_clear'] = 'Clear';
 
 $_lang['ticket_comments_intro'] = 'Here are comments from the entire site.';
 $_lang['ticket_comment_deleted_text'] = 'This comment was deleted.';
-$_lang['ticket_comment_remove_confirm'] = 'Are you sure you want to permanently remove <b>comments thread</b>, starting with this? This operation is irreversible!';
+$_lang['ticket_comment_remove_confirm'] =
+    'Are you sure you want to permanently remove <b>comments thread</b>, starting with this? This operation is '
+        . 'irreversible!';
 
 $_lang['ticket_comment_name'] = 'Author';
 $_lang['ticket_comment_text'] = 'Comment';
@@ -149,16 +163,20 @@ $_lang['ticket_comment_err_parent'] = 'You are trying to reply to not existing c
 $_lang['ticket_comment_err_comment'] = 'This comment does not exist.';
 $_lang['ticket_comment_err_vote_own'] = 'You cannot vote for your own comment.';
 $_lang['ticket_comment_err_vote_already'] = 'You have already voted for this comment.';
-$_lang['ticket_comment_err_wrong_guest_ip'] = 'You are not authorized and your ip is not the same as the ip of the author of this comment.';
+$_lang['ticket_comment_err_wrong_guest_ip'] = 'You are not authorized and your ip is not the same as the ip of the '
+    . 'author of this comment.';
 $_lang['ticket_comment_err_empty'] = 'You forgot to write a comment.';
 $_lang['ticket_comment_err_email'] = 'You have specified an invalid email.';
 $_lang['ticket_comment_err_guest_edit'] = 'You are not allowed to edit comments.';
 $_lang['ticket_comment_err_captcha'] = 'Invalid code of protection against spam.';
 $_lang['ticket_comment_err_no_email'] = 'You need to specify the email in your account settings..';
 
-$_lang['ticket_authors_intro'] = 'This section contains profiles of authors with ratings. Settings for the calculation are specified separately in each section.<br/>You can see how many tickets, comments and views made by the author and added to favorites and voted for them by other users.';
+$_lang['ticket_authors_intro'] = 'This section contains profiles of authors with ratings. Settings for the calculation '
+    . 'are specified separately in each section.<br/>You can see how many tickets, comments and views made by the '
+    . 'author and added to favorites and voted for them by other users.';
 $_lang['ticket_authors_rebuild'] = 'Update ratings';
-$_lang['ticket_authors_rebuild_confirm'] = 'Are you sure you want to rebuild the rankings of all the authors of the site? This operation may take a lot of time.';
+$_lang['ticket_authors_rebuild_confirm'] = 'Are you sure you want to rebuild the rankings of all the authors of the '
+    . 'site? This operation may take a lot of time.';
 $_lang['ticket_authors_rebuild_wait'] = 'Processing profiles of authors...';
 $_lang['ticket_authors_rebuild_wait_ext'] = 'Processed: [[+processed]] from [[+total]].';
 $_lang['ticket_author_createdon'] = 'Created On';
@@ -192,13 +210,18 @@ $_lang['ticket_undelete_text'] = 'Are you sure you want to restore this ticket?'
 $_lang['ticket_undeleted_text'] = 'Restored.';
 $_lang['ticket_create'] = 'Create ticket?';
 $_lang['ticket_disable_jevix'] = 'Disable Jevix';
-$_lang['ticket_disable_jevix_help'] = 'Display content of this page without Jevix sanitization. It is dangerous, any user, that creates the page can attack your site (XSS, LFI etc.).';
+$_lang['ticket_disable_jevix_help'] = 'Display content of this page without Jevix sanitization. It is dangerous, any '
+    . 'user, that creates the page can attack your site (XSS, LFI etc.).';
 $_lang['ticket_process_tags'] = 'Process MODX tags';
-$_lang['ticket_process_tags_help'] = 'By default tags in bracket displaying as is, without processing by parser. If you enable it - on this page can be run various snippets, chunks, etc.';
+$_lang['ticket_process_tags_help'] =
+    'By default tags in bracket displaying as is, without processing by parser. If you enable it - on this page can be '
+        . 'run various snippets, chunks, etc.';
 $_lang['ticket_private'] = 'Private ticket';
-$_lang['ticket_private_help'] = 'If true, users will must be have permission "ticket_view_private" for reading this ticket.';
+$_lang['ticket_private_help'] = 'If true, users will must be have permission "ticket_view_private" for reading this '
+    . 'ticket.';
 $_lang['ticket_show_in_tree'] = 'Show in the tree';
-$_lang['ticket_show_in_tree_help'] = 'default they are not displayed in the resource tree MODX, so as not to burden him.';
+$_lang['ticket_show_in_tree_help'] =
+    'default they are not displayed in the resource tree MODX, so as not to burden him.';
 $_lang['ticket_createdon'] = 'Created On';
 $_lang['ticket_publishedon'] = 'Published On';
 $_lang['ticket_content'] = 'Content';
@@ -225,7 +248,8 @@ $_lang['ticket_thread_undelete'] = 'Enable thread';
 $_lang['ticket_thread_close'] = 'Close thread';
 $_lang['ticket_thread_open'] = 'Open thread';
 $_lang['ticket_thread_remove'] = 'Remove with comments';
-$_lang['ticket_thread_remove_confirm'] = 'Are you sure you want to totally remove <b>all</b> this thread? This operation is irreversible!';
+$_lang['ticket_thread_remove_confirm'] = 'Are you sure you want to totally remove <b>all</b> this thread? This '
+    . 'operation is irreversible!';
 $_lang['ticket_thread_view'] = 'View on site';
 $_lang['ticket_thread_err_deleted'] = 'Commenting is disabled.';
 $_lang['ticket_thread_err_closed'] = 'Adding new comments is disabled.';
@@ -237,11 +261,13 @@ $_lang['ticket_date_now'] = 'Just now';
 $_lang['ticket_date_today'] = 'Today at';
 $_lang['ticket_date_yesterday'] = 'Yesterday at';
 $_lang['ticket_date_tomorrow'] = 'Tomorrow at';
-$_lang['ticket_date_minutes_back'] = '["[[+minutes]] minutes ago","[[+minutes]] minutes ago","[[+minutes]] minutes ago"]';
+$_lang['ticket_date_minutes_back'] =
+    '["[[+minutes]] minutes ago","[[+minutes]] minutes ago","[[+minutes]] minutes ago"]';
 $_lang['ticket_date_minutes_back_less'] = 'Less than a minute ago';
 $_lang['ticket_date_hours_back'] = '["[[+hours]] hours ago","[[+hours]] hours ago","[[+hours]] hours ago"]';
 $_lang['ticket_date_hours_back_less'] = 'Less than an hour ago';
-$_lang['ticket_date_months'] = '["january","february","march","april","may","june","july","august","september","october","november","december"]';
+$_lang['ticket_date_months'] = '["january","february","march","april","may","june","july","august","september",'
+    . '"october","november","december"]';
 
 $_lang['ticket_like'] = 'Like';
 $_lang['ticket_dislike'] = 'Dislike';
@@ -282,17 +308,28 @@ $_lang['ticket_comment_email_reply'] = 'Reply to your comment for ticket "[[+pag
 $_lang['ticket_comment_email_subscription'] = 'New comment for ticket "[[+pagetitle]]"';
 $_lang['ticket_comment_email_bcc'] = 'New comment for ticket "[[+pagetitle]]"';
 $_lang['ticket_comment_email_unpublished_bcc'] = 'Unpublished comment for ticket "[[+pagetitle]]"';
-$_lang['ticket_comment_email_unpublished_intro'] = 'The user <b>[[+name]]</b> left a comment in the topic "<a href="[[~[[+resource]]?scheme=`full`]]">[[+pagetitle]]</a>".<br/>Now you need to check and approve it in the manager:';
-$_lang['ticket_comment_email_subscription_intro'] = 'The user <b>[[+name]]</b> left a comment in the topic, on which you have been subscribed - "<a href="[[~[[+resource]]?scheme=`full`]]">[[+pagetitle]]</a>":';
-$_lang['ticket_comment_email_reply_intro'] = 'The user <b>[[+name]]</b> replied on your comment to topic "<a href="[[~[[+resource]]?scheme=`full`]]">[[+pagetitle]]</a>":';
+$_lang['ticket_comment_email_unpublished_intro'] = 'The user <b>[[+name]]</b> left a comment in the topic "<a '
+    . 'href="[[~[[+resource]]?scheme=`full`]]">[[+pagetitle]]</a>".<br/>Now you need to check and approve it in the '
+    . 'manager:';
+$_lang['ticket_comment_email_subscription_intro'] = 'The user <b>[[+name]]</b> left a comment in the topic, on which '
+    . 'you have been subscribed - "<a href="[[~[[+resource]]?scheme=`full`]]">[[+pagetitle]]</a>":';
+$_lang['ticket_comment_email_reply_intro'] = 'The user <b>[[+name]]</b> replied on your comment to topic "<a '
+    . 'href="[[~[[+resource]]?scheme=`full`]]">[[+pagetitle]]</a>":';
 $_lang['ticket_comment_email_reply_text'] = 'The text of the comment:';
-$_lang['ticket_comment_email_owner_intro'] = 'The user <b>[[+name]]</b> left a comment to the your topic "<a href="[[~[[+resource]]?scheme=`full`]]">[[+pagetitle]]</a>":';
-$_lang['ticket_comment_email_bcc_intro'] = 'The user <b>[[+name]]</b> left a comment in the topic "<a href="[[~[[+resource]]?scheme=`full`]]">[[+pagetitle]]</a>":';
+$_lang['ticket_comment_email_owner_intro'] = 'The user <b>[[+name]]</b> left a comment to the your topic "<a '
+    . 'href="[[~[[+resource]]?scheme=`full`]]">[[+pagetitle]]</a>":';
+$_lang['ticket_comment_email_bcc_intro'] = 'The user <b>[[+name]]</b> left a comment in the topic "<a '
+    . 'href="[[~[[+resource]]?scheme=`full`]]">[[+pagetitle]]</a>":';
 
 $_lang['ticket_email_bcc'] = 'New ticket to your site - "[[+pagetitle]]"';
-$_lang['ticket_email_bcc_intro'] = 'User <b>[[+fullname]]</b> ([[+email]]) created a new ticket on your site: <a href="[[~[[+id]]?scheme=`full`]]">[[+pagetitle]]</a>';
-$_lang['ticket_email_subscribed_intro'] = 'User <b>[[+fullname]]</b> published a new ticket "<a href="[[~[[+id]]?scheme=`full`]]">[[+pagetitle]]</a>" in the section "<a href="[[~[[+section]]?scheme=`full`]]">[[+section_title]]</a>", which you subscribe to.';
-$_lang['ticket_email_subscribed_author'] = 'User <b>[[+fullname]]</b>, whom you subscribe to, published a new ticket "<a href="[[~[[+id]]?scheme=`full`]]">[[+pagetitle]]</a>" in the section "<a href="[[~[[+section]]?scheme=`full`]]">[[+section_title]]</a>".';
+$_lang['ticket_email_bcc_intro'] = 'User <b>[[+fullname]]</b> ([[+email]]) created a new ticket on your site: <a '
+    . 'href="[[~[[+id]]?scheme=`full`]]">[[+pagetitle]]</a>';
+$_lang['ticket_email_subscribed_intro'] = 'User <b>[[+fullname]]</b> published a new ticket "<a '
+    . 'href="[[~[[+id]]?scheme=`full`]]">[[+pagetitle]]</a>" in the section "<a href="[[~[[+section]]?scheme=`full`]]">'
+    . '[[+section_title]]</a>", which you subscribe to.';
+$_lang['ticket_email_subscribed_author'] = 'User <b>[[+fullname]]</b>, whom you subscribe to, published a new ticket '
+    . '"<a href="[[~[[+id]]?scheme=`full`]]">[[+pagetitle]]</a>" in the section "<a '
+    . 'href="[[~[[+section]]?scheme=`full`]]">[[+section_title]]</a>".';
 $_lang['ticket_email_all_comments'] = 'All comments';
 $_lang['ticket_email_view'] = 'View';
 $_lang['ticket_email_reply'] = 'Reply';

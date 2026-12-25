@@ -2,10 +2,12 @@
 
 namespace Tickets\Processors\Mgr\Section;
 
-
+/**
+ * @phpstan-consistent-constructor
+ */
 class Create extends \MODX\Revolution\Processors\Resource\Create
 {
-    /** @var TicketsSection $object */
+    /** @var \tickets\Model\TicketsSection $object */
     public $object;
     public $classKey = 'tickets\Model\TicketsSection';
 
@@ -14,8 +16,11 @@ class Create extends \MODX\Revolution\Processors\Resource\Create
      * ({ClassKey}CreateProcessor in the model namespace); pin the
      * instance to this processor class instead.
      */
-    public static function getInstance(\MODX\Revolution\modX $modx, $className, $properties = []): \MODX\Revolution\Processors\Model\CreateProcessor
-    {
+    public static function getInstance(
+        \MODX\Revolution\modX $modx,
+        $className,
+        $properties = []
+    ): \MODX\Revolution\Processors\Model\CreateProcessor {
         return new static($modx, $properties);
     }
 

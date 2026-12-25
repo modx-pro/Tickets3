@@ -1,4 +1,5 @@
 <?php
+
 /**
  * In-process smoke for Tickets → Gallery3x file sync (#12).
  * Creates stub Gallery3x tables, enables tickets.gallery3x_sync,
@@ -233,7 +234,8 @@ $check((bool)$missingTicket->remove(), 'Ticket::remove() succeeds without Galler
 $created['missing'] = null;
 $errorAfterMissingRemove = is_file($errorLog) ? (string)file_get_contents($errorLog) : '';
 $missingRemoveErrors = substr($errorAfterMissingRemove, strlen($errorBeforeMissingRemove));
-$check($missingRemoveErrors === '' || stripos($missingRemoveErrors, 'Gallery3x') === false, 'missing Gallery3x tables write no errors on ticket remove');
+$check($missingRemoveErrors === '' || stripos($missingRemoveErrors, 'Gallery3x') === false, 'missing Gallery3x tables '
+    . 'write no errors on ticket remove');
 
 $modx->query(
     'CREATE TABLE `' . $filesTable . '` (
@@ -471,7 +473,8 @@ $check((bool)$quietTicket->remove(), 'Ticket::remove() succeeds with Gallery3x s
 $created['quiet'] = null;
 $errorAfterQuiet = is_file($errorLog) ? (string)file_get_contents($errorLog) : '';
 $quietErrors = substr($errorAfterQuiet, strlen($errorBeforeQuiet));
-$check($quietErrors === '' || stripos($quietErrors, 'Gallery3x') === false, 'disabled sync writes no Gallery3x errors on ticket remove');
+$check($quietErrors === '' || stripos($quietErrors, 'Gallery3x') === false, 'disabled sync writes no Gallery3x errors '
+    . 'on ticket remove');
 
 $errorAfter = is_file($errorLog) ? (string)file_get_contents($errorLog) : '';
 $newErrors = substr($errorAfter, strlen($errorBefore));

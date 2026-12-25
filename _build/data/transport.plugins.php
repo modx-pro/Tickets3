@@ -1,4 +1,5 @@
 <?php
+
 $plugins = array();
 
 $tmp = array(

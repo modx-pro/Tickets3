@@ -1,4 +1,5 @@
 <?php
+
 namespace tickets\Model;
 
 use PDO;
@@ -12,17 +13,16 @@ use xPDO\xPDO;
  */
 class TicketsSection extends \MODX\Revolution\modResource
 {
-
     public $showInContextMenu = true;
     public $allowChildrenResources = false;
-    private $_oldUri = '';
-    private $_oldRatings = '';
+    private $oldUri = '';
+    private $oldRatings = '';
 
 
     /**
      * @param xPDO $xpdo
      */
-    function __construct(xPDO & $xpdo)
+    public function __construct(xPDO &$xpdo)
     {
         parent:: __construct($xpdo);
 
@@ -33,12 +33,12 @@ class TicketsSection extends \MODX\Revolution\modResource
     /**
      * @param xPDO $xpdo
      * @param string $className
-     * @param null $criteria
+     * @param mixed $criteria
      * @param bool $cacheFlag
      *
      * @return modAccessibleObject|null|object
      */
-    public static function load(xPDO & $xpdo, $className, $criteria = null, $cacheFlag = true)
+    public static function load(xPDO &$xpdo, $className, $criteria = null, $cacheFlag = true)
     {
         if (!is_object($criteria)) {
             $criteria = $xpdo->getCriteria($className, $criteria, $cacheFlag);
@@ -53,12 +53,12 @@ class TicketsSection extends \MODX\Revolution\modResource
     /**
      * @param xPDO $xpdo
      * @param string $className
-     * @param null $criteria
+     * @param mixed $criteria
      * @param bool $cacheFlag
      *
      * @return array
      */
-    public static function loadCollection(xPDO & $xpdo, $className, $criteria = null, $cacheFlag = true)
+    public static function loadCollection(xPDO &$xpdo, $className, $criteria = null, $cacheFlag = true)
     {
         if (!is_object($criteria)) {
             $criteria = $xpdo->getCriteria($className, $criteria, $cacheFlag);
@@ -77,8 +77,11 @@ class TicketsSection extends \MODX\Revolution\modResource
      */
     public static function getControllerPath(xPDO &$modx)
     {
-        return $modx->getOption('tickets.core_path', null,
-            $modx->getOption('core_path') . 'components/tickets/') . 'controllers/section/';
+        return $modx->getOption(
+            'tickets.core_path',
+            null,
+            $modx->getOption('core_path') . 'components/tickets/'
+        ) . 'controllers/section/';
     }
 
 
@@ -108,8 +111,8 @@ class TicketsSection extends \MODX\Revolution\modResource
 
 
     /**
-     * @param string $k
-     * @param null $v
+     * @param mixed $k
+     * @param mixed $v
      * @param string $vType
      *
      * @return bool
@@ -117,8 +120,8 @@ class TicketsSection extends \MODX\Revolution\modResource
     public function set($k, $v = null, $vType = '')
     {
         if (is_string($k) && ($k == 'alias' || $k == 'uri')) {
-            $this->_oldUri = parent::get('uri');
-        } elseif (is_string($k) && $k == 'properties' && empty($this->_oldRatings)) {
+            $this->oldUri = parent::get('uri');
+        } elseif (is_string($k) && $k == 'properties' && empty($this->oldRatings)) {
             if ($properties = parent::get('properties')) {
                 if (!empty($properties['ratings'])) {
                     unset(
@@ -127,7 +130,7 @@ class TicketsSection extends \MODX\Revolution\modResource
                         $properties['ratings']['days_ticket_vote'],
                         $properties['ratings']['days_comment_vote']
                     );
-                    $this->_oldRatings = implode(array_values($properties['ratings']));
+                    $this->oldRatings = implode(array_values($properties['ratings']));
                 }
             }
         }
@@ -155,23 +158,23 @@ class TicketsSection extends \MODX\Revolution\modResource
         } else {
             switch ($k) {
                 case 'comments':
-                    $values = $this->_getVirtualFields();
+                    $values = $this->getVirtualFields();
                     $value = $values['comments'];
                     break;
                 case 'views':
-                    $values = $this->_getVirtualFields();
+                    $values = $this->getVirtualFields();
                     $value = $values['views'];
                     break;
                 case 'stars':
-                    $values = $this->_getVirtualFields();
+                    $values = $this->getVirtualFields();
                     $value = $values['stars'];
                     break;
                 case 'rating':
-                    $values = $this->_getVirtualFields();
+                    $values = $this->getVirtualFields();
                     $value = $values['rating'];
                     break;
                 case 'tickets':
-                    $values = $this->_getVirtualFields();
+                    $values = $this->getVirtualFields();
                     $value = $values['tickets'];
                     break;
                 default:
@@ -193,7 +196,7 @@ class TicketsSection extends \MODX\Revolution\modResource
      */
     public function toArray($keyPrefix = '', $rawValues = false, $excludeLazy = false, $includeRelated = false)
     {
-        $fields = $this->_getVirtualFields();
+        $fields = $this->getVirtualFields();
         if (!empty($keyPrefix)) {
             foreach ($fields as $k => $v) {
                 $fields[$keyPrefix . $k] = $v;
@@ -228,10 +231,11 @@ class TicketsSection extends \MODX\Revolution\modResource
      *
      * @return array
      */
-    protected function _getVirtualFields()
+    protected function getVirtualFields()
     {
-        /** @var TicketTotal $total */
-        if ($total = $this->getOne('Total')) {
+        /** @var TicketTotal|null $total */
+        $total = $this->getOne('Total');
+        if ($total) {
             return $total->get(TicketTotal::fieldsFor('tickets\Model\TicketsSection'));
         }
 
@@ -284,7 +288,8 @@ class TicketsSection extends \MODX\Revolution\modResource
      */
     public function getViewsCount()
     {
-        $q = $this->xpdo->newQuery('tickets\Model\Ticket', array('parent' => $this->id, 'published' => 1, 'deleted' => 0));
+        $q = $this->xpdo->newQuery('tickets\Model\Ticket', array('parent' => $this->id, 'published' => 1,
+            'deleted' => 0));
         $q->leftJoin('tickets\Model\TicketView', 'Views');
         $q->select('COUNT(Views.parent) as views');
 
@@ -304,7 +309,8 @@ class TicketsSection extends \MODX\Revolution\modResource
      */
     public function getStarsCount()
     {
-        $q = $this->xpdo->newQuery('tickets\Model\Ticket', array('parent' => $this->id, 'published' => 1, 'deleted' => 0));
+        $q = $this->xpdo->newQuery('tickets\Model\Ticket', array('parent' => $this->id, 'published' => 1,
+            'deleted' => 0));
         $q->leftJoin('tickets\Model\TicketStar', 'Stars');
         $q->select('COUNT(Stars.owner) as views');
 
@@ -324,10 +330,15 @@ class TicketsSection extends \MODX\Revolution\modResource
      */
     public function getCommentsCount()
     {
-        $q = $this->xpdo->newQuery('tickets\Model\Ticket', array('parent' => $this->id, 'published' => 1, 'deleted' => 0));
+        $q = $this->xpdo->newQuery('tickets\Model\Ticket', array('parent' => $this->id, 'published' => 1,
+            'deleted' => 0));
         $q->leftJoin('tickets\Model\TicketThread', 'TicketThread', "`TicketThread`.`resource` = `Ticket`.`id`");
-        $q->leftJoin('tickets\Model\TicketComment', 'TicketComment',
-            "`TicketThread`.`id` = `TicketComment`.`thread` AND `TicketComment`.`published` = 1 AND `TicketComment`.`deleted` = 0");
+        $q->leftJoin(
+            'tickets\Model\TicketComment',
+            'TicketComment',
+            "`TicketThread`.`id` = `TicketComment`.`thread` AND `TicketComment`.`published` = 1 AND "
+                . "`TicketComment`.`deleted` = 0"
+        );
         $q->select('COUNT(`TicketComment`.`id`) as `comments`');
 
         $count = 0;
@@ -346,7 +357,8 @@ class TicketsSection extends \MODX\Revolution\modResource
      */
     public function getTicketsCount()
     {
-        return $this->xpdo->getCount('tickets\Model\Ticket', array('parent' => $this->id, 'published' => 1, 'deleted' => 0));
+        return $this->xpdo->getCount('tickets\Model\Ticket', array('parent' => $this->id, 'published' => 1,
+            'deleted' => 0));
     }
 
 
@@ -379,20 +391,23 @@ class TicketsSection extends \MODX\Revolution\modResource
             ,'menu' => array('items' => array(
                 array(
                     'text' => $this->xpdo->lexicon('ticket')
-                    ,'handler' => 'function(itm,e) { var tree = Ext.getCmp("modx-resource-tree"); itm.classKey = "tickets\\\\Model\\\\Ticket"; tree.createResourceHere(itm,e); }'
+                    ,'handler' => 'function(itm,e) { var tree = Ext.getCmp("modx-resource-tree"); '
+                        . 'itm.classKey = "tickets\\\\Model\\\\Ticket"; tree.createResourceHere(itm,e); }'
                 )
             ))
         );
         */
         $menu[] = array(
             'text' => $this->xpdo->lexicon('ticket_create_here'),
-            'handler' => 'function(itm,e) { var tree = Ext.getCmp("modx-resource-tree"); itm.classKey = "tickets\\\\Model\\\\Ticket"; tree.createResourceHere(itm,e); }',
+            'handler' => 'function(itm,e) { var tree = Ext.getCmp("modx-resource-tree"); itm.classKey = '
+                . '"tickets\\\\Model\\\\Ticket"; tree.createResourceHere(itm,e); }',
         );
 
         $menu[] = '-';
         $menu[] = array(
             'text' => $this->xpdo->lexicon('tickets_section_duplicate'),
-            'handler' => 'function(itm,e) {itm.classKey = "tickets\\\\Model\\\\TicketsSection"; this.duplicateResource(itm,e); }',
+            'handler' => 'function(itm,e) {itm.classKey = "tickets\\\\Model\\\\TicketsSection"; '
+                . 'this.duplicateResource(itm,e); }',
         );
 
         if ($this->get('published')) {
@@ -416,7 +431,6 @@ class TicketsSection extends \MODX\Revolution\modResource
                 'text' => $this->xpdo->lexicon('tickets_section_delete'),
                 'handler' => 'this.deleteDocument',
             );
-
         }
         $menu[] = '-';
         $menu[] = array(
@@ -446,7 +460,8 @@ class TicketsSection extends \MODX\Revolution\modResource
                 'template' => $this->xpdo->context->getOption('tickets.default_template', 0),
                 'uri' => '%id-%alias%ext',
                 'show_in_tree' => $this->xpdo->context->getOption('tickets.ticket_show_in_tree_default', false),
-                'hidemenu' => $this->xpdo->context->getOption('tickets.ticket_hidemenu_force',
+                'hidemenu' => $this->xpdo->context->getOption(
+                    'tickets.ticket_hidemenu_force',
                     $this->xpdo->context->getOption('hidemenu_default')
                 ),
                 'disable_jevix' => $this->xpdo->context->getOption('tickets.disable_jevix_default', false),
@@ -518,7 +533,7 @@ class TicketsSection extends \MODX\Revolution\modResource
                     $properties['ratings']['days_comment_vote']
                 );
                 $ratings = implode(array_values($properties['ratings']));
-                $update_actions = !empty($this->_oldRatings) && $this->_oldRatings != $ratings;
+                $update_actions = !empty($this->oldRatings) && $this->oldRatings != $ratings;
             }
         }
 
@@ -543,9 +558,9 @@ class TicketsSection extends \MODX\Revolution\modResource
     public function updateChildrenURIs()
     {
         $count = 0;
-        $oldUri = (string)$this->_oldUri;
+        $oldUri = (string)$this->oldUri;
         $newUri = (string)$this->get('uri');
-        if (!empty($this->_oldUri) && $oldUri !== $newUri) {
+        if (!empty($this->oldUri) && $oldUri !== $newUri) {
             $table = $this->xpdo->getTableName('tickets\Model\Ticket');
             $sql = "UPDATE {$table} SET `uri` = REPLACE(`uri`, ?, ?) WHERE `parent` = ?";
             $stmt = $this->xpdo->prepare($sql);
@@ -564,6 +579,7 @@ class TicketsSection extends \MODX\Revolution\modResource
      *
      * @return bool
      */
+    // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps -- public TicketsSection API
     public function Subscribe($uid = 0)
     {
         if (!$uid) {
@@ -571,9 +587,6 @@ class TicketsSection extends \MODX\Revolution\modResource
         }
 
         $subscribers = $this->getProperties('subscribers');
-        if (empty($subscribers) || !is_array($subscribers)) {
-            $subscribers = array();
-        }
 
         $found = array_search($uid, $subscribers);
         if ($found === false) {

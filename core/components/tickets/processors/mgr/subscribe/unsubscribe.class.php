@@ -37,9 +37,10 @@ class Unsubscribe extends \MODX\Revolution\Processors\Processor
         $arrUnsubscribe = $this->getProperty('ids');
         if (!empty($properties['subscribers'])) {
             $properties['subscribers'] =
-            array_filter($properties['subscribers'], function($k) use($arrUnsubscribe,$parents){
-                if ($unsub = in_array($k, $arrUnsubscribe))
-                    $this->logManagerAction($k,$parents);
+            array_filter($properties['subscribers'], function ($k) use ($arrUnsubscribe, $parents) {
+                if ($unsub = in_array($k, $arrUnsubscribe)) {
+                    $this->logManagerAction($k, $parents);
+                }
                 return !$unsub;
             });
         }
@@ -50,9 +51,8 @@ class Unsubscribe extends \MODX\Revolution\Processors\Processor
         return $this->success();
     }
 
-    public function logManagerAction($k,$parents) {
-        $this->modx->logManagerAction('unsubscribe',$this->classKey,"{$parents} user {$k}");
+    public function logManagerAction($k, $parents)
+    {
+        $this->modx->logManagerAction('unsubscribe', $this->classKey, "{$parents} user {$k}");
     }
-
 }
-

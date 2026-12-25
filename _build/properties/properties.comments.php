@@ -12,10 +12,10 @@ $tmp = array(
         'type' => 'combo-boolean',
         'value' => true,
     ),/*
-	'dateFormat' => array(
-		'type' => 'textfield'
-		'value' => 'd F Y H:i'
-	),*/
+    'dateFormat' => array(
+        'type' => 'textfield'
+        'value' => 'd F Y H:i'
+    ),*/
     'gravatarIcon' => array(
         'type' => 'textfield',
         'value' => 'mm',

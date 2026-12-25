@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Ukrainian Lexicon Entries for Tickets
  */
@@ -29,56 +30,87 @@ $_lang['tickets_section_tab_main'] = 'Основні';
 $_lang['tickets_section_tab_tickets'] = 'Дочірні тікети';
 $_lang['tickets_section_tab_tickets_intro'] = 'Усі тікети цього розділу.';
 $_lang['tickets_section_settings_template'] = 'Шаблон дочірніх тікетів';
-$_lang['tickets_section_settings_template_desc'] = 'Виберіть шаблон для створення тікетів у цьому розділі. Якщо шаблон не вибрано, використовуються системні настройки.';
+$_lang['tickets_section_settings_template_desc'] = 'Виберіть шаблон для створення '
+    . 'тікетів у цьому розділі. Якщо шаблон не вибрано, '
+    . 'використовуються системні настройки.';
 $_lang['tickets_section_settings_uri'] = 'URL-префікс';
-$_lang['tickets_section_settings_uri_desc'] = 'Тут можна задати alias-префікс (aliasPrefix) для URI дружніх URL ресурсів цього розділу.';
+$_lang['tickets_section_settings_uri_desc'] =
+    'Тут можна задати alias-префікс (aliasPrefix) для URI дружніх URL ресурсів '
+        . 'цього розділу.';
 $_lang['tickets_section_settings_show_in_tree'] = 'Показувати в дереві';
-$_lang['tickets_section_settings_show_in_tree_desc'] = 'Типово тікети не показуються в дереві ресурсів, щоб зменшити навантаження, але ви можете увімкнути це.';
+$_lang['tickets_section_settings_show_in_tree_desc'] = 'Типово тікети не показуються в '
+    . 'дереві ресурсів, щоб зменшити навантаження, але ви можете '
+    . 'увімкнути це.';
 $_lang['tickets_section_settings_hidemenu'] = 'Приховувати в меню';
-$_lang['tickets_section_settings_hidemenu_desc'] = 'Увімкніть, щоб тікети не з’являлися в меню сайту.';
+$_lang['tickets_section_settings_hidemenu_desc'] = 'Увімкніть, щоб тікети не з’являлися '
+    . 'в меню сайту.';
 $_lang['tickets_section_settings_disable_jevix'] = 'Вимкнути Jevix';
-$_lang['tickets_section_settings_disable_jevix_desc'] = 'Типово вміст тікета жорстко фільтрується. Вимкнення Jevix дозволяє зберігати будь-який текст, включно з HTML.';
+$_lang['tickets_section_settings_disable_jevix_desc'] = 'Типово вміст тікета жорстко '
+    . 'фільтрується. Вимкнення Jevix дозволяє зберігати будь-який '
+    . 'текст, включно з HTML.';
 $_lang['tickets_section_settings_process_tags'] = 'Обробляти теги';
-$_lang['tickets_section_settings_process_tags_desc'] = 'Типово теги в тікеті не виконуються. Увімкнення дозволяє використовувати сніпети MODX тощо.';
+$_lang['tickets_section_settings_process_tags_desc'] = 'Типово теги в тікеті не '
+    . 'виконуються. Увімкнення дозволяє використовувати сніпети '
+    . 'MODX тощо.';
 $_lang['tickets_section_tab_ratings'] = 'Рейтинги';
-$_lang['tickets_section_tab_ratings_intro'] = 'Укажіть рейтинг за різні дії користувачів у цьому розділі.';
+$_lang['tickets_section_tab_ratings_intro'] = 'Укажіть рейтинг за різні дії '
+    . 'користувачів у цьому розділі.';
 $_lang['tickets_section_rating_ticket'] = 'Тікет';
-$_lang['tickets_section_rating_ticket_desc'] = 'Рейтинг за створення тікета в цьому розділі.';
+$_lang['tickets_section_rating_ticket_desc'] = 'Рейтинг за створення тікета в цьому '
+    . 'розділі.';
 $_lang['tickets_section_rating_comment'] = 'Коментар';
-$_lang['tickets_section_rating_comment_desc'] = 'Рейтинг за коментар до тікета в цьому розділі.';
+$_lang['tickets_section_rating_comment_desc'] = 'Рейтинг за коментар до тікета в цьому '
+    . 'розділі.';
 $_lang['tickets_section_rating_view'] = 'Перегляд';
-$_lang['tickets_section_rating_view_desc'] = 'Рейтинг за перегляд тікета в цьому розділі.';
+$_lang['tickets_section_rating_view_desc'] = 'Рейтинг за перегляд тікета в цьому '
+    . 'розділі.';
 $_lang['tickets_section_rating_vote_ticket'] = 'Голос за тікет';
-$_lang['tickets_section_rating_vote_ticket_desc'] = 'Рейтинг автору тікета за кожен голос. Від’ємні голоси зменшують рейтинг.';
+$_lang['tickets_section_rating_vote_ticket_desc'] = 'Рейтинг автору тікета за кожен '
+    . 'голос. Від’ємні голоси зменшують рейтинг.';
 $_lang['tickets_section_rating_vote_comment'] = 'Голос за коментар';
-$_lang['tickets_section_rating_vote_comment_desc'] = 'Рейтинг автору коментаря за кожен голос. Від’ємні голоси зменшують рейтинг.';
+$_lang['tickets_section_rating_vote_comment_desc'] = 'Рейтинг автору коментаря за кожен '
+    . 'голос. Від’ємні голоси зменшують рейтинг.';
 $_lang['tickets_section_rating_star_ticket'] = 'Тікет в обраному';
-$_lang['tickets_section_rating_star_ticket_desc'] = 'Рейтинг власнику за додавання тікета в обране.';
+$_lang['tickets_section_rating_star_ticket_desc'] = 'Рейтинг власнику за додавання '
+    . 'тікета в обране.';
 $_lang['tickets_section_rating_star_comment'] = 'Коментар в обраному';
-$_lang['tickets_section_rating_star_comment_desc'] = 'Рейтинг власнику за додавання коментаря в обране.';
+$_lang['tickets_section_rating_star_comment_desc'] = 'Рейтинг власнику за додавання '
+    . 'коментаря в обране.';
 $_lang['tickets_section_rating_min_ticket_create'] = 'Мінімальний рейтинг для тікета';
-$_lang['tickets_section_rating_min_ticket_create_desc'] = 'Мінімальний рейтинг користувача, потрібний для створення тікета в цьому розділі.';
+$_lang['tickets_section_rating_min_ticket_create_desc'] =
+    'Мінімальний рейтинг користувача, потрібний для створення '
+        . 'тікета в цьому розділі.';
 $_lang['tickets_section_rating_days_ticket_vote'] = 'Час голосування за тікет';
-$_lang['tickets_section_rating_days_ticket_vote_desc'] = 'Скільки днів після публікації можна голосувати за тікет. Порожнє або 0 — без обмеження.';
+$_lang['tickets_section_rating_days_ticket_vote_desc'] = 'Скільки днів після публікації '
+    . 'можна голосувати за тікет. Порожнє або 0 — без обмеження.';
 $_lang['tickets_section_rating_min_comment_create'] = 'Мінімальний рейтинг для коментаря';
-$_lang['tickets_section_rating_min_comment_create_desc'] = 'Мінімальний рейтинг користувача, потрібний для коментування тікетів цього розділу.';
+$_lang['tickets_section_rating_min_comment_create_desc'] = 'Мінімальний рейтинг '
+    . 'користувача, потрібний для коментування тікетів цього '
+    . 'розділу.';
 $_lang['tickets_section_rating_days_comment_vote'] = 'Час голосування за коментар';
-$_lang['tickets_section_rating_days_comment_vote_desc'] = 'Скільки днів після публікації можна голосувати за коментар. Порожнє або 0 — без обмеження.';
+$_lang['tickets_section_rating_days_comment_vote_desc'] = 'Скільки днів після публікації '
+    . 'можна голосувати за коментар. Порожнє або 0 — без обмеження.';
 $_lang['tickets_section_notify'] = 'Сповіщати про нові тікети';
 $_lang['tickets_section_subscribed'] = 'Ви підписані на нові тікети цього розділу.';
-$_lang['tickets_section_unsubscribed'] = 'Ви більше не отримуватимете сповіщень про нові тікети цього розділу.';
+$_lang['tickets_section_unsubscribed'] =
+    'Ви більше не отримуватимете сповіщень про нові тікети цього '
+        . 'розділу.';
 $_lang['tickets_section_email_subscription'] = 'Новий тікет у розділі «[[+section.pagetitle]]»';
 $_lang['tickets_author_notify'] = 'Сповіщати про нові тікети автора';
 $_lang['tickets_author_subscribed'] = 'Ви підписані на нові тікети цього автора.';
-$_lang['tickets_author_unsubscribed'] = 'Ви більше не отримуватимете сповіщень про тікети цього автора.';
+$_lang['tickets_author_unsubscribed'] = 'Ви більше не отримуватимете сповіщень про '
+    . 'тікети цього автора.';
 $_lang['tickets_author_email_subscription'] = 'Новий тікет автора «[[+user.fullname]]»';
 $_lang['ticket_create_here'] = 'Створити тікет';
-$_lang['ticket_no_comments'] = 'На цій сторінці ще немає коментарів. Ви можете написати перший.';
+$_lang['ticket_no_comments'] = 'На цій сторінці ще немає коментарів. Ви можете '
+    . 'написати перший.';
 $_lang['tickets_message_close_all'] = 'закрити все';
-$_lang['err_no_jevix'] = 'Для роботи необхідний Jevix сніпет. Ви повинні встановити його з репозіторію MODX.';
+$_lang['err_no_jevix'] = 'Для роботи необхідний Jevix сніпет. Ви повинні '
+    . 'встановити його з репозіторію MODX.';
 $_lang['tickets_err_unknown'] = 'Відбулася невідома помилка.';
 $_lang['ticket_err_id'] = 'Тікет з id=[[+id]] не знайдено.';
-$_lang['ticket_err_wrong_user'] = 'Ви намагаєтесь оновити тікет, що вам не належить.';
+$_lang['ticket_err_wrong_user'] = 'Ви намагаєтесь оновити тікет, що вам не '
+    . 'належить.';
 $_lang['ticket_err_no_auth'] = 'Ви повинні авторизуватись, щоб створити тікет.';
 $_lang['ticket_err_wrong_parent'] = 'Вказано невірний розділ для тікета.';
 $_lang['ticket_err_wrong_resource'] = 'Вказано невірний тікет.';
@@ -87,25 +119,31 @@ $_lang['ticket_err_wrong_section'] = 'Невірний розділ тікеті
 $_lang['ticket_err_wrong_author'] = 'Невірний автор тікета.';
 $_lang['ticket_err_access_denied'] = 'Доступ заборонено.';
 $_lang['ticket_err_form'] = 'Форма містить помилки. Будьласка виправте їх.';
-$_lang['ticket_err_deleted_comment'] = 'Ви намагаєтесь редагувати видалений коментар.';
+$_lang['ticket_err_deleted_comment'] = 'Ви намагаєтесь редагувати видалений '
+    . 'коментар.';
 $_lang['ticket_err_unpublished_comment'] = 'Цей коментар ще не було опубліковано.';
 $_lang['ticket_err_ticket'] = 'Вказаний тікет не існує.';
 $_lang['ticket_err_vote_own'] = 'Ви не можете голосувати за свій тікет.';
 $_lang['ticket_err_vote_already'] = 'Ви вже голосували за цей тікет.';
 $_lang['ticket_err_empty'] = 'Ви забули написати текст тікета.';
 $_lang['ticket_err_publish'] = 'У вас немає прав публікувати цей тікет.';
-$_lang['ticket_err_cut'] = 'Довжина тексту [[+length]] символів. Потрібен тег &lt;cut/&gt;, якщо текст довший за [[+max_cut]] символів.';
-$_lang['ticket_err_rating_ticket'] = 'Для створення тікета в цьому розділі потрібен рейтинг не менше [[+rating]].';
-$_lang['ticket_err_rating_comment'] = 'Для коментування в цьому розділі потрібен рейтинг не менше [[+rating]].';
+$_lang['ticket_err_cut'] = 'Довжина тексту [[+length]] символів. Потрібен тег &lt;cut/'
+    . '&gt;, якщо текст довший за [[+max_cut]] символів.';
+$_lang['ticket_err_rating_ticket'] = 'Для створення тікета в цьому розділі '
+    . 'потрібен рейтинг не менше [[+rating]].';
+$_lang['ticket_err_rating_comment'] = 'Для коментування в цьому розділі потрібен '
+    . 'рейтинг не менше [[+rating]].';
 $_lang['ticket_err_vote_ticket_days'] = 'Час голосування за цей тікет минув.';
 $_lang['ticket_err_vote_comment_days'] = 'Час голосування за цей коментар минув.';
-$_lang['ticket_unpublished_comment'] = 'Ваш комментар буде опубліковано після перевірки.';
+$_lang['ticket_unpublished_comment'] = 'Ваш комментар буде опубліковано після '
+    . 'перевірки.';
 $_lang['permission_denied'] = 'У вас недостатньо прав для цієї дії.';
 $_lang['field_required'] = 'Це поле обовязкове.';
 $_lang['ticket_clear'] = 'Очистити';
 $_lang['ticket_comments_intro'] = 'Тут ви можете керувати коментарями.';
 $_lang['ticket_comment_deleted_text'] = 'Коментар видалено.';
-$_lang['ticket_comment_remove_confirm'] = 'Видалити цей коментар і всі відповіді без відновлення?';
+$_lang['ticket_comment_remove_confirm'] =
+    'Видалити цей коментар і всі відповіді без відновлення?';
 $_lang['ticket_comment_name'] = 'Автор';
 $_lang['ticket_comment_text'] = 'Коментар';
 $_lang['tickets_editor_toolbar'] = 'Панель форматування';
@@ -132,23 +170,33 @@ $_lang['ticket_comment_notify'] = 'Сповіщати про нові відпо
 $_lang['ticket_comment_reply_to'] = 'Відповідь';
 $_lang['ticket_comment_upload_auth'] = 'Авторизація для завантаження';
 $_lang['ticket_comment_err_id'] = 'Невірний id коментаря.';
-$_lang['ticket_comment_err_no_auth'] = 'Ви маєте авторизуватись, щоб залишити коментар.';
-$_lang['ticket_comment_err_wrong_user'] = 'Ви намагаєтесь оновити коментар, який вам не належить.';
+$_lang['ticket_comment_err_no_auth'] = 'Ви маєте авторизуватись, щоб залишити '
+    . 'коментар.';
+$_lang['ticket_comment_err_wrong_user'] =
+    'Ви намагаєтесь оновити коментар, який вам не належить.';
 $_lang['ticket_comment_err_no_time'] = 'Час для редагування минув.';
-$_lang['ticket_comment_err_has_replies'] = 'У цього коментаря є вже відповіді, тому ви не можете змінити його.';
+$_lang['ticket_comment_err_has_replies'] = 'У цього коментаря є вже відповіді, тому '
+    . 'ви не можете змінити його.';
 $_lang['ticket_comment_err_parent'] = 'Коментар, на який ви відповідаєте не існує.';
 $_lang['ticket_comment_err_comment'] = 'Цей коментар не існує.';
-$_lang['ticket_comment_err_vote_own'] = 'Ви не можете голосувати за свій власний коментар.';
+$_lang['ticket_comment_err_vote_own'] = 'Ви не можете голосувати за свій власний '
+    . 'коментар.';
 $_lang['ticket_comment_err_vote_already'] = 'Ви вже голосували за цей коментар.';
-$_lang['ticket_comment_err_wrong_guest_ip'] = 'Ви не авторизовані і ваш ip не збігається з ip автора цього коментаря.';
+$_lang['ticket_comment_err_wrong_guest_ip'] = 'Ви не авторизовані і ваш ip не '
+    . 'збігається з ip автора цього коментаря.';
 $_lang['ticket_comment_err_empty'] = 'Ви забули написати коментар.';
 $_lang['ticket_comment_err_email'] = 'Ви вказали невірний email.';
 $_lang['ticket_comment_err_guest_edit'] = 'Вам не дозволено редагувати коментарі.';
 $_lang['ticket_comment_err_captcha'] = 'Вказаний невірний код захисту від спаму.';
-$_lang['ticket_comment_err_no_email'] = 'Вам потрібно вказати email в налаштуваннях вашого облікового запису.';
-$_lang['ticket_authors_intro'] = 'Цей розділ показує профілі авторів з підсумками їхньої активності. Має сенс лише при активному голосуванні: автори отримують рейтинг за дії користувачів. Таблицю можна сортувати за потрібними стовпцями.';
+$_lang['ticket_comment_err_no_email'] = 'Вам потрібно вказати email в налаштуваннях '
+    . 'вашого облікового запису.';
+$_lang['ticket_authors_intro'] = 'Цей розділ показує профілі авторів з '
+    . 'підсумками їхньої активності. Має сенс лише при активному '
+    . 'голосуванні: автори отримують рейтинг за дії користувачів. '
+    . 'Таблицю можна сортувати за потрібними стовпцями.';
 $_lang['ticket_authors_rebuild'] = 'Оновити таблицю авторів';
-$_lang['ticket_authors_rebuild_confirm'] = 'Перебудувати таблицю авторів? Це може зайняти багато часу.';
+$_lang['ticket_authors_rebuild_confirm'] = 'Перебудувати таблицю авторів? Це може '
+    . 'зайняти багато часу.';
 $_lang['ticket_authors_rebuild_wait'] = 'Оновлення таблиці авторів…';
 $_lang['ticket_authors_rebuild_wait_ext'] = 'Оброблено [[+processed]] з [[+total]]…';
 $_lang['ticket_author_createdon'] = 'Створено';
@@ -181,13 +229,17 @@ $_lang['ticket_undelete_text'] = 'Відновити цей тікет?';
 $_lang['ticket_undeleted_text'] = 'Тікет відновлено.';
 $_lang['ticket_create'] = 'Створити тікет';
 $_lang['ticket_disable_jevix'] = 'Вимкнути Jevix';
-$_lang['ticket_disable_jevix_help'] = 'Відображати вміст сторінки без фільтрації сніпетом Jevix. Не рекомендується для недовірених користувачів.';
+$_lang['ticket_disable_jevix_help'] = 'Відображати вміст сторінки без фільтрації '
+    . 'сніпетом Jevix. Не рекомендується для недовірених '
+    . 'користувачів.';
 $_lang['ticket_process_tags'] = 'Обробляти теги';
 $_lang['ticket_process_tags_help'] = 'Виконувати теги MODX у вмісті сторінки.';
 $_lang['ticket_private'] = 'Закритий тікет';
-$_lang['ticket_private_help'] = 'Якщо так, тікет можуть читати лише користувачі з правом «ticket_view_private».';
+$_lang['ticket_private_help'] = 'Якщо так, тікет можуть читати лише користувачі '
+    . 'з правом «ticket_view_private».';
 $_lang['ticket_show_in_tree'] = 'Показувати в дереві';
-$_lang['ticket_show_in_tree_help'] = 'Типово тікет не показується в дереві ресурсів, щоб зменшити навантаження.';
+$_lang['ticket_show_in_tree_help'] = 'Типово тікет не показується в дереві '
+    . 'ресурсів, щоб зменшити навантаження.';
 $_lang['ticket_createdon'] = 'Створено';
 $_lang['ticket_publishedon'] = 'Опубліковано';
 $_lang['ticket_content'] = 'Вміст';
@@ -200,7 +252,8 @@ $_lang['ticket_draft'] = 'Чернетка';
 $_lang['ticket_open'] = 'Відкрити';
 $_lang['ticket_read_more'] = 'Читати далі';
 $_lang['ticket_saved'] = 'Збережено!';
-$_lang['ticket_threads_intro'] = 'Керування гілками коментарів. Гілка зазвичай прив’язана до одного ресурсу.';
+$_lang['ticket_threads_intro'] = 'Керування гілками коментарів. Гілка зазвичай '
+    . 'прив’язана до одного ресурсу.';
 $_lang['ticket_thread'] = 'Гілка коментарів';
 $_lang['ticket_thread_name'] = 'Ім`я гілки';
 $_lang['ticket_thread_createdon'] = 'Створена';
@@ -213,22 +266,28 @@ $_lang['ticket_thread_undelete'] = 'Вмикнути гілку';
 $_lang['ticket_thread_close'] = 'Закрити гілку';
 $_lang['ticket_thread_open'] = 'Відкрити гілку';
 $_lang['ticket_thread_remove'] = 'Видалити разом з коментарями';
-$_lang['ticket_thread_remove_confirm'] = 'Ви дійсно хочете видалити <b>всю</b> гілку коментарів? Ця операція незворотня!';
+$_lang['ticket_thread_remove_confirm'] = 'Ви дійсно хочете видалити <b>всю</b> гілку '
+    . 'коментарів? Ця операція незворотня!';
 $_lang['ticket_thread_view'] = 'Проглянути на сайті';
 $_lang['ticket_thread_err_deleted'] = 'Коментування відключене.';
 $_lang['ticket_thread_err_closed'] = 'Додавання нових коментарів заборонене.';
 $_lang['ticket_thread_manage_comments'] = 'Управління коментарями';
 $_lang['ticket_thread_subscribed'] = 'Ви підписані на нові коментарі цієї гілки.';
-$_lang['ticket_thread_unsubscribed'] = 'Ви більше не отримуватимете сповіщень про коментарі цієї гілки.';
+$_lang['ticket_thread_unsubscribed'] = 'Ви більше не отримуватимете сповіщень про '
+    . 'коментарі цієї гілки.';
 $_lang['ticket_date_now'] = 'Тільки що';
 $_lang['ticket_date_today'] = 'Сьогодні о';
 $_lang['ticket_date_yesterday'] = 'Вчора о';
 $_lang['ticket_date_tomorrow'] = 'Завтра о';
-$_lang['ticket_date_minutes_back'] = '["[[+minutes]] хвилину тому","[[+minutes]] хвилини тому","[[+minutes]] хвилин тому"]';
+$_lang['ticket_date_minutes_back'] = '["[[+minutes]] хвилину тому","[[+minutes]] хвилини тому",'
+    . '"[[+minutes]] хвилин тому"]';
 $_lang['ticket_date_minutes_back_less'] = 'менше хвилини тому';
-$_lang['ticket_date_hours_back'] = '["[[+hours]] година тому","[[+hours]] години тому","[[+hours]] годин тому"]';
+$_lang['ticket_date_hours_back'] = '["[[+hours]] година тому","[[+hours]] години тому","[[+hours]] '
+    . 'годин тому"]';
 $_lang['ticket_date_hours_back_less'] = 'менше години тому';
-$_lang['ticket_date_months'] = '["січень","лютий","березень","квітень","травень","червень","липеь","серпень","вересень","жовтень","листопад","грудень"]';
+$_lang['ticket_date_months'] = '["січень","лютий","березень","квітень","травень",'
+    . '"червень","липеь","серпень","вересень","жовтень","листопад",'
+    . '"грудень"]';
 $_lang['ticket_like'] = 'Подобається';
 $_lang['ticket_dislike'] = 'Не подобається';
 $_lang['ticket_refrain'] = 'Переглянути рейтинг';
@@ -265,16 +324,25 @@ $_lang['ticket_comment_email_reply'] = 'Відповідь на ваш коме�
 $_lang['ticket_comment_email_subscription'] = 'Новий коментар у «[[+pagetitle]]»';
 $_lang['ticket_comment_email_bcc'] = 'Новий коментар «[[+pagetitle]]»';
 $_lang['ticket_comment_email_unpublished_bcc'] = 'Неопублікований коментар';
-$_lang['ticket_comment_email_unpublished_intro'] = 'Користувач <b>[[+name]]</b> залишив коментар, який потребує перевірки:';
-$_lang['ticket_comment_email_subscription_intro'] = 'Користувач <b>[[+name]]</b> залишив коментар на сторінці, на яку ви підписані:';
-$_lang['ticket_comment_email_reply_intro'] = 'Користувач <b>[[+name]]</b> відповів на ваш коментар:';
+$_lang['ticket_comment_email_unpublished_intro'] = 'Користувач <b>[[+name]]</b> залишив '
+    . 'коментар, який потребує перевірки:';
+$_lang['ticket_comment_email_subscription_intro'] = 'Користувач <b>[[+name]]</b> залишив '
+    . 'коментар на сторінці, на яку ви підписані:';
+$_lang['ticket_comment_email_reply_intro'] = 'Користувач <b>[[+name]]</b> відповів на ваш '
+    . 'коментар:';
 $_lang['ticket_comment_email_reply_text'] = 'Текст коментаря:';
-$_lang['ticket_comment_email_owner_intro'] = 'Користувач <b>[[+name]]</b> залишив коментар до вашого тікета:';
+$_lang['ticket_comment_email_owner_intro'] = 'Користувач <b>[[+name]]</b> залишив коментар '
+    . 'до вашого тікета:';
 $_lang['ticket_comment_email_bcc_intro'] = 'Користувач <b>[[+name]]</b> залишив коментар:';
 $_lang['ticket_email_bcc'] = 'Новий тікет на сайті: «[[+pagetitle]]»';
-$_lang['ticket_email_bcc_intro'] = 'Користувач <b>[[+fullname]]</b> ([[+email]]) створив новий тікет на сайті: <a href="[[~[[+id]]?scheme=`full`]]">[[+pagetitle]]</a>';
-$_lang['ticket_email_subscribed_intro'] = 'Користувач <b>[[+fullname]]</b> опублікував новий тікет: «<a href="[[~[[+id]]?scheme=`full`]]">[[+pagetitle]]</a>» у розділі «<a href="[[~[[+section]]?scheme=`full`]]">[[+section_title]]</a>», на який ви підписані.';
-$_lang['ticket_email_subscribed_author'] = 'Користувач <b>[[+fullname]]</b>, на якого ви підписані, опублікував новий тікет: «<a href="[[~[[+id]]?scheme=`full`]]">[[+pagetitle]]</a>» у розділі «<a href="[[~[[+section]]?scheme=`full`]]">[[+section_title]]</a>».';
+$_lang['ticket_email_bcc_intro'] = 'Користувач <b>[[+fullname]]</b> ([[+email]]) створив новий '
+    . 'тікет на сайті: <a href="[[~[[+id]]?scheme=`full`]]">[[+pagetitle]]</a>';
+$_lang['ticket_email_subscribed_intro'] = 'Користувач <b>[[+fullname]]</b> опублікував новий '
+    . 'тікет: «<a href="[[~[[+id]]?scheme=`full`]]">[[+pagetitle]]</a>» у розділі «<a '
+    . 'href="[[~[[+section]]?scheme=`full`]]">[[+section_title]]</a>», на який ви підписані.';
+$_lang['ticket_email_subscribed_author'] = 'Користувач <b>[[+fullname]]</b>, на якого ви '
+    . 'підписані, опублікував новий тікет: «<a href="[[~[[+id]]?scheme=`full`]]">'
+    . '[[+pagetitle]]</a>» у розділі «<a href="[[~[[+section]]?scheme=`full`]]">[[+section_title]]</a>».';
 $_lang['ticket_email_all_comments'] = 'Усі коментарі';
 $_lang['ticket_email_view'] = 'Переглянути';
 $_lang['ticket_email_reply'] = 'Відповісти';

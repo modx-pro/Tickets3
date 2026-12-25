@@ -61,7 +61,8 @@ if ($transport->xpdo) {
                         $q = $modx->newQuery($resourceClass, array('id:IN' => $ids));
                         $q->select('id,createdby');
                         if (!($q->prepare() && $q->stmt->execute())) {
-                            $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not load source owners for class ' . $class);
+                            $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not load source owners for class '
+                                . $class);
                             continue;
                         }
                         while ($row = $q->stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -70,7 +71,8 @@ if ($transport->xpdo) {
                                 continue;
                             }
                             if (!$stmt->execute(array($createdBy, (int)$row['id'], $class))) {
-                                $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not update vote owner for id ' . (int)$row['id']);
+                                $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not update vote owner for id '
+                                    . (int)$row['id']);
                             }
                         }
                     }

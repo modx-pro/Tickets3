@@ -1,4 +1,5 @@
 <?php
+
 namespace tickets\Model;
 
 use PDO;
@@ -478,7 +479,8 @@ class Gallery3xSync
             return null;
         }
         $source = isset($file->mediaSource) ? $file->mediaSource : null;
-        if (!($source instanceof \MODX\Revolution\Sources\modFileMediaSource)
+        if (
+            !($source instanceof \MODX\Revolution\Sources\modFileMediaSource)
             || !method_exists($source, 'getBasePath')
         ) {
             return null;

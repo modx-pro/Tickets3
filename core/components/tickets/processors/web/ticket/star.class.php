@@ -28,8 +28,9 @@ class Star extends \MODX\Revolution\Processors\ModelProcessor
     {
         $id = (int)$this->getProperty('id');
 
-        /** @var \tickets\Model\Ticket $object */
-        if (!$object = $this->modx->getObject('MODX\Revolution\modResource', $id)) {
+        /** @var \tickets\Model\Ticket|null $object */
+        $object = $this->modx->getObject('MODX\Revolution\modResource', $id);
+        if (!$object) {
             return $this->failure($this->modx->lexicon('ticket_err_id', array('id' => $id)));
         }
 
@@ -39,8 +40,9 @@ class Star extends \MODX\Revolution\Processors\ModelProcessor
             'createdby' => $this->modx->user->id,
         );
 
-        /** @var \tickets\Model\TicketStar $star */
-        if ($star = $this->modx->getObject($this->classKey, $data)) {
+        /** @var \tickets\Model\TicketStar|null $star */
+        $star = $this->modx->getObject($this->classKey, $data);
+        if ($star) {
             $event = $this->modx->invokeEvent('OnBeforeTicketUnStar', array(
                 $this->objectType => &$star,
                 'object' => &$star,
@@ -77,9 +79,9 @@ class Star extends \MODX\Revolution\Processors\ModelProcessor
             ));
         }
 
-        $stars = $this->modx->getCount('tickets\Model\TicketStar', array('id' => $id, 'class' => 'tickets\Model\Ticket'));
+        $stars = $this->modx->getCount('tickets\Model\TicketStar', array('id' => $id,
+            'class' => 'tickets\Model\Ticket'));
 
         return $this->success('', array('stars' => $stars));
     }
-
 }

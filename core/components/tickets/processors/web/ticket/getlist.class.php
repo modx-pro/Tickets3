@@ -33,5 +33,4 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
 
         return $c;
     }
-
 }

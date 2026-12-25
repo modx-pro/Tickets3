@@ -94,13 +94,15 @@ final class FilesServiceTest extends TestCase
         $tickets->config['allowFiles'] = true;
         $tickets->authenticated = false;
 
-        foreach (array(
+        foreach (
+            array(
             $tickets->fileUpload(array()),
             $tickets->fileUploadComment(array()),
             $tickets->fileDelete(1),
             $tickets->fileDesc(1, 'x'),
             $tickets->fileSort(array(1)),
-        ) as $response) {
+            ) as $response
+        ) {
             $decoded = json_decode((string)$response, true);
             $this->assertFalse($decoded['success']);
             $this->assertSame('ticket_err_access_denied', $decoded['message']);
@@ -126,11 +128,15 @@ final class FilesServiceTest extends TestCase
     /**
      * @param array<int, string> $permissions
      */
-    private function makeTickets(int $userId = 0, bool $sudo = false, bool $admin = false, array $permissions = array()): Tickets
-    {
+    private function makeTickets(
+        int $userId = 0,
+        bool $sudo = false,
+        bool $admin = false,
+        array $permissions = array()
+    ): Tickets {
         $modx = new \modX();
         $modx->permissionList = $permissions;
-        $modx->user = new class($userId, $sudo, $admin) {
+        $modx->user = new class ($userId, $sudo, $admin) {
             public $id;
             private $sudo;
             private $admin;
@@ -161,6 +167,8 @@ final class FilesServiceTest extends TestCase
 
             public function isAuthenticated($context)
             {
+                unset($context);
+
                 return $this->id > 0;
             }
         };

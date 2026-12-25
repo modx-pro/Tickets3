@@ -1,24 +1,24 @@
 <?php
+
 namespace tickets\Model\mysql;
 
 use xPDO\xPDO;
 
 class TicketTotal extends \tickets\Model\TicketTotal
 {
-
     public static $metaMap = array (
         'package' => 'tickets\\Model',
         'version' => '3.0',
         'table' => 'tickets_totals',
         'extends' => 'xPDO\\Om\\xPDOObject',
-        'tableMeta' => 
+        'tableMeta' =>
         array (
             'engine' => 'InnoDB',
         ),
-        'fields' => 
+        'fields' =>
         array (
-            'id' => NULL,
-            'class' => NULL,
+            'id' => null,
+            'class' => null,
             'tickets' => 0,
             'comments' => 0,
             'views' => 0,
@@ -27,9 +27,9 @@ class TicketTotal extends \tickets\Model\TicketTotal
             'rating_plus' => 0,
             'rating_minus' => 0,
         ),
-        'fieldMeta' => 
+        'fieldMeta' =>
         array (
-            'id' => 
+            'id' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -38,7 +38,7 @@ class TicketTotal extends \tickets\Model\TicketTotal
                 'null' => false,
                 'index' => 'pk',
             ),
-            'class' => 
+            'class' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '100',
@@ -46,7 +46,7 @@ class TicketTotal extends \tickets\Model\TicketTotal
                 'null' => false,
                 'index' => 'pk',
             ),
-            'tickets' => 
+            'tickets' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -55,7 +55,7 @@ class TicketTotal extends \tickets\Model\TicketTotal
                 'null' => true,
                 'default' => 0,
             ),
-            'comments' => 
+            'comments' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -64,7 +64,7 @@ class TicketTotal extends \tickets\Model\TicketTotal
                 'null' => true,
                 'default' => 0,
             ),
-            'views' => 
+            'views' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -73,7 +73,7 @@ class TicketTotal extends \tickets\Model\TicketTotal
                 'attributes' => 'unsigned',
                 'default' => 0,
             ),
-            'stars' => 
+            'stars' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -82,7 +82,7 @@ class TicketTotal extends \tickets\Model\TicketTotal
                 'attributes' => 'unsigned',
                 'default' => 0,
             ),
-            'rating' => 
+            'rating' =>
             array (
                 'dbtype' => 'smallint',
                 'precision' => '5',
@@ -90,7 +90,7 @@ class TicketTotal extends \tickets\Model\TicketTotal
                 'null' => true,
                 'default' => 0,
             ),
-            'rating_plus' => 
+            'rating_plus' =>
             array (
                 'dbtype' => 'smallint',
                 'precision' => '5',
@@ -99,7 +99,7 @@ class TicketTotal extends \tickets\Model\TicketTotal
                 'attributes' => 'unsigned',
                 'default' => 0,
             ),
-            'rating_minus' => 
+            'rating_minus' =>
             array (
                 'dbtype' => 'smallint',
                 'precision' => '5',
@@ -109,23 +109,23 @@ class TicketTotal extends \tickets\Model\TicketTotal
                 'default' => 0,
             ),
         ),
-        'indexes' => 
+        'indexes' =>
         array (
-            'PRIMARY' => 
+            'PRIMARY' =>
             array (
                 'alias' => 'PRIMARY',
                 'primary' => true,
                 'unique' => true,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'id' => 
+                    'id' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'class' => 
+                    'class' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -133,15 +133,15 @@ class TicketTotal extends \tickets\Model\TicketTotal
                     ),
                 ),
             ),
-            'owner' => 
+            'owner' =>
             array (
                 'alias' => 'rating',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'rating' => 
+                    'rating' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -150,9 +150,9 @@ class TicketTotal extends \tickets\Model\TicketTotal
                 ),
             ),
         ),
-        'aggregates' => 
+        'aggregates' =>
         array (
-            'User' => 
+            'User' =>
             array (
                 'class' => 'MODX\\Revolution\\modUser',
                 'local' => 'uid',
@@ -160,7 +160,7 @@ class TicketTotal extends \tickets\Model\TicketTotal
                 'cardinality' => 'one',
                 'owner' => 'foreign',
             ),
-            'TicketsSection' => 
+            'TicketsSection' =>
             array (
                 'class' => 'tickets\\Model\\Ticket',
                 'local' => 'id',
@@ -168,7 +168,7 @@ class TicketTotal extends \tickets\Model\TicketTotal
                 'cardinality' => 'one',
                 'owner' => 'foreign',
             ),
-            'Ticket' => 
+            'Ticket' =>
             array (
                 'class' => 'tickets\\Model\\Ticket',
                 'local' => 'id',
@@ -176,7 +176,7 @@ class TicketTotal extends \tickets\Model\TicketTotal
                 'cardinality' => 'one',
                 'owner' => 'foreign',
             ),
-            'TicketComment' => 
+            'TicketComment' =>
             array (
                 'class' => 'tickets\\Model\\Ticket',
                 'local' => 'id',
@@ -184,7 +184,7 @@ class TicketTotal extends \tickets\Model\TicketTotal
                 'cardinality' => 'one',
                 'owner' => 'foreign',
             ),
-            'TicketThread' => 
+            'TicketThread' =>
             array (
                 'class' => 'tickets\\Model\\Ticket',
                 'local' => 'id',
@@ -194,5 +194,4 @@ class TicketTotal extends \tickets\Model\TicketTotal
             ),
         ),
     );
-
 }

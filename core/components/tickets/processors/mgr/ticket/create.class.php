@@ -2,26 +2,31 @@
 
 namespace Tickets\Processors\Mgr\Ticket;
 
-
+/**
+ * @phpstan-consistent-constructor
+ */
 class Create extends \MODX\Revolution\Processors\Resource\Create
 {
-    /** @var Ticket $object */
+    /** @var \tickets\Model\Ticket $object */
     public $object;
     public $classKey = 'tickets\Model\Ticket';
     public $permission = 'ticket_save';
     public $languageTopics = array('access', 'resource', 'tickets:default');
     /** @var TicketsSection $parentResource */
     public $parentResource;
-    private $_published = null;
-    private $_sendEmails = false;
+    private $published = null;
+    private $sendEmails = false;
 
     /**
      * MODX 3 resolves derivative resource processors by class_key
      * ({ClassKey}CreateProcessor in the model namespace); pin the
      * instance to this processor class instead.
      */
-    public static function getInstance(\MODX\Revolution\modX $modx, $className, $properties = []): \MODX\Revolution\Processors\Model\CreateProcessor
-    {
+    public static function getInstance(
+        \MODX\Revolution\modX $modx,
+        $className,
+        $properties = []
+    ): \MODX\Revolution\Processors\Model\CreateProcessor {
         return new static($modx, $properties);
     }
 
@@ -47,8 +52,8 @@ class Create extends \MODX\Revolution\Processors\Resource\Create
      */
     public function beforeSet()
     {
-        $this->_published = $this->getProperty('published', null);
-        if ($this->_published && !$this->modx->hasPermission('ticket_publish')) {
+        $this->published = $this->getProperty('published', null);
+        if ($this->published && !$this->modx->hasPermission('ticket_publish')) {
             return $this->modx->lexicon('ticket_err_publish');
         }
 
@@ -118,15 +123,17 @@ class Create extends \MODX\Revolution\Processors\Resource\Create
             $hidemenu = $properties['hidemenu'];
             $show_in_tree = $properties['show_in_tree'];
             $createdby = $this->modx->user->id;
-            $published = $this->_published;
-            $publishedon = $this->_published
+            $published = $this->published;
+            $publishedon = $this->published
                 ? $createdon
                 : 0;
             $publishedby = $this->modx->user->id;
         }
         if (empty($template)) {
-            $template = $this->modx->context->getOption('tickets.default_template',
-                $this->modx->context->getOption('default_template'));
+            $template = $this->modx->context->getOption(
+                'tickets.default_template',
+                $this->modx->context->getOption('default_template')
+            );
         }
 
         $tmp = array(
@@ -136,7 +143,7 @@ class Create extends \MODX\Revolution\Processors\Resource\Create
         if (empty($published)) {
             $tmp['was_published'] = false;
         } else {
-            $this->_sendEmails = true;
+            $this->sendEmails = true;
         }
         // Set properties
         $this->setProperties(array(
@@ -181,7 +188,6 @@ class Create extends \MODX\Revolution\Processors\Resource\Create
      */
     public function checkParentPermissions()
     {
-        $parent = null;
         $parentId = intval($this->getProperty('parent'));
         if ($parentId > 0) {
             $sections = $this->getProperty('sections');
@@ -211,12 +217,18 @@ class Create extends \MODX\Revolution\Processors\Resource\Create
      */
     public function beforeSave()
     {
-        /** @var TicketsSection $section */
         if ($this->getProperty('published')) {
-            if ($section = $this->modx->getObject('tickets\Model\TicketsSection', $this->object->get('parent'))) {
+            /** @var TicketsSection|null $section */
+            $section = $this->modx->getObject('tickets\Model\TicketsSection', $this->object->get('parent'));
+            if ($section) {
                 $ratings = $section->getProperties('ratings');
                 if (isset($ratings['min_ticket_create']) && $ratings['min_ticket_create'] !== '') {
-                    if ($profile = $this->modx->getObject('tickets\Model\TicketAuthor', $this->object->get('createdby'))) {
+                    if (
+                        $profile = $this->modx->getObject(
+                            'tickets\Model\TicketAuthor',
+                            $this->object->get('createdby')
+                        )
+                    ) {
                         $min = (float)$ratings['min_ticket_create'];
                         $rating = $profile->get('rating');
                         if ($rating < $min) {
@@ -244,8 +256,10 @@ class Create extends \MODX\Revolution\Processors\Resource\Create
         }
 
         // Updating resourceMap before OnDocSaveForm event
-        $results = $this->modx->cacheManager->generateContext($this->object->context_key,
-            array('cache_context_settings' => false));
+        $results = $this->modx->cacheManager->generateContext(
+            $this->object->context_key,
+            array('cache_context_settings' => false)
+        );
         if (is_array($results)) {
             if (isset($results['resourceMap'])) {
                 $this->modx->context->resourceMap = $results['resourceMap'];
@@ -255,7 +269,7 @@ class Create extends \MODX\Revolution\Processors\Resource\Create
             }
         }
 
-        if ($this->_sendEmails && $this->modx->context->key == 'mgr') {
+        if ($this->sendEmails && $this->modx->context->key == 'mgr') {
             $this->sendTicketMails();
         }
 
@@ -268,8 +282,9 @@ class Create extends \MODX\Revolution\Processors\Resource\Create
      */
     protected function sendTicketMails()
     {
-        /** @var Tickets $Tickets */
-        if ($Tickets = $this->modx->getService('tickets')) {
+        /** @var Tickets|null $Tickets */
+        $Tickets = $this->modx->getService('tickets');
+        if ($Tickets) {
             $Tickets->config['tplTicketEmailBcc'] = 'tpl.Tickets.ticket.email.bcc';
             $Tickets->config['tplTicketEmailSubscription'] = 'tpl.Tickets.ticket.email.subscription';
             $Tickets->sendTicketMails($this->object->toArray());
@@ -283,8 +298,9 @@ class Create extends \MODX\Revolution\Processors\Resource\Create
     public function clearCache()
     {
         $clear = false;
-        /** @var TicketsSection $section */
-        if ($section = $this->object->getOne('Section')) {
+        /** @var TicketsSection|null $section */
+        $section = $this->object->getOne('Section');
+        if ($section) {
             $section->clearCache();
             $clear = true;
         }
@@ -292,8 +308,11 @@ class Create extends \MODX\Revolution\Processors\Resource\Create
         // Clear context settings
         if ($this->object->get('published')) {
             /** @var xPDOFileCache $cache */
-            $cache = $this->modx->cacheManager->getCacheProvider($this->modx->getOption('cache_context_settings_key',
-                null, 'context_settings'));
+            $cache = $this->modx->cacheManager->getCacheProvider($this->modx->getOption(
+                'cache_context_settings_key',
+                null,
+                'context_settings'
+            ));
             $key = $this->modx->context->getCacheKey();
             $cache->delete($key);
         }
@@ -353,5 +372,4 @@ class Create extends \MODX\Revolution\Processors\Resource\Create
             array('introtext', 'content')
         );
     }
-
 }

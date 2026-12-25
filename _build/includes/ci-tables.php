@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Single source of truth for Tickets package table names.
  */

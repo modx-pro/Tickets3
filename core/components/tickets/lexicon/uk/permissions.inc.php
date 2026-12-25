@@ -1,10 +1,12 @@
 <?php
+
 /**
  * Ukrainian permissions Lexicon Entries for Tickets
  *
  * @package tickets
  * @subpackage lexicon
  */
+
 $_lang['ticket_save'] = 'Створювати й змінювати тікети.';
 $_lang['ticket_delete'] = 'Видаляти власні тікети.';
 $_lang['ticket_publish'] = 'Публікувати й знімати з публікації власні тікети.';

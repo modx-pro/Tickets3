@@ -4,7 +4,7 @@ namespace Tickets\Processors\Mgr\Comment;
 
 class Undelete extends \MODX\Revolution\Processors\Model\UpdateProcessor
 {
-    /** @var TicketComment $object */
+    /** @var \tickets\Model\TicketComment $object */
     public $object;
     public $objectType = 'TicketComment';
     public $classKey = 'tickets\Model\TicketComment';
@@ -46,8 +46,9 @@ class Undelete extends \MODX\Revolution\Processors\Model\UpdateProcessor
     public function afterSave()
     {
         $this->object->clearTicketCache();
-        /** @var TicketThread $thread */
-        if ($thread = $this->object->getOne('Thread')) {
+        /** @var TicketThread|null $thread */
+        $thread = $this->object->getOne('Thread');
+        if ($thread) {
             $thread->updateLastComment();
         }
         $this->modx->cacheManager->delete('tickets/latest.comments');
@@ -62,9 +63,10 @@ class Undelete extends \MODX\Revolution\Processors\Model\UpdateProcessor
      */
     public function logManagerAction()
     {
-        $this->modx->logManagerAction($this->objectType . '_undelete', $this->classKey,
-            $this->object->get($this->primaryKeyField));
+        $this->modx->logManagerAction(
+            $this->objectType . '_undelete',
+            $this->classKey,
+            $this->object->get($this->primaryKeyField)
+        );
     }
-
 }
-

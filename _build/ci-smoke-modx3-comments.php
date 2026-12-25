@@ -1,4 +1,5 @@
 <?php
+
 /**
  * HTTP-level gate smoke for the MODX 3 spike (#262 Phase A): renders
  * a real page with TicketComments over php -S on MODX 3, posts a
@@ -68,7 +69,8 @@ $modx->addPackage('tickets\\Model', MODX_CORE_PATH . 'components/tickets/model/'
 $smokeTemplate = $modx->newObject('MODX\\Revolution\\modTemplate');
 $smokeTemplate->fromArray(array(
     'templatename' => 'Modx3SmokeTpl',
-    'content' => '<html><head><title>Smoke</title></head><body>[[!TicketComments? &allowGuest=`1` &enableCaptcha=`0`]]</body></html>',
+    'content' => '<html><head><title>Smoke</title></head><body>[[!TicketComments? &allowGuest=`1` '
+        . '&enableCaptcha=`0`]]</body></html>',
 ));
 $smokeTemplate->save();
 $template = (int)$smokeTemplate->get('id');
@@ -104,7 +106,16 @@ $smokeFixtures = array();
 // Remember the initial state and restore it on cleanup.
 $authorExisted = null;
 
-$cleanup = function () use ($modx, &$smokeFixtures, &$authorExisted, $pageId, $threadName, $markerSeed, $markerPosted, &$smokeTemplate) {
+$cleanup = function () use (
+    $modx,
+    &$smokeFixtures,
+    &$authorExisted,
+    $pageId,
+    $threadName,
+    $markerSeed,
+    $markerPosted,
+    &$smokeTemplate
+) {
     foreach ($smokeFixtures as $fixture) {
         $fixture->remove();
     }
@@ -290,7 +301,11 @@ list($code, $body) = $http('POST', $actionUrl, array(
 $decoded = json_decode($body, true);
 if (empty($decoded['success'])) {
     $cleanup();
-    $fail('guest comment/save over HTTP failed (HTTP ' . $code . '): ' . substr(preg_replace('/\s+/', ' ', strip_tags((string)$body)), 0, 400));
+    $fail('guest comment/save over HTTP failed (HTTP ' . $code . '): ' . substr(preg_replace(
+        '/\s+/',
+        ' ',
+        strip_tags((string)$body)
+    ), 0, 400));
 }
 $modx->cacheManager->refresh();
 $posted = $modx->getObject('tickets\\Model\\TicketComment', array('raw' => $markerPosted));
@@ -352,7 +367,11 @@ list($code, $body) = $http('POST', $root . '/connectors/index.php', array(
 $decoded = json_decode($body, true);
 if (empty($decoded['success'])) {
     $cleanup();
-    $fail('web login over HTTP failed (HTTP ' . $code . '): ' . substr(preg_replace('/\s+/', ' ', strip_tags((string)$body)), 0, 400));
+    $fail('web login over HTTP failed (HTTP ' . $code . '): ' . substr(preg_replace(
+        '/\s+/',
+        ' ',
+        strip_tags((string)$body)
+    ), 0, 400));
 }
 
 // Seed-comment fragment: assertions are scoped to this comment so
@@ -365,7 +384,8 @@ $seedFragment = function ($html) use ($seedCommentId) {
 
 list($code, $html) = $http('GET', $pageUrl);
 $fragment = $seedFragment($html);
-if ($code !== 200
+if (
+    $code !== 200
     || strpos($fragment, 'vote__button--plus vote__button--voted') === false
     || strpos($fragment, 'star__button--stared') === false
 ) {
@@ -411,7 +431,8 @@ $smokeFixtures[] = $otherStar;
 
 list($code, $html) = $http('GET', $pageUrl);
 $fragment = $seedFragment($html);
-if ($code !== 200
+if (
+    $code !== 200
     || strpos($fragment, 'vote__button--voted') !== false
     || strpos($fragment, 'star__button--unstared') === false
 ) {

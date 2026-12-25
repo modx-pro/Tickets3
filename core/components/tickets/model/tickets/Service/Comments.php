@@ -61,9 +61,15 @@ class Comments
         ));
         $comment = $comment->toArray();
 
-        /** @var modUser $user */
-        if ($this->tickets->authenticated && $user = $this->tickets->modx->getObject('MODX\Revolution\modUser', $this->tickets->modx->user->id)) {
-            $comment['name'] = ($this->tickets->modx->user->Profile->fullname == '') ? $this->tickets->modx->user->username : $this->tickets->modx->user->Profile->fullname;
+        /** @var modUser|null $user */
+        $user = $this->tickets->authenticated ? $this->tickets->modx->getObject(
+            'MODX\Revolution\modUser',
+            $this->tickets->modx->user->id
+        ) : null;
+        if ($this->tickets->authenticated && $user) {
+            $comment['name'] =
+                ($this->tickets->modx->user->Profile->fullname == '') ? $this->tickets->modx->user->username :
+                    $this->tickets->modx->user->Profile->fullname;
             $comment['email'] = $this->tickets->modx->user->Profile->email;
             /** @var modUserProfile $profile */
             $profile = $this->tickets->modx->user->Profile;
@@ -93,7 +99,11 @@ class Comments
     public function saveComment($data = array())
     {
         $validate = $this->tickets->config['validate'];
-        $modelPath = $this->tickets->modx->getOption('formit.core_path', null, $this->tickets->modx->getOption('core_path').'components/formit/') .'model/formit/';
+        $modelPath = $this->tickets->modx->getOption(
+            'formit.core_path',
+            null,
+            $this->tickets->modx->getOption('core_path') . 'components/formit/'
+        ) . 'model/formit/';
         if (!empty($validate) && file_exists($modelPath . 'formit.class.php')) {
             $fi = $this->tickets->modx->getService(
                 'formit',
@@ -105,7 +115,7 @@ class Comments
             if ($fi instanceof \FormIt) {
                 $fi->initialize($this->tickets->modx->context->get('key'));
                 $fi->loadRequest();
-                
+
                 $fields = $fi->request->prepare();
                 $fi->request->handle($fields);
 
@@ -123,12 +133,16 @@ class Comments
         $data['allowGuest'] = !empty($this->tickets->config['allowGuest']);
         $data['allowGuestEdit'] = !empty($this->tickets->config['allowGuestEdit']);
         $data['requiredFields'] = $this->tickets->config['requiredFields'];
-        $data['published'] = (!$this->tickets->authenticated && empty($this->tickets->config['autoPublishGuest'])) || ($this->tickets->authenticated && empty($this->tickets->config['autoPublish']))
+        $data['published'] = (!$this->tickets->authenticated && empty($this->tickets->config['autoPublishGuest']))
+            || ($this->tickets->authenticated && empty($this->tickets->config['autoPublish']))
             ? false
             : true;
         if ($this->tickets->authenticated) {
             if (empty($data['name'])) {
-                $data['name'] = ($this->tickets->modx->user->Profile->get('fullname') == '') ? $this->tickets->modx->user->get('username') : $this->tickets->modx->user->Profile->get('fullname');
+                $data['name'] =
+                    ($this->tickets->modx->user->Profile->get('fullname') == '') ?
+                        $this->tickets->modx->user->get('username') :
+                            $this->tickets->modx->user->Profile->get('fullname');
             }
             $data['email'] = $this->tickets->modx->user->Profile->get('email');
         } else {
@@ -136,8 +150,10 @@ class Comments
                 if ($data['captcha'] != $_SESSION['TicketComments']['captcha']) {
                     $captcha = $this->tickets->modx->lexicon('ticket_comment_captcha', $this->getCaptcha());
 
-                    return $this->tickets->error($this->tickets->modx->lexicon('ticket_comment_err_captcha'),
-                        array('captcha' => $captcha));
+                    return $this->tickets->error(
+                        $this->tickets->modx->lexicon('ticket_comment_err_captcha'),
+                        array('captcha' => $captcha)
+                    );
                 }
             }
             $data['name'] = !empty($data['name'])
@@ -154,11 +170,15 @@ class Comments
         } else {
             $response = $this->tickets->runProcessor('Tickets\\Processors\\Web\\Comment\\Create', $data);
         }
-        /** @var modProcessorResponse $response */
+        /** @var \MODX\Revolution\Processors\ProcessorResponse|false $response */
         if ($response->isError()) {
-            $this->tickets->modx->log(modX::LOG_LEVEL_INFO,
-                '[Tickets] Unable to save Comment: ' . $response->getMessage() . print_r($response->getFieldErrors(),
-                    1));
+            $this->tickets->modx->log(
+                modX::LOG_LEVEL_INFO,
+                '[Tickets] Unable to save Comment: ' . $response->getMessage() . print_r(
+                    $response->getFieldErrors(),
+                    true
+                )
+            );
 
             return $this->tickets->error($response->getMessage(), $response->getFieldErrors());
         } else {
@@ -169,8 +189,9 @@ class Comments
             $comment['resource'] = $this->tickets->config['resource'];
             $comment['vote'] = $comment['star'] = '';
 
-            /** @var modUser $user */
-            if ($user = $this->tickets->modx->getObject('MODX\Revolution\modUser', $comment['createdby'])) {
+            /** @var modUser|null $user */
+            $user = $this->tickets->modx->getObject('MODX\Revolution\modUser', $comment['createdby']);
+            if ($user) {
                 /** @var modUserProfile $profile */
                 $profile = $user->getOne('Profile');
                 $comment = array_merge($profile->toArray(), $user->toArray(), $comment);
@@ -212,8 +233,8 @@ class Comments
     {
         $data = array('id' => $id, 'value' => $value);
 
-        /** @var modProcessorResponse $response */
         if (!empty($id)) {
+            /** @var \MODX\Revolution\Processors\ProcessorResponse|false $response */
             $response = $this->tickets->runProcessor('Tickets\\Processors\\Web\\Comment\\Vote', $data);
             if ($response->isError()) {
                 return $this->tickets->error($response->getMessage());
@@ -252,8 +273,8 @@ class Comments
     public function starComment($id)
     {
         $data = array('id' => $id);
-        /** @var modProcessorResponse $response */
         if (!empty($id)) {
+            /** @var \MODX\Revolution\Processors\ProcessorResponse|false $response */
             $response = $this->tickets->runProcessor('Tickets\\Processors\\Web\\Comment\\Star', $data);
             if ($response->isError()) {
                 return $this->tickets->error($response->getMessage());
@@ -335,13 +356,16 @@ class Comments
         if (!$this->tickets->authenticated) {
             return $this->tickets->error($this->tickets->modx->lexicon('access_denied'));
         } elseif ($thread = $this->tickets->modx->getObject('tickets\Model\TicketThread', array('name' => $name))) {
-            if ($this->tickets->authenticated && $view = $this->tickets->modx->getObject('tickets\Model\TicketView',
-                    array('uid' => $this->tickets->modx->user->id, 'parent' => $thread->get('resource')))
-            ) {
+            $view = $this->tickets->modx->getObject(
+                'tickets\Model\TicketView',
+                array('uid' => $this->tickets->modx->user->id, 'parent' => $thread->get('resource'))
+            );
+            if ($view) {
                 $date = $view->get('timestamp');
                 $q = $this->tickets->modx->newQuery('tickets\Model\TicketComment');
                 $q->leftJoin('MODX\Revolution\modUser', 'User', '`User`.`id` = `TicketComment`.`createdby`');
-                $q->leftJoin('MODX\Revolution\modUserProfile', 'Profile', '`Profile`.`internalKey` = `TicketComment`.`createdby`');
+                $q->leftJoin('MODX\Revolution\modUserProfile', 'Profile', '`Profile`.`internalKey` = '
+                    . '`TicketComment`.`createdby`');
                 $q->where(array(
                     '`TicketComment`.`published`' => 1,
                     '`TicketComment`.`deleted`' => 0,
@@ -356,9 +380,26 @@ class Comments
                 $q->sortby('`TicketComment`.`id`', 'ASC');
                 // Bounded fetch: probe one extra row for has_more (#255).
                 $q->limit(101);
-                $q->select($this->tickets->modx->getSelectColumns('tickets\Model\TicketComment', 'tickets\Model\TicketComment', '', array('raw'), true));
-                $q->select($this->tickets->modx->getSelectColumns('MODX\Revolution\modUser', 'User', '', array('username')));
-                $q->select($this->tickets->modx->getSelectColumns('MODX\Revolution\modUserProfile', 'Profile', '', array('id'), true));
+                $q->select($this->tickets->modx->getSelectColumns(
+                    'tickets\Model\TicketComment',
+                    'tickets\Model\TicketComment',
+                    '',
+                    array('raw'),
+                    true
+                ));
+                $q->select($this->tickets->modx->getSelectColumns(
+                    'MODX\Revolution\modUser',
+                    'User',
+                    '',
+                    array('username')
+                ));
+                $q->select($this->tickets->modx->getSelectColumns(
+                    'MODX\Revolution\modUserProfile',
+                    'Profile',
+                    '',
+                    array('id'),
+                    true
+                ));
 
                 $comments = array();
                 if ($q->prepare() && $q->stmt->execute()) {
@@ -424,7 +465,7 @@ class Comments
      * Recursive template of the comment node
      *
      * @param array $node
-     * @param null $tpl
+     * @param string|null $tpl
      *
      * @return string
      */
@@ -487,8 +528,11 @@ class Comments
 
         // Check comment novelty
         if (isset($node['resource']) && $this->last_view === 0) {
-            if ($this->tickets->authenticated && $view = $this->tickets->modx->getObject('tickets\Model\TicketView',
-                    array('parent' => $node['resource'], 'uid' => $this->tickets->modx->user->id))
+            if (
+                $this->tickets->authenticated && $view = $this->tickets->modx->getObject(
+                    'tickets\Model\TicketView',
+                    array('parent' => $node['resource'], 'uid' => $this->tickets->modx->user->id)
+                )
             ) {
                 $this->last_view = strtotime($view->get('timestamp'));
             } else {
@@ -534,7 +578,8 @@ class Comments
             $node['children'] = '';
         }
         $node['comment_was_edited'] = (bool)$node['editedon'];
-        $node['comment_new'] = $this->tickets->authenticated && $node['createdby'] != $this->tickets->modx->user->id && $this->last_view > 0 && strtotime($node['createdon']) > $this->last_view;
+        $node['comment_new'] = $this->tickets->authenticated && $node['createdby'] != $this->tickets->modx->user->id
+            && $this->last_view > 0 && strtotime($node['createdon']) > $this->last_view;
         $node['comment_first_unread'] = false;
         $unreadKey = !empty($node['resource']) ? (int)$node['resource'] : 0;
         if (!empty($node['comment_new']) && empty($this->first_unread_marked[$unreadKey])) {
@@ -551,12 +596,15 @@ class Comments
             ? '<span id="first_unread" data-first-unread></span>'
             : '';
         $node['edited_mark'] = $node['comment_was_edited']
-            ? '<span class="comment__edited">(' . $this->tickets->modx->lexicon('ticket_comment_was_edited') . ')</span>'
+            ? '<span class="comment__edited">(' . $this->tickets->modx->lexicon('ticket_comment_was_edited')
+                . ')</span>'
             : '';
         $node['parent_link'] = '';
         if (!empty($node['has_parent']) && !empty($node['url'])) {
-            $node['parent_link'] = '<span class="comment__up"><a href="' . $node['url'] . '#comment-' . (int)$node['parent']
-                . '" data-action="goto-parent" data-id="' . (int)$node['id'] . '" data-parent="' . (int)$node['parent'] . '">&uarr;</a></span>';
+            $node['parent_link'] = '<span class="comment__up"><a href="' . $node['url'] . '#comment-'
+                . (int)$node['parent']
+                . '" data-action="goto-parent" data-id="' . (int)$node['id'] . '" data-parent="' . (int)$node['parent']
+                    . '">&uarr;</a></span>';
         }
         $node['edit_button'] = '';
         if (!empty($node['comment_edit_link'])) {
@@ -581,8 +629,9 @@ class Comments
         if (!$this->tickets->authenticated) {
             return $this->tickets->error('ticket_err_access_denied');
         }
-        /** @var TicketThread $thread */
-        if ($thread = $this->tickets->modx->getObject('tickets\Model\TicketThread', array('name' => $name))) {
+        /** @var TicketThread|null $thread */
+        $thread = $this->tickets->modx->getObject('tickets\Model\TicketThread', array('name' => $name));
+        if ($thread) {
             $message = $thread->Subscribe()
                 ? 'ticket_thread_subscribed'
                 : 'ticket_thread_unsubscribed';

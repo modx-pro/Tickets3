@@ -4,7 +4,7 @@ namespace Tickets\Processors\Mgr\Comment;
 
 class Publish extends \MODX\Revolution\Processors\Model\UpdateProcessor
 {
-    /** @var TicketComment $object */
+    /** @var \tickets\Model\TicketComment $object */
     public $object;
     public $objectType = 'TicketComment';
     public $classKey = 'tickets\Model\TicketComment';
@@ -12,7 +12,7 @@ class Publish extends \MODX\Revolution\Processors\Model\UpdateProcessor
     public $beforeSaveEvent = 'OnBeforeCommentPublish';
     public $afterSaveEvent = 'OnCommentPublish';
     public $permission = 'comment_publish';
-    protected $_sendEmails = false;
+    protected $sendEmails = false;
 
 
     /**
@@ -39,7 +39,7 @@ class Publish extends \MODX\Revolution\Processors\Model\UpdateProcessor
         if (array_key_exists('was_published', $properties)) {
             unset($properties['was_published']);
             $this->object->set('properties', $properties);
-            $this->_sendEmails = true;
+            $this->sendEmails = true;
         }
 
         return parent::beforeSave();
@@ -52,15 +52,16 @@ class Publish extends \MODX\Revolution\Processors\Model\UpdateProcessor
     public function afterSave()
     {
         $this->object->clearTicketCache();
-        /** @var TicketThread $thread */
-        if ($thread = $this->object->getOne('Thread')) {
+        /** @var TicketThread|null $thread */
+        $thread = $this->object->getOne('Thread');
+        if ($thread) {
             $thread->updateLastComment();
         }
 
         $this->modx->cacheManager->delete('tickets/latest.comments');
         $this->modx->cacheManager->delete('tickets/latest.tickets');
 
-        if ($this->_sendEmails) {
+        if ($this->sendEmails) {
             $this->sendCommentMails();
         }
 
@@ -73,10 +74,12 @@ class Publish extends \MODX\Revolution\Processors\Model\UpdateProcessor
      */
     protected function sendCommentMails()
     {
-        /** @var TicketThread $thread */
-        if ($thread = $this->object->getOne('Thread')) {
-            /** @var Tickets $Tickets */
-            if ($Tickets = $this->modx->getService('tickets')) {
+        /** @var TicketThread|null $thread */
+        $thread = $this->object->getOne('Thread');
+        if ($thread) {
+            /** @var Tickets|null $Tickets */
+            $Tickets = $this->modx->getService('tickets');
+            if ($Tickets) {
                 $Tickets->config = $thread->get('properties');
                 $Tickets->sendCommentMails($this->object->toArray());
             }
@@ -89,9 +92,10 @@ class Publish extends \MODX\Revolution\Processors\Model\UpdateProcessor
      */
     public function logManagerAction($action = '')
     {
-        $this->modx->logManagerAction($this->objectType . '_publish', $this->classKey,
-            $this->object->get($this->primaryKeyField));
+        $this->modx->logManagerAction(
+            $this->objectType . '_publish',
+            $this->classKey,
+            $this->object->get($this->primaryKeyField)
+        );
     }
-
 }
-

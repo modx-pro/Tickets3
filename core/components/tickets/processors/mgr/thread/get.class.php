@@ -57,4 +57,3 @@ class Get extends \MODX\Revolution\Processors\Model\GetProcessor
         return $this->success('', $thread);
     }
 }
-

@@ -1,26 +1,26 @@
 <?php
+
 namespace tickets\Model\mysql;
 
 use xPDO\xPDO;
 
 class TicketsSection extends \tickets\Model\TicketsSection
 {
-
     public static $metaMap = array (
         'package' => 'tickets\\Model',
         'version' => '3.0',
         'extends' => 'MODX\\Revolution\\modResource',
-        'tableMeta' => 
+        'tableMeta' =>
         array (
             'engine' => 'InnoDB',
         ),
-        'fields' => 
+        'fields' =>
         array (
             'class_key' => 'tickets\\Model\\TicketsSection',
         ),
-        'fieldMeta' => 
+        'fieldMeta' =>
         array (
-            'class_key' => 
+            'class_key' =>
             array (
                 'dbtype' => 'varchar',
                 'precision' => '100',
@@ -29,9 +29,9 @@ class TicketsSection extends \tickets\Model\TicketsSection
                 'default' => 'tickets\\Model\\TicketsSection',
             ),
         ),
-        'composites' => 
+        'composites' =>
         array (
-            'Tickets' => 
+            'Tickets' =>
             array (
                 'class' => 'tickets\\Model\\Ticket',
                 'local' => 'id',
@@ -39,7 +39,7 @@ class TicketsSection extends \tickets\Model\TicketsSection
                 'cardinality' => 'many',
                 'owner' => 'local',
             ),
-            'Total' => 
+            'Total' =>
             array (
                 'class' => 'tickets\\Model\\TicketTotal',
                 'local' => 'id',
@@ -49,5 +49,4 @@ class TicketsSection extends \tickets\Model\TicketsSection
             ),
         ),
     );
-
 }

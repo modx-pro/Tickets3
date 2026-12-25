@@ -4,7 +4,7 @@ namespace Tickets\Processors\Web\Comment;
 
 class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
 {
-    /** @var TicketComment $object */
+    /** @var \tickets\Model\TicketComment $object */
     public $object;
     public $objectType = 'TicketComment';
     public $classKey = 'tickets\Model\TicketComment';
@@ -85,8 +85,11 @@ class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
         $time = time() - strtotime($this->object->get('createdon'));
         $ip = $this->modx->request->getClientIp();
 
-        if (!$this->modx->getCount('tickets\Model\TicketThread',
-            array('name' => $this->getProperty('thread'), 'deleted' => 0, 'closed' => 0))
+        if (
+            !$this->modx->getCount(
+                'tickets\Model\TicketThread',
+                array('name' => $this->getProperty('thread'), 'deleted' => 0, 'closed' => 0)
+            )
         ) {
             return $this->modx->lexicon('ticket_err_wrong_thread');
         }
@@ -123,7 +126,10 @@ class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
         }
 
         // Required fields from server-side config, never from the request
-        $requiredFields = array_map('trim', explode(',', (string)$this->ticketsConfigValue('requiredFields', 'name,email')));
+        $requiredFields = array_map('trim', explode(',', (string)$this->ticketsConfigValue(
+            'requiredFields',
+            'name,email'
+        )));
         foreach ($requiredFields as $field) {
             $value = $this->modx->stripTags(\Tickets\Tickets::trimScalar($this->getProperty($field)));
             if (empty($value)) {
@@ -195,15 +201,19 @@ class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
     public function beforeSave()
     {
         /** @var Tickets $Tickets */
-        $Tickets = $this->modx->getService('tickets', 'Tickets', $this->modx->getOption('tickets.core_path', null,
-            $this->modx->getOption('core_path') . 'components/tickets/') . 'model/tickets/'
-        );
+        $Tickets = $this->modx->getService('tickets', 'Tickets', $this->modx->getOption(
+            'tickets.core_path',
+            null,
+            $this->modx->getOption('core_path') . 'components/tickets/'
+        ) . 'model/tickets/');
         if (!($Tickets instanceof \Tickets\Tickets)) {
-            $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not load Tickets service in TicketCommentUpdateProcessor.');
+            $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not load Tickets service in '
+                . 'TicketCommentUpdateProcessor.');
             return $this->modx->lexicon('tickets_err_unknown');
         }
         if (!$this->modx->getObject('MODX\Revolution\modSnippet', array('name' => 'Jevix'))) {
-            $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not load Jevix snippet in TicketCommentUpdateProcessor.');
+            $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not load Jevix snippet in '
+                . 'TicketCommentUpdateProcessor.');
             return $this->modx->lexicon('err_no_jevix');
         }
 
@@ -260,6 +270,4 @@ class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
             array('raw', 'text')
         );
     }
-
 }
-

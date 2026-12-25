@@ -65,19 +65,23 @@ class Get extends \MODX\Revolution\Processors\Processor
     public function getComments()
     {
         $res = array();
-        $result = null;
         $q = $this->modx->newQuery('tickets\Model\TicketComment');
         // Web output must not leak raw text or personal fields
         // (email/ip) of comment authors.
         // Exclude mode (5th arg): select all comment fields except
         // raw/email/ip (see the leak note above).
-        $q->select($this->modx->getSelectColumns('tickets\Model\TicketComment', 'TicketComment', '', array('raw', 'email', 'ip'), true));
-        $q->select($this->modx->getSelectColumns('MODX\Revolution\modUserProfile', 'modUserProfile', '', array('id', 'email', 'sessionid'), true));
+        $q->select($this->modx->getSelectColumns('tickets\Model\TicketComment', 'TicketComment', '', array('raw',
+            'email', 'ip'), true));
+        $q->select($this->modx->getSelectColumns('MODX\Revolution\modUserProfile', 'modUserProfile', '', array('id',
+            'email', 'sessionid'), true));
         $q->select('`TicketThread`.`resource`');
         $q->select('`modUser`.`username`');
         $q->leftJoin('MODX\Revolution\modUser', 'modUser', '`TicketComment`.`createdby` = `modUser`.`id`');
-        $q->leftJoin('MODX\Revolution\modUserProfile', 'modUserProfile',
-            '`TicketComment`.`createdby` = `modUserProfile`.`internalKey`');
+        $q->leftJoin(
+            'MODX\Revolution\modUserProfile',
+            'modUserProfile',
+            '`TicketComment`.`createdby` = `modUserProfile`.`internalKey`'
+        );
         $q->leftJoin('tickets\Model\TicketThread', 'TicketThread', '`TicketThread`.`id` = `TicketComment`.`thread`');
         $q->where(array('thread' => $this->object->id, 'published' => 1, 'deleted' => 0));
         $q->sortby('TicketComment.id', 'ASC');
@@ -144,5 +148,4 @@ class Get extends \MODX\Revolution\Processors\Processor
     {
         return $this->languageTopics;
     }
-
 }

@@ -1,26 +1,26 @@
 <?php
+
 namespace tickets\Model\mysql;
 
 use xPDO\xPDO;
 
 class TicketAuthor extends \tickets\Model\TicketAuthor
 {
-
     public static $metaMap = array (
         'package' => 'tickets\\Model',
         'version' => '3.0',
         'table' => 'tickets_authors',
         'extends' => 'xPDO\\Om\\xPDOObject',
-        'tableMeta' => 
+        'tableMeta' =>
         array (
             'engine' => 'InnoDB',
         ),
-        'fields' => 
+        'fields' =>
         array (
-            'id' => NULL,
+            'id' => null,
             'rating' => '0',
-            'createdon' => NULL,
-            'visitedon' => NULL,
+            'createdon' => null,
+            'visitedon' => null,
             'tickets' => 0,
             'comments' => 0,
             'views' => 0,
@@ -32,11 +32,11 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
             'votes_tickets_down' => 0,
             'votes_comments_up' => 0,
             'votes_comments_down' => 0,
-            'properties' => NULL,
+            'properties' => null,
         ),
-        'fieldMeta' => 
+        'fieldMeta' =>
         array (
-            'id' => 
+            'id' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -45,7 +45,7 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                 'null' => false,
                 'index' => 'pk',
             ),
-            'rating' => 
+            'rating' =>
             array (
                 'dbtype' => 'decimal',
                 'precision' => '12,2',
@@ -53,19 +53,19 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                 'null' => true,
                 'default' => '0',
             ),
-            'createdon' => 
+            'createdon' =>
             array (
                 'dbtype' => 'datetime',
                 'phptype' => 'datetime',
                 'null' => true,
             ),
-            'visitedon' => 
+            'visitedon' =>
             array (
                 'dbtype' => 'datetime',
                 'phptype' => 'datetime',
                 'null' => true,
             ),
-            'tickets' => 
+            'tickets' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -74,7 +74,7 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                 'null' => true,
                 'default' => 0,
             ),
-            'comments' => 
+            'comments' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -83,7 +83,7 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                 'null' => true,
                 'default' => 0,
             ),
-            'views' => 
+            'views' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -92,7 +92,7 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                 'null' => true,
                 'default' => 0,
             ),
-            'votes_tickets' => 
+            'votes_tickets' =>
             array (
                 'dbtype' => 'decimal',
                 'precision' => '12,2',
@@ -100,7 +100,7 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                 'null' => true,
                 'default' => '0',
             ),
-            'votes_comments' => 
+            'votes_comments' =>
             array (
                 'dbtype' => 'decimal',
                 'precision' => '12,2',
@@ -108,7 +108,7 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                 'null' => true,
                 'default' => '0',
             ),
-            'stars_tickets' => 
+            'stars_tickets' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -117,7 +117,7 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                 'null' => true,
                 'default' => 0,
             ),
-            'stars_comments' => 
+            'stars_comments' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -126,7 +126,7 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                 'null' => true,
                 'default' => 0,
             ),
-            'votes_tickets_up' => 
+            'votes_tickets_up' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -135,7 +135,7 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                 'null' => true,
                 'default' => 0,
             ),
-            'votes_tickets_down' => 
+            'votes_tickets_down' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -144,7 +144,7 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                 'null' => true,
                 'default' => 0,
             ),
-            'votes_comments_up' => 
+            'votes_comments_up' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -153,7 +153,7 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                 'null' => true,
                 'default' => 0,
             ),
-            'votes_comments_down' => 
+            'votes_comments_down' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -162,24 +162,24 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                 'null' => true,
                 'default' => 0,
             ),
-            'properties' => 
+            'properties' =>
             array (
                 'dbtype' => 'text',
                 'phptype' => 'json',
                 'null' => true,
             ),
         ),
-        'indexes' => 
+        'indexes' =>
         array (
-            'PRIMARY' => 
+            'PRIMARY' =>
             array (
                 'alias' => 'PRIMARY',
                 'primary' => true,
                 'unique' => true,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'id' => 
+                    'id' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -187,15 +187,15 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                     ),
                 ),
             ),
-            'rating' => 
+            'rating' =>
             array (
                 'alias' => 'rating',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'rating' => 
+                    'rating' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -203,15 +203,15 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                     ),
                 ),
             ),
-            'createdon' => 
+            'createdon' =>
             array (
                 'alias' => 'createdon',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'createdon' => 
+                    'createdon' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -219,15 +219,15 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                     ),
                 ),
             ),
-            'visitedon' => 
+            'visitedon' =>
             array (
                 'alias' => 'visitedon',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'visitedon' => 
+                    'visitedon' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -235,15 +235,15 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                     ),
                 ),
             ),
-            'tickets' => 
+            'tickets' =>
             array (
                 'alias' => 'tickets',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'tickets' => 
+                    'tickets' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -251,15 +251,15 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                     ),
                 ),
             ),
-            'comments' => 
+            'comments' =>
             array (
                 'alias' => 'comments',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'comments' => 
+                    'comments' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -267,15 +267,15 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                     ),
                 ),
             ),
-            'views' => 
+            'views' =>
             array (
                 'alias' => 'views',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'views' => 
+                    'views' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -283,15 +283,15 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                     ),
                 ),
             ),
-            'votes' => 
+            'votes' =>
             array (
                 'alias' => 'stars_comments',
                 'primary' => false,
                 'unique' => false,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'stars_comments' => 
+                    'stars_comments' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -300,9 +300,9 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                 ),
             ),
         ),
-        'composites' => 
+        'composites' =>
         array (
-            'Actions' => 
+            'Actions' =>
             array (
                 'class' => 'tickets\\Model\\TicketAuthorAction',
                 'local' => 'id',
@@ -311,9 +311,9 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                 'owner' => 'local',
             ),
         ),
-        'aggregates' => 
+        'aggregates' =>
         array (
-            'User' => 
+            'User' =>
             array (
                 'class' => 'MODX\\Revolution\\modUser',
                 'local' => 'id',
@@ -321,7 +321,7 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
                 'cardinality' => 'one',
                 'owner' => 'foreign',
             ),
-            'UserProfile' => 
+            'UserProfile' =>
             array (
                 'class' => 'MODX\\Revolution\\modUserProfile',
                 'local' => 'id',
@@ -331,5 +331,4 @@ class TicketAuthor extends \tickets\Model\TicketAuthor
             ),
         ),
     );
-
 }

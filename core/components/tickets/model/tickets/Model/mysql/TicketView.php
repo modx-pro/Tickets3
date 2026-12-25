@@ -1,30 +1,30 @@
 <?php
+
 namespace tickets\Model\mysql;
 
 use xPDO\xPDO;
 
 class TicketView extends \tickets\Model\TicketView
 {
-
     public static $metaMap = array (
         'package' => 'tickets\\Model',
         'version' => '3.0',
         'table' => 'tickets_views',
         'extends' => 'xPDO\\Om\\xPDOObject',
-        'tableMeta' => 
+        'tableMeta' =>
         array (
             'engine' => 'InnoDB',
         ),
-        'fields' => 
+        'fields' =>
         array (
             'parent' => 0,
             'uid' => 0,
             'guest_key' => '',
-            'timestamp' => NULL,
+            'timestamp' => null,
         ),
-        'fieldMeta' => 
+        'fieldMeta' =>
         array (
-            'parent' => 
+            'parent' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -34,7 +34,7 @@ class TicketView extends \tickets\Model\TicketView
                 'default' => 0,
                 'index' => 'pk',
             ),
-            'uid' => 
+            'uid' =>
             array (
                 'dbtype' => 'int',
                 'precision' => '10',
@@ -44,7 +44,7 @@ class TicketView extends \tickets\Model\TicketView
                 'default' => 0,
                 'index' => 'pk',
             ),
-            'guest_key' => 
+            'guest_key' =>
             array (
                 'dbtype' => 'char',
                 'precision' => '32',
@@ -53,36 +53,36 @@ class TicketView extends \tickets\Model\TicketView
                 'default' => '',
                 'index' => 'pk',
             ),
-            'timestamp' => 
+            'timestamp' =>
             array (
                 'dbtype' => 'datetime',
                 'phptype' => 'datetime',
                 'null' => false,
             ),
         ),
-        'indexes' => 
+        'indexes' =>
         array (
-            'PRIMARY' => 
+            'PRIMARY' =>
             array (
                 'alias' => 'PRIMARY',
                 'primary' => true,
                 'unique' => true,
                 'type' => 'BTREE',
-                'columns' => 
+                'columns' =>
                 array (
-                    'parent' => 
+                    'parent' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'uid' => 
+                    'uid' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
                         'null' => false,
                     ),
-                    'guest_key' => 
+                    'guest_key' =>
                     array (
                         'length' => '',
                         'collation' => 'A',
@@ -91,9 +91,9 @@ class TicketView extends \tickets\Model\TicketView
                 ),
             ),
         ),
-        'aggregates' => 
+        'aggregates' =>
         array (
-            'Ticket' => 
+            'Ticket' =>
             array (
                 'class' => 'tickets\\Model\\Ticket',
                 'local' => 'parent',
@@ -103,5 +103,4 @@ class TicketView extends \tickets\Model\TicketView
             ),
         ),
     );
-
 }

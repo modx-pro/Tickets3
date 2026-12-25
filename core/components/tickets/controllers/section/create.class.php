@@ -75,5 +75,4 @@ class TicketsSectionCreateManagerController extends ResourceCreateManagerControl
         // load RTE
         $this->loadRichTextEditor();
     }
-
 }

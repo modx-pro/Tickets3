@@ -33,7 +33,12 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
             $c->sortby($sortby, $sortdir);
         }
 
-        if (!empty($_REQUEST['tid']) && $tmp = $this->modx->getObject('tickets\\Model\\Ticket', (int)$_REQUEST['tid'])) {
+        if (
+            !empty($_REQUEST['tid']) && $tmp = $this->modx->getObject(
+                'tickets\\Model\\Ticket',
+                (int)$_REQUEST['tid']
+            )
+        ) {
             $this->current_category = $tmp->get('parent');
         }
 
@@ -46,9 +51,9 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
                     continue;
                 }
                 if ($v < 0) {
-                    $parents_out[] = abs($v);
+                    $parents_out[] = abs((int) $v);
                 } else {
-                    $parents_in[] = abs($v);
+                    $parents_in[] = abs((int) $v);
                 }
             }
             if (!empty($parents_in)) {
@@ -77,9 +82,9 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
                     continue;
                 }
                 if ($r < 0) {
-                    $resources_out[] = abs($r);
+                    $resources_out[] = abs((int) $r);
                 } else {
-                    $resources_in[] = abs($r);
+                    $resources_in[] = abs((int) $r);
                 }
             }
 
@@ -94,7 +99,10 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
             }
         }
         if ($exclude = $this->getProperty('exclude')) {
-            $exclude = array_unique(array_filter(array_map('abs', array_map('intval', array_map('trim', explode(',', $exclude))))));
+            $exclude = array_unique(array_filter(array_map('abs', array_map('intval', array_map('trim', explode(
+                ',',
+                $exclude
+            ))))));
             if (!empty($this->current_category)) {
                 $exclude = array_diff($exclude, array((int)$this->current_category));
             }
@@ -129,7 +137,7 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
             }
 
             $objectArray = $this->prepareRow($object);
-            if (!empty($objectArray) && is_array($objectArray)) {
+            if (!empty($objectArray)) {
                 $list[] = $objectArray;
                 $this->currentIndex++;
             }
@@ -149,6 +157,4 @@ class GetList extends \MODX\Revolution\Processors\Model\GetListProcessor
     {
         return $object->toArray();
     }
-
 }
-

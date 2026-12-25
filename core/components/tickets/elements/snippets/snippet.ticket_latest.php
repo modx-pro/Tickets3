@@ -1,5 +1,7 @@
 <?php
 
+/** @var \MODX\Revolution\modX $modx */
+
 /** @var array $scriptProperties */
 $ticketsCorePath = $modx->getOption(
     'tickets.core_path',
@@ -11,15 +13,18 @@ require_once $ticketsCorePath . 'model/tickets/ticketlatestqueries.inc.php';
 // Versioned keys: any &cacheKey value is invalidated by bumping
 // the version counter (see Tickets::bumpLatestCacheVersion, #254).
 $latestCacheVersion = (int)$modx->cacheManager->get('tickets/latest.version');
-if (!empty($cacheKey) && $output = $modx->cacheManager->get('tickets/latest.' . $cacheKey . '.v' . $latestCacheVersion)) {
+if (
+    !empty($cacheKey) && $output = $modx->cacheManager->get('tickets/latest.' . $cacheKey . '.v'
+    . $latestCacheVersion)
+) {
     return $output;
 }
 
-/** @var Tickets $Tickets */
+/** @var \Tickets\Tickets $Tickets */
 $Tickets = new \Tickets\Tickets($modx, $scriptProperties);
 $Tickets->initialize($modx->context->key, $scriptProperties);
 
-/** @var pdoFetch $pdoFetch */
+/** @var \ModxPro\PdoTools\Fetch|null $pdoFetch */
 $pdoFetch = $modx->getService('pdoFetch');
 // Fenom-first pipeline (pdoTools3): converted {$field} tags render
 // via Fenom; remaining MODX tags resolve via fastProcess.
@@ -31,7 +36,10 @@ if (empty($action)) {
     $action = 'comments';
 }
 $action = strtolower($action);
-if ($action == 'tickets' && ($scriptProperties['tpl'] ?? 'tpl.Tickets.comment.latest') == 'tpl.Tickets.comment.latest') {
+if (
+    $action == 'tickets' && ($scriptProperties['tpl']
+    ?? 'tpl.Tickets.comment.latest') == 'tpl.Tickets.comment.latest'
+) {
     $scriptProperties['tpl'] = 'tpl.Tickets.ticket.latest';
 }
 $where = $action == 'tickets'
@@ -84,7 +92,7 @@ if (!empty($resources)) {
             continue;
         }
         if ($v < 0) {
-            $out[] = abs($v);
+            $out[] = abs((int) $v);
         } else {
             $in[] = $v;
         }
@@ -108,9 +116,7 @@ if (!empty($resources)) {
                 $parents = array_merge($parents, $modx->getChildIds($v, $depth));
             }
         }
-        if (!empty($parents)) {
-            $where['Ticket.parent:IN'] = $parents;
-        }
+        $where['Ticket.parent:IN'] = $parents;
     }
 }
 
@@ -177,21 +183,35 @@ if ($action == 'comments') {
             'class' => 'tickets\Model\TicketThread',
             // Canonical thread only: keeps the join many-to-one so
             // no GROUP BY is needed (MySQL 8 ONLY_FULL_GROUP_BY, #263).
-            'on' => '`Thread`.`resource` = `Ticket`.`id` AND `Thread`.`name` = CONCAT(\'resource-\', `Ticket`.`id`) AND `Thread`.`deleted` = 0',
+            'on' => '`Thread`.`resource` = `Ticket`.`id` AND `Thread`.`name` = CONCAT(\'resource-\', `Ticket`.`id`) '
+                . 'AND `Thread`.`deleted` = 0',
         ),
         'Section' => array('class' => 'tickets\Model\TicketsSection', 'on' => '`Section`.`id` = `Ticket`.`parent`'),
         'User' => array('class' => 'MODX\Revolution\modUser', 'on' => '`User`.`id` = `Ticket`.`createdby`'),
-        'Profile' => array('class' => 'MODX\Revolution\modUserProfile', 'on' => '`Profile`.`internalKey` = `Ticket`.`createdby`'),
+        'Profile' => array('class' => 'MODX\Revolution\modUserProfile', 'on' => '`Profile`.`internalKey` = '
+            . '`Ticket`.`createdby`'),
     );
     $select = array(
         'Ticket' => !empty($includeContent)
             ? $modx->getSelectColumns('tickets\Model\Ticket', 'Ticket')
             : $modx->getSelectColumns('tickets\Model\Ticket', 'Ticket', '', array('content'), true),
         'Thread' => '`Thread`.`id` as `thread`, `Thread`.`comments`',
-        'Section' => $modx->getSelectColumns('tickets\Model\TicketsSection', 'Section', 'section.', array('content'), true),
+        'Section' => $modx->getSelectColumns(
+            'tickets\Model\TicketsSection',
+            'Section',
+            'section.',
+            array('content'),
+            true
+        ),
         'User' => $modx->getSelectColumns('MODX\Revolution\modUser', 'User', '', array('username')),
         // sessionid excluded: pdoTools3 rejects sensitive user columns.
-        'Profile' => $modx->getSelectColumns('MODX\Revolution\modUserProfile', 'Profile', '', array('id', 'sessionid'), true),
+        'Profile' => $modx->getSelectColumns(
+            'MODX\Revolution\modUserProfile',
+            'Profile',
+            '',
+            array('id', 'sessionid'),
+            true
+        ),
     );
     // No GROUP BY: every join is many-to-one (#263).
     $groupby = '';
@@ -295,7 +315,7 @@ if (!empty($cacheKey)) {
 }
 
 if ($modx->user->hasSessionContext('mgr') && !empty($showLog)) {
-    $output .= '<pre class="TicketLatestLog">' . print_r($pdoFetch->getTime(), 1) . '</pre>';
+    $output .= '<pre class="TicketLatestLog">' . print_r($pdoFetch->getTime(), true) . '</pre>';
 }
 
 if (!empty($toPlaceholder)) {
