@@ -107,6 +107,8 @@ $_lang['tickets_prop_enableCaptcha'] = 'Enable protection against spam for unaut
 $_lang['tickets_prop_minCaptcha'] = 'Minimum number used to generate the captcha.';
 $_lang['tickets_prop_maxCaptcha'] = 'Maximum number used to generate the captcha.';
 
+$_lang['tickets_prop_instance'] = 'Optional suffix for form ids when the snippet is called more than once. '
+    . 'Empty keeps the first call on the legacy ids and numbers later calls.';
 $_lang['tickets_prop_allowFiles'] = 'Allow user to upload files to the server.';
 $_lang['tickets_prop_source'] = 'Media source id for uploads. Defaults to the "tickets.source_default" system setting.';
 $_lang['tickets_prop_tplFiles'] = 'Container to display the uploader and the list of already uploaded files.';

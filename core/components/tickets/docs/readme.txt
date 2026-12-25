@@ -11,6 +11,15 @@ Blogging and comments system for MODX Revolution 3: ticket sections,
 front-end ticket forms, threaded or flat comments, voting, favorites,
 author subscriptions, file uploads and author ratings.
 
+Several TicketForm or TicketComments calls on one page keep unique form ids.
+The first call keeps ticket-editor and comment-editor. Later calls add -2, -3,
+or the &instance suffix. Site scripts bound to those legacy ids still match
+the first form. Update customized form chunks to pass {$id_suffix} into ids.
+Upload wrappers use data-upload-* inside the form and no longer expose ticket-files-* ids.
+MODX copies one snippet result into every identical tag, so a second call on
+the same page must differ by at least one property, for example &instance=`2`.
+Pending uploads stay with the form that uploaded them.
+
 Documentation: https://docs.modx.pro/components/tickets/
 Package:       https://modstore.pro/packages/users/tickets
 Repository:    https://github.com/modx-pro/Tickets3

@@ -47,10 +47,10 @@ Tickets.forms = {
                 Tickets.findAll(thread_id + ' [data-upload-list] [data-file-id]').forEach(function (element) {
                     element.remove();
                 });
-                if (Tickets.Uploader && Tickets.Uploader.destroy) {
-                    Tickets.Uploader.destroy();
+                if (Tickets.StopPlupload) {
+                    Tickets.StopPlupload(form);
                 }
-                Tickets.StartPlupload();
+                Tickets.StartPlupload(0, form);
             }
 
             const reply = document.querySelector(thread_id + ' #comment-' + comment_id + ' [data-comment-actions]');
@@ -126,10 +126,10 @@ Tickets.forms = {
                 Tickets.findAll(thread_id + ' [data-upload-list] [data-file-id]').forEach(function (element) {
                     element.remove();
                 });
-                if (Tickets.Uploader && Tickets.Uploader.destroy) {
-                    Tickets.Uploader.destroy();
+                if (Tickets.StopPlupload) {
+                    Tickets.StopPlupload(form);
                 }
-                Tickets.StartPlupload();
+                Tickets.StartPlupload(0, form);
             }
             const formPlaceholder = document.querySelector(thread_id + ' [data-comment-form-placeholder]');
             if (formPlaceholder && formPlaceholder.parentNode) {
@@ -189,10 +189,10 @@ Tickets.forms = {
                         if (filesBox && response.data.files) {
                             filesBox.innerHTML = response.data.files;
                         }
-                        if (Tickets.Uploader && Tickets.Uploader.destroy) {
-                            Tickets.Uploader.destroy();
+                        if (Tickets.StopPlupload) {
+                            Tickets.StopPlupload(form);
                         }
-                        Tickets.StartPlupload(comment_id);
+                        Tickets.StartPlupload(comment_id, form);
                     }
 
                     const reply = document.querySelector(thread_id + ' #comment-' + comment_id + ' [data-comment-actions]');

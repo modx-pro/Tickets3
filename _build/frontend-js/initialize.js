@@ -146,7 +146,9 @@ Tickets.initialize = function () {
 
         const initDomReady = function () {
             if (TicketsConfig.enable_editor == true) {
-                initEditor(document.querySelector('[data-ticket-editor]'), TicketsConfig.editor && TicketsConfig.editor.ticket);
+                Tickets.findAll('[data-ticket-editor]').forEach(function (textarea) {
+                    initEditor(textarea, TicketsConfig.editor && TicketsConfig.editor.ticket);
+                });
                 Tickets.findAll('[data-thread]').forEach(function (thread) {
                     const textarea = thread.querySelector('[data-comment-form] textarea');
                     if (textarea) {
@@ -175,10 +177,11 @@ Tickets.initialize = function () {
                 }
             }
 
-            const ticketForm = document.querySelector('[data-ticket-form]');
-            if (ticketForm && ticketForm.dataset.mode === 'create') {
-                Tickets.autosave.init(ticketForm);
-            }
+            Tickets.findAll('[data-ticket-form]').forEach(function (ticketForm) {
+                if (ticketForm.dataset.mode === 'create') {
+                    Tickets.autosave.init(ticketForm);
+                }
+            });
 
             // Auto hide new comment button
             Tickets.findAll('[data-thread]').forEach(function (thread) {

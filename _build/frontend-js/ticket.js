@@ -11,7 +11,7 @@ Tickets.ticket = {
                 return true;
             }, function (response) {
                 Tickets._trigger('tickets_ticket_preview', [response]);
-                const element = document.querySelector('[data-preview-placeholder="ticket"]');
+                const element = form.querySelector('[data-preview-placeholder="ticket"]');
                 if (element) {
                     if (response.success) {
                         element.innerHTML = response.data.preview;
@@ -87,11 +87,9 @@ Tickets.ticket = {
                 return true;
             }, function (response) {
                 Tickets._trigger('tickets_ticket_save', [response]);
-                const createForm = document.querySelector('[data-ticket-form]');
-
                 if (response.success) {
-                    if (createForm && createForm.dataset.mode === 'create') {
-                        Tickets.autosave.release(createForm);
+                    if (form.dataset.mode === 'create') {
+                        Tickets.autosave.release(form);
                     }
                     if (response.message) {
                         Tickets.Message.success(response.message);
@@ -99,7 +97,7 @@ Tickets.ticket = {
                     if (action == 'ticket/save') {
                         setButtonsDisabled(false);
                         if (response.data && response.data['content']) {
-                            const editor = document.querySelector('[data-ticket-editor]');
+                            const editor = form.querySelector('[data-ticket-editor]');
                             if (editor) {
                                 editor.value = response.data['content'];
                             }
@@ -122,7 +120,7 @@ Tickets.ticket = {
                             const input = form.querySelector('[name="' + field.field + '"]');
                             let elem = input ? input.parentElement.querySelector('[data-error]') : null;
                             if (!elem) {
-                                elem = document.getElementById(field.field + '-error');
+                                elem = form.querySelector('#' + field.field + '-error');
                             }
                             if (elem) {
                                 elem.textContent = field.message;

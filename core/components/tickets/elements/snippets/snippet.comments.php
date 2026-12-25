@@ -314,13 +314,22 @@ if (!empty($rows) && is_array($rows)) {
     $output = implode($outputSeparator, $output);
 }
 
+$idSuffix = $Tickets->formInstanceSuffix('comment', $modx->getOption('instance', $scriptProperties, ''));
+$Tickets->config['id_suffix'] = $idSuffix;
 $commentsThread = $pdoFetch->getChunk($tplComments, array(
     'total' => $commentTotal,
     'comments' => $output,
     'subscribed' => $thread->isSubscribed() ? 'checked' : '',
+    'id_suffix' => $idSuffix,
 ));
 
-$pls = array('thread' => $scriptProperties['thread'], 'files' => '', 'captcha' => '', 'captcha_field' => '');
+$pls = array(
+    'thread' => $scriptProperties['thread'],
+    'files' => '',
+    'captcha' => '',
+    'captcha_field' => '',
+    'id_suffix' => $idSuffix,
+);
 
 if (!empty($allowFiles)) {
     if ($Tickets->authenticated) {
@@ -331,8 +340,6 @@ if (!empty($allowFiles)) {
                 $modx->getOption('default_media_source')
             );
         }
-
-        $pls['files'] = $Tickets->getFileComment();
 
         /** @var modMediaSource|null $source */
         $source = $modx->getObject('MODX\Revolution\Sources\modMediaSource', array('id' => $source));
@@ -371,6 +378,10 @@ if (!empty($allowFiles)) {
 
 $key = \Tickets\Tickets::storeFormConfig($Tickets->config);
 $pls['formkey'] = $key;
+if (!empty($allowFiles) && $Tickets->authenticated) {
+    $Tickets->config['pending_form_key'] = $key;
+    $pls['files'] = $Tickets->getFileComment();
+}
 
 if (!$Tickets->authenticated && empty($allowGuest)) {
     $form = $pdoFetch->getChunk($tplLoginToComment);
@@ -384,9 +395,9 @@ if (!$Tickets->authenticated && empty($allowGuest)) {
         // <!--tickets_captcha--> nested chunk is not expanded by
         // the Fenom pipeline).
         $pls['captcha_field'] = '<div class="comment-form__field form-group">'
-            . '<label class="comment-form__label" for="comment-captcha" data-captcha-label>'
+            . '<label class="comment-form__label" for="comment-captcha' . $idSuffix . '" data-captcha-label>'
             . htmlspecialchars($pls['captcha'], ENT_QUOTES, 'UTF-8') . '</label>'
-            . '<input type="text" name="captcha" value="" id="comment-captcha" class="form-control '
+            . '<input type="text" name="captcha" value="" id="comment-captcha' . $idSuffix . '" class="form-control '
                 . 'comment-form__input"/>'
             . '<span class="comment-form__error error" data-error></span></div>';
     }
@@ -398,7 +409,7 @@ if (!$Tickets->authenticated && empty($allowGuest)) {
 $commentForm = $thread->get('closed')
     ? $modx->lexicon('ticket_thread_err_closed')
     : $form;
-$threadAttr = htmlspecialchars($pls['thread'], ENT_QUOTES, 'UTF-8');
+$threadAttr = htmlspecialchars($pls['thread'] . $idSuffix, ENT_QUOTES, 'UTF-8');
 $output = !empty($formBefore)
     ? '<div class="thread" data-thread id="' . $threadAttr . '">' . $commentForm . $commentsThread . '</div>'
     : '<div class="thread" data-thread id="' . $threadAttr . '">' . $commentsThread . $commentForm . '</div>';

@@ -3,7 +3,7 @@
 </h4>
 
 <div class="comment-form__placeholder" data-comment-form-placeholder>
-    <form id="comment-form" class="comment-form well" data-comment-form action="" method="post">
+    <form id="comment-form{$id_suffix}" class="comment-form well" data-comment-form action="" method="post">
         <div class="comment-form__preview" data-preview-placeholder="comment" style="display:none;"></div>
         <input type="hidden" name="thread" value="{$thread}"/>
         <input type="hidden" name="parent" value="0"/>
@@ -11,21 +11,21 @@
         <input type="hidden" name="form_key" value="{$formkey}">
 
         <div class="comment-form__field form-group">
-            <label class="comment-form__label" for="comment-name">[[%ticket_comment_name]]</label>
-            <input type="text" name="name" value="{$name|escape}" id="comment-name" class="form-control comment-form__input"/>
+            <label class="comment-form__label" for="comment-name{$id_suffix}">[[%ticket_comment_name]]</label>
+            <input type="text" name="name" value="{$name|escape}" id="comment-name{$id_suffix}" class="form-control comment-form__input"/>
             <span class="comment-form__error error" data-error></span>
         </div>
 
         <div class="comment-form__field form-group">
-            <label class="comment-form__label" for="comment-email">[[%ticket_comment_email]]</label>
-            <input type="text" name="email" value="{$email}" id="comment-email" class="form-control comment-form__input"/>
+            <label class="comment-form__label" for="comment-email{$id_suffix}">[[%ticket_comment_email]]</label>
+            <input type="text" name="email" value="{$email}" id="comment-email{$id_suffix}" class="form-control comment-form__input"/>
             <span class="comment-form__error error" data-error></span>
         </div>
 
         <div class="comment-form__field form-group">
-            <label class="comment-form__label" for="comment-editor">[[%ticket_comment_text]]</label>
-            <textarea name="text" id="comment-editor" data-comment-editor cols="30" rows="10" class="form-control comment-form__input comment-form__editor"></textarea>
-            <span class="comment-form__error error" data-error id="text-error"></span>
+            <label class="comment-form__label" for="comment-editor{$id_suffix}">[[%ticket_comment_text]]</label>
+            <textarea name="text" id="comment-editor{$id_suffix}" data-comment-editor cols="30" rows="10" class="form-control comment-form__input comment-form__editor"></textarea>
+            <span class="comment-form__error error" data-error id="text-error{$id_suffix}"></span>
         </div>
 
         [[+allowFiles:is=`1`:then=`

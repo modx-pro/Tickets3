@@ -718,6 +718,58 @@ class Tickets
     }
 
     /**
+     * Id suffix for one form instance on the current page.
+     * Snippets construct Tickets per call, so counters stay static.
+     * The first automatic instance keeps legacy ids. Later instances
+     * get -2, -3. An explicit &instance= value always becomes a suffix
+     * and later automatic calls skip a suffix that is already used.
+     *
+     * @param string $kind ticket|comment
+     * @param string $requested Snippet &instance value
+     *
+     * @return string
+     */
+    public function formInstanceSuffix($kind, $requested = '')
+    {
+        static $counts = array();
+        static $used = array();
+        $requested = preg_replace('/[^A-Za-z0-9_-]/', '', (string)$requested);
+        if (!isset($used[$kind])) {
+            $used[$kind] = array();
+        }
+        if ($requested !== '') {
+            $suffix = '-' . $requested;
+            if (!empty($used[$kind][$suffix])) {
+                $n = 2;
+                while (!empty($used[$kind][$suffix . '-' . $n])) {
+                    $n++;
+                }
+                $suffix .= '-' . $n;
+            }
+            $used[$kind][$suffix] = true;
+
+            return $suffix;
+        }
+        if (!isset($counts[$kind])) {
+            $counts[$kind] = 0;
+        }
+        $counts[$kind]++;
+        if ($counts[$kind] === 1 && empty($used[$kind][''])) {
+            $used[$kind][''] = true;
+
+            return '';
+        }
+        $n = max(2, $counts[$kind]);
+        while (!empty($used[$kind]['-' . $n])) {
+            $n++;
+        }
+        $counts[$kind] = $n;
+        $used[$kind]['-' . $n] = true;
+
+        return '-' . $n;
+    }
+
+    /**
      * Inline SVG for default frontend chrome. Custom chunks that still
      * use glyphicon keep working when the host theme ships Bootstrap.
      *

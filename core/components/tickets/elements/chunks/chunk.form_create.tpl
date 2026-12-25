@@ -1,25 +1,25 @@
-<form class="ticket-form ticket-form--create well" data-ticket-form data-mode="create" method="post" action="" id="ticketForm">
-    <div class="ticket-form__preview" data-preview-placeholder="ticket" id="ticket-preview-placeholder" style="display:none;"></div>
+<form class="ticket-form ticket-form--create well" data-ticket-form data-mode="create" method="post" action="" id="ticketForm{$id_suffix}">
+    <div class="ticket-form__preview" data-preview-placeholder="ticket" id="ticket-preview-placeholder{$id_suffix}" style="display:none;"></div>
 
     <input type="hidden" name="tid" value="0"/>
 
     <div class="ticket-form__field form-group">
-        <label class="ticket-form__label" for="ticket-sections">[[%tickets_section]]</label>
-        <select name="parent" class="form-control ticket-form__input" data-ticket-sections id="ticket-sections">{$sections}</select>
+        <label class="ticket-form__label" for="ticket-sections{$id_suffix}">[[%tickets_section]]</label>
+        <select name="parent" class="form-control ticket-form__input" data-ticket-sections id="ticket-sections{$id_suffix}">{$sections}</select>
         <span class="ticket-form__error error" data-error></span>
     </div>
 
     <div class="ticket-form__field form-group">
-        <label class="ticket-form__label" for="ticket-pagetitle">[[%ticket_pagetitle]]</label>
+        <label class="ticket-form__label" for="ticket-pagetitle{$id_suffix}">[[%ticket_pagetitle]]</label>
         <input type="text" class="form-control ticket-form__input" placeholder="[[%ticket_pagetitle]]" name="pagetitle" value=""
-               maxlength="50" id="ticket-pagetitle"/>
+               maxlength="50" id="ticket-pagetitle{$id_suffix}"/>
         <span class="ticket-form__error error" data-error></span>
     </div>
 
     <div class="ticket-form__field form-group">
-        <textarea class="form-control ticket-form__input ticket-form__editor" data-ticket-editor placeholder="[[%ticket_content]]" name="content" id="ticket-editor"
+        <textarea class="form-control ticket-form__input ticket-form__editor" data-ticket-editor placeholder="[[%ticket_content]]" name="content" id="ticket-editor{$id_suffix}"
                   rows="10"></textarea>
-        <span class="ticket-form__error error" data-error id="content-error"></span>
+        <span class="ticket-form__error error" data-error id="content-error{$id_suffix}"></span>
     </div>
 
     <div class="ticket-form__files">
