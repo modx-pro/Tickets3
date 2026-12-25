@@ -26,7 +26,7 @@ class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
         if (!$this->getProperty('email')) {
             $this->unsetProperty('email');
         }
-        if (!trim($this->getProperty('text'))) {
+        if (!\Tickets\Tickets::trimScalar($this->getProperty('text'))) {
             return $this->modx->lexicon('ticket_err_empty');
         }
 

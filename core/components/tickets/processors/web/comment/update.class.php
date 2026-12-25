@@ -125,7 +125,7 @@ class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
         // Required fields from server-side config, never from the request
         $requiredFields = array_map('trim', explode(',', (string)$this->ticketsConfigValue('requiredFields', 'name,email')));
         foreach ($requiredFields as $field) {
-            $value = $this->modx->stripTags(trim($this->getProperty($field)));
+            $value = $this->modx->stripTags(\Tickets\Tickets::trimScalar($this->getProperty($field)));
             if (empty($value)) {
                 $value = $this->object->get($field);
             }
@@ -141,12 +141,12 @@ class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
         }
 
         // Email is validated unconditionally when present (see create).
-        $email = trim((string)$this->getProperty('email'));
+        $email = \Tickets\Tickets::trimScalar($this->getProperty('email'));
         if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             $this->setProperty('email', '');
             $this->addFieldError('email', $this->modx->lexicon('ticket_comment_err_email'));
         }
-        if (!$text = trim($this->getProperty('text'))) {
+        if (!$text = \Tickets\Tickets::trimScalar($this->getProperty('text'))) {
             return $this->modx->lexicon('ticket_comment_err_empty');
         }
         if (!$this->getProperty('email') && $this->modx->user->isAuthenticated($this->modx->context->key)) {

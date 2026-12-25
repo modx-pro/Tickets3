@@ -268,6 +268,11 @@ class modObjectCreateProcessor
         $this->fieldErrors[$field] = $message;
     }
 
+    public function hasErrors()
+    {
+        return !empty($this->fieldErrors);
+    }
+
     public function beforeSet()
     {
         return true;
@@ -371,6 +376,13 @@ class CommentTestObject
         return null;
     }
 
+    public function checkWebContent($content)
+    {
+        strip_tags($content);
+
+        return null;
+    }
+
     public function save()
     {
         $this->saveCalls++;
@@ -397,3 +409,6 @@ eval('namespace MODX\\Revolution\\Processors\\Model; class CreateProcessor exten
 eval('namespace MODX\\Revolution\\Processors; class ModelProcessor { public $modx; public $properties = array(); public $classKey = ""; public function __construct($modx = null, array $properties = array()) { $this->modx = $modx; $this->properties = $properties; } public function getProperty($key, $default = null) { return array_key_exists($key, $this->properties) ? $this->properties[$key] : $default; } public function setProperties(array $properties) { $this->properties = array_merge($this->properties, $properties); } public function initialize() { return true; } public function process() { return $this->failure(); } public function success($msg = "", $object = null) { return new ProcessorResponse($this->modx, array("success" => true, "message" => $msg, "object" => $object)); } public function failure($msg = "", $object = null) { return new ProcessorResponse($this->modx, array("success" => false, "message" => $msg, "object" => $object)); } }');
 
 eval('namespace MODX\\Revolution\\Sources; class modMediaSource { public $errors = array(); public function get($key) { return null; } public function set($key, $value) {} public function initialize() { return true; } public function getPropertyList() { return array(); } public function createContainer($path, $slash = "/") { return true; } public function getObjectUrl($path) { return $path; } public function removeObject($path) { return true; } public function uploadObjectsToContainer($path, array $objects) { return true; } } class modFileMediaSource extends modMediaSource { public function createObject($path, $name, $content) { return true; } }');
+
+class_alias('modObjectCreateProcessor', 'MODX\\Revolution\\Processors\\Resource\\Create');
+class_alias('modObjectUpdateProcessor', 'MODX\\Revolution\\Processors\\Resource\\Update');
