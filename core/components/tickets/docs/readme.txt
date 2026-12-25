@@ -19,6 +19,7 @@ Upload wrappers use data-upload-* inside the form and no longer expose ticket-fi
 MODX copies one snippet result into every identical tag, so a second call on
 the same page must differ by at least one property, for example &instance=`2`.
 Pending uploads stay with the form that uploaded them.
+File lists sort by TicketFile.rank so MySQL 8 does not drop the query on the reserved word RANK.
 
 Documentation: https://docs.modx.pro/components/tickets/
 Package:       https://modstore.pro/packages/users/tickets

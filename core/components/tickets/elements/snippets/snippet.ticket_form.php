@@ -128,7 +128,7 @@ if (!empty($allowFiles)) {
     } else {
         $q->andCondition(array('parent' => 0, 'createdby' => $modx->user->id), null, 1);
     }
-    $q->sortby('rank', 'ASC');
+    $q->sortby('TicketFile.rank', 'ASC');
     $q->sortby('createdon', 'ASC');
     $collection = $modx->getIterator('tickets\Model\TicketFile', $q);
     $files = '';

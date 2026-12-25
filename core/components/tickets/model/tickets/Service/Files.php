@@ -70,7 +70,7 @@ class Files
         } else {
             $q->andCondition(array('parent' => 0, 'createdby' => $this->tickets->modx->user->id), null, 1);
         }
-        $q->sortby('rank', 'ASC');
+        $q->sortby('TicketFile.rank', 'ASC');
         $q->sortby('createdon', 'ASC');
         $collection = $this->tickets->modx->getIterator('tickets\Model\TicketFile', $q);
         $files = '';
