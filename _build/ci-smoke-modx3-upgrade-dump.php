@@ -118,6 +118,11 @@ $ticket = $modx->getObject('tickets\Model\Ticket', array('class_key' => 'tickets
 if (!$ticket || $ticket->get('pagetitle') !== 'LegacyDumpTicket') {
     $fail('legacy ticket not visible after upgrade');
 }
+$legacyUri = (string)$ticket->get('uri');
+if ($legacyUri !== 'legacy-dump-section/9002-legacy-dump-ticket.html') {
+    $fail('legacy ticket uri was not rewritten: ' . $legacyUri);
+}
+echo "SMOKE3UD legacy ticket uri has numeric id\n";
 $section = $modx->getObject('tickets\Model\TicketsSection', array('class_key' => 'tickets\Model\TicketsSection',
     'id' => 9001));
 if (!$section) {

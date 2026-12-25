@@ -56,6 +56,44 @@ if ($transport->xpdo) {
                 }
                 $modx->log(modX::LOG_LEVEL_INFO, 'Migrated class values in ' . $tableSuffix);
             }
+
+            // Legacy Tickets 1.x stored the section URI template
+            // with a literal %id. New tickets replace it in
+            // Ticket::save() after insert. Existing rows keep the
+            // stored URI, so substitute the resource id here.
+            // Do not call setUri(): that rebuilds date tokens and
+            // the section path from the current template.
+            $ticketClasses = array(
+                $modx->quote('Ticket'),
+                $modx->quote('tickets\\Model\\Ticket'),
+            );
+            $uriStmt = $modx->query(
+                "SELECT id, uri FROM {$contentTable}"
+                . ' WHERE class_key IN (' . implode(', ', $ticketClasses) . ')'
+                . ' AND LOCATE(' . $modx->quote('%id') . ', uri) > 0'
+            );
+            if ($uriStmt === false) {
+                $modx->log(modX::LOG_LEVEL_ERROR, 'Could not read ticket URIs for %id replacement');
+                return false;
+            }
+            $rewritten = 0;
+            while ($row = $uriStmt->fetch(\PDO::FETCH_ASSOC)) {
+                $ticketId = (int)$row['id'];
+                $uri = str_replace('%id', (string)$ticketId, (string)$row['uri']);
+                $updated = $modx->query(
+                    "UPDATE {$contentTable} SET uri = " . $modx->quote($uri)
+                    . " WHERE id = {$ticketId}"
+                );
+                if ($updated === false) {
+                    $modx->log(
+                        modX::LOG_LEVEL_ERROR,
+                        'Could not replace %id in URI of ticket ' . $ticketId
+                    );
+                    return false;
+                }
+                $rewritten++;
+            }
+            $modx->log(modX::LOG_LEVEL_INFO, 'Replaced %id in ' . $rewritten . ' ticket URIs');
             break;
 
         case xPDOTransport::ACTION_UNINSTALL:
