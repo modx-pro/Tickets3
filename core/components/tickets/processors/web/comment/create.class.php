@@ -105,7 +105,7 @@ class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
         // Required fields from server-side config, never from the request
         $requiredFields = array_map('trim', explode(',', (string)$this->ticketsConfigValue('requiredFields', 'name,email')));
         foreach ($requiredFields as $field) {
-            $value = $this->modx->stripTags(trim($this->getProperty($field)));
+            $value = $this->modx->stripTags(\Tickets\Tickets::trimScalar($this->getProperty($field)));
             if (empty($value)) {
                 $this->addFieldError($field, $this->modx->lexicon('field_required'));
             } elseif ($field == 'email' && filter_var($value, FILTER_VALIDATE_EMAIL) === false) {
@@ -120,12 +120,12 @@ class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
         }
         // Email is validated unconditionally when present, even if a
         // tampered requiredFields list tried to skip it above.
-        $email = trim((string)$this->getProperty('email'));
+        $email = \Tickets\Tickets::trimScalar($this->getProperty('email'));
         if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             $this->setProperty('email', '');
             $this->addFieldError('email', $this->modx->lexicon('ticket_comment_err_email'));
         }
-        if (!$text = trim($this->getProperty('text'))) {
+        if (!$text = \Tickets\Tickets::trimScalar($this->getProperty('text'))) {
             return $this->modx->lexicon('ticket_comment_err_empty');
         }
         if (!$this->getProperty('email') && $this->modx->user->isAuthenticated($this->modx->context->key)) {
@@ -134,7 +134,7 @@ class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
 
         // Comment values
         $date = date('Y-m-d H:i:s');
-        $customDate = trim((string)$this->getProperty('date', ''));
+        $customDate = \Tickets\Tickets::trimScalar($this->getProperty('date', ''));
         $this->unsetProperty('date');
         if ($customDate !== '') {
             // Import/mgr only: group name is spoofable on frontend

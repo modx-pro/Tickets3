@@ -39,7 +39,7 @@ class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
      */
     public function beforeSet()
     {
-        if (!trim($this->getProperty('text'))) {
+        if (!\Tickets\Tickets::trimScalar($this->getProperty('text'))) {
             return $this->modx->lexicon('ticket_err_empty');
         }
 

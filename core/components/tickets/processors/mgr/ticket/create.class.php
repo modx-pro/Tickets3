@@ -55,11 +55,10 @@ class Create extends \MODX\Revolution\Processors\Resource\Create
         // Required fields
         $requiredFields = $this->getProperty('requiredFields', array('parent', 'pagetitle', 'content'));
         foreach ($requiredFields as $field) {
-            $value = trim($this->getProperty($field));
+            $value = \Tickets\Tickets::trimScalar($this->getProperty($field));
+            $this->setProperty($field, $value);
             if (empty($value) && $this->modx->context->key != 'mgr') {
                 $this->addFieldError($field, $this->modx->lexicon('field_required'));
-            } else {
-                $this->setProperty($field, $value);
             }
         }
         if ($this->modx->context->key != 'mgr') {

@@ -310,6 +310,20 @@ class Tickets
 
 
     /**
+     * Trim a processor property. Missing, null and non-scalar values
+     * become an empty string so trim() never sees null or array.
+     *
+     * @param mixed $value
+     *
+     * @return string
+     */
+    public static function trimScalar($value)
+    {
+        return is_scalar($value) ? trim((string)$value) : '';
+    }
+
+
+    /**
      * Checks whether current user can manage a ticket/file by owner id.
      *
      * @param int $ownerId

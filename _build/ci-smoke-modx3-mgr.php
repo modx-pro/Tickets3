@@ -59,6 +59,10 @@ $_SESSION['mgrValidated'] = 1;
 $modx->addPackage('tickets\Model', MODX_CORE_PATH . 'components/tickets/model/', null);
 
 $run = function ($fqcn, $props = array()) use ($modx) {
+    if (!empty($modx->error)) {
+        $modx->error->reset();
+    }
+
     return $modx->runProcessor($fqcn, $props, array(
         'processors_path' => MODX_CORE_PATH . 'components/tickets/processors/',
     ));
@@ -301,6 +305,11 @@ $check(!empty($matches) && (int)$matches[0]['comments'] === 2,
     'Ticket GetList comments column counts published comments across threads');
 
 // --- Comment processors ---
+$emptyComment = $run('Tickets\Processors\Mgr\Comment\Create', array(
+    'thread' => $threadId, 'parent' => 0,
+));
+$check($emptyComment->isError(), 'Comment Create without text is rejected');
+
 $response = $runOk('Tickets\Processors\Mgr\Comment\Create', array(
     'thread' => $threadId, 'parent' => 0, 'text' => $commentMarker . 'Created',
 ), 'Comment Create');
@@ -312,6 +321,12 @@ $response = $runOk('Tickets\Processors\Mgr\Comment\Get', array('id' => $createdC
 $check(!empty($response->getObject()['id']), 'Comment Get returned comment');
 
 if ($createdCommentId) {
+    $emptyUpdate = $run('Tickets\Processors\Mgr\Comment\Update', array(
+        'id' => $createdCommentId,
+        'name' => 'Mgr Admin', 'email' => 'admin@example.com',
+    ));
+    $check($emptyUpdate->isError(), 'Comment Update without text is rejected');
+
     $runOk('Tickets\Processors\Mgr\Comment\Update', array(
         'id' => $createdCommentId, 'text' => $commentMarker . 'Updated',
         'name' => 'Mgr Admin', 'email' => 'admin@example.com',
