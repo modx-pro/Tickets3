@@ -10,10 +10,8 @@
             <span class="vote comment__vote{$vote_class}" data-vote-target="comment" data-id="{$id}">
                 <span class="vote__value{$vote_value_class}" data-vote-value
                       title="[[%ticket_rating_total]] {$rating_total}: ↑{$rating_plus} [[%ticket_rating_and]] ↓{$rating_minus}">{$rating}</span>
-                <button type="button" class="vote__button vote__button--plus{$voted_plus_class}" data-action="vote" data-value="1" data-id="{$id}" title="[[%ticket_like]]" aria-label="[[%ticket_like]]"><i
-                            class="glyphicon glyphicon-arrow-up"></i></button>
-                <button type="button" class="vote__button vote__button--minus{$voted_minus_class}" data-action="vote" data-value="-1" data-id="{$id}" title="[[%ticket_dislike]]" aria-label="[[%ticket_dislike]]"><i
-                            class="glyphicon glyphicon-arrow-down"></i></button>
+                <button type="button" class="vote__button vote__button--plus{$voted_plus_class}" data-action="vote" data-value="1" data-id="{$id}" title="[[%ticket_like]]" aria-label="[[%ticket_like]]"><svg class="tickets-icon" viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 2l6 7h-4v5H6V9H2l6-7z"/></svg></button>
+                <button type="button" class="vote__button vote__button--minus{$voted_minus_class}" data-action="vote" data-value="-1" data-id="{$id}" title="[[%ticket_dislike]]" aria-label="[[%ticket_dislike]]"><svg class="tickets-icon" viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 14L2 7h4V2h4v5h4l-6 7z"/></svg></button>
             </span>
         </div>
         <div class="comment__text">
@@ -21,8 +19,8 @@
         </div>
     </div>
 
-    <a href="[[~[[+section.id]]]]" class="comment__section"><i class="glyphicon glyphicon-folder-open"></i>
+    <a href="[[~[[+section.id]]]]" class="comment__section"><svg class="tickets-icon" viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 3h5l1.5 2H15v9H1V3zm1 3v7h12V7H2z"/></svg>
         [[+section.pagetitle]]</a> &rarr;
     <a href="[[~[[+ticket.id]]]]" class="comment__ticket">[[+ticket.pagetitle]]</a> &nbsp;
-    <span class="comment__comments-count"><i class="glyphicon glyphicon-comment"></i> {$comments}</span>
+    <span class="comment__comments-count"><svg class="tickets-icon" viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h12v8H6.5L3 13.5V10H2V2z"/></svg> {$comments}</span>
 </div>

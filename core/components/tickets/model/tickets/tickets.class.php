@@ -689,7 +689,7 @@ class Tickets
                 . '" data-action="star" data-state="' . ($stared ? 'stared' : 'unstared') . '" data-id="'
                     . (int)($data['id'] ?? 0)
                 . '" aria-label="' . htmlspecialchars($this->modx->lexicon('ticket_author_stars'), ENT_QUOTES, 'UTF-8')
-                . '"><i class="glyphicon glyphicon-star"></i></button>';
+                . '">' . $this->frontendIcon('star') . '</button>';
         }
         // Middle element of a ticket vote control: the refrain
         // button while voting is allowed, the rating value
@@ -708,13 +708,65 @@ class Tickets
                     'UTF-8'
                 )
                 . '" aria-label="' . htmlspecialchars($this->modx->lexicon('ticket_refrain'), ENT_QUOTES, 'UTF-8')
-                . '"><i class="glyphicon glyphicon-minus"></i></button>';
+                . '">' . $this->frontendIcon('minus') . '</button>';
         } else {
             $data['vote_middle'] = '<span class="vote__value' . $data['vote_value_class'] . '" data-vote-value title="'
                 . htmlspecialchars($ratingTitle, ENT_QUOTES, 'UTF-8') . '">' . ($data['rating'] ?? 0) . '</span>';
         }
 
         return $data;
+    }
+
+    /**
+     * Inline SVG for default frontend chrome. Custom chunks that still
+     * use glyphicon keep working when the host theme ships Bootstrap.
+     *
+     * @param string $name calendar|user|folder|eye|comment|arrow-up|arrow-down|minus|star|list
+     *
+     * @return string
+     */
+    public function frontendIcon($name)
+    {
+        switch ($name) {
+            case 'calendar':
+                $path = 'M3 2h1v1h8V2h1v1h2v11H1V3h2V2zm0 4v7h10V6H3z';
+                break;
+            case 'user':
+                $path = 'M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 14c0-2.8 2.7-5 6-5s6 2.2 6 5H2z';
+                break;
+            case 'folder':
+                $path = 'M1 3h5l1.5 2H15v9H1V3zm1 3v7h12V7H2z';
+                break;
+            case 'eye':
+                $path = 'M8 3C4.5 3 1.7 5.6 1 8c.7 2.4 3.5 5 7 5s6.3-2.6 7-5'
+                    . 'c-.7-2.4-3.5-5-7-5zm0 8a3 3 0 1 1 0-6 3 3 0 0 1 0 6z';
+                break;
+            case 'comment':
+                $path = 'M2 2h12v8H6.5L3 13.5V10H2V2z';
+                break;
+            case 'arrow-up':
+                $path = 'M8 2l6 7h-4v5H6V9H2l6-7z';
+                break;
+            case 'arrow-down':
+                $path = 'M8 14L2 7h4V2h4v5h4l-6 7z';
+                break;
+            case 'minus':
+                $path = 'M3 7h10v2H3V7z';
+                break;
+            case 'star':
+                $path = 'M8 1.4l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.2l-3.8 2 .7-4.3-3.1-3 4.3-.6L8 1.4z';
+                break;
+            case 'list':
+                $path = 'M2 3h2v2H2V3zm3.5 0H14v2H5.5V3zM2 7h2v2H2V7z'
+                    . 'm3.5 0H14v2H5.5V7zM2 11h2v2H2v-2zm3.5 0H14v2H5.5v-2z';
+                break;
+            default:
+                return '';
+        }
+
+        return '<svg class="tickets-icon" viewBox="0 0 16 16" width="1em" height="1em"'
+            . ' aria-hidden="true" focusable="false">'
+            . '<path fill="currentColor" d="' . $path . '"/></svg>';
     }
 
 
