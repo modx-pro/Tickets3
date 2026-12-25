@@ -294,15 +294,13 @@ Ext.extend(Tickets.grid.Section, MODx.grid.Grid, {
 
     _emptyRecycleBin: function () {
         // Tickets must never wipe the whole site recycle bin.
-        // Use the ticket-only multiple-delete processor instead.
+        // The processor selects deleted tickets on the server.
         MODx.msg.confirm({
-            title: _('tickets_action_delete'),
+            title: _('tickets_empty_recycle_bin_tickets'),
             text: _('tickets_empty_recycle_bin_tickets_confirm'),
-            url: MODx.config.connector_url,
+            url: Tickets.config.connector_url,
             params: {
-                action: 'Tickets\Processors\Mgr\Ticket\Multiple',
-                method: 'delete',
-                ids: JSON.stringify(this.getStore().collectData('id') || [])
+                action: 'Tickets\\Processors\\Mgr\\Ticket\\EmptyTrash'
             },
             listeners: {
                 success: {

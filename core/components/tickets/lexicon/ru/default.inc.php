@@ -354,6 +354,9 @@ $_lang['tickets_action_publish'] = 'Опубликовать';
 $_lang['tickets_action_unpublish'] = 'Снять с публикации';
 $_lang['tickets_action_unsubscribe'] = 'Отписать';
 $_lang['tickets_action_delete'] = 'Удалить';
+$_lang['tickets_empty_recycle_bin_tickets'] = 'Очистить корзину тикетов';
+$_lang['tickets_empty_recycle_bin_tickets_confirm'] = 'Безвозвратно удалить все тикеты из корзины? '
+    . 'Остальные ресурсы сайта останутся.';
 $_lang['tickets_action_undelete'] = 'Восстановить';
 $_lang['tickets_action_remove'] = 'Уничтожить';
 $_lang['tickets_action_duplicate'] = 'Копировать';

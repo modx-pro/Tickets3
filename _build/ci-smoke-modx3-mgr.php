@@ -946,6 +946,34 @@ if ($smokeAuthor = $modx->getObject('tickets\Model\TicketAuthor', $smokeUserId))
 $smokeUser->remove();
 $check(!$modx->getObject('MODX\Revolution\modUser', $smokeUserId), 'OnUserSave smoke user removed');
 
+$seedTrash = function ($class, $suffix, $parent, $deleted) use ($modx, $check, $now, $ticketMarker) {
+    $row = $modx->newObject($class);
+    $row->fromArray(array(
+        'pagetitle' => $ticketMarker . $suffix,
+        'alias' => 't116-' . strtolower($suffix) . '-' . bin2hex(random_bytes(3)),
+        'published' => 1, 'parent' => $parent, 'context_key' => 'web', 'deleted' => $deleted,
+        'content' => $suffix, 'content_type' => 1, 'createdby' => 1,
+        'createdon' => $now, 'publishedon' => $now,
+    ));
+    $check((bool)$row->save(), 'EmptyTrash ' . $suffix . ' fixture saved');
+    return (int)$row->get('id');
+};
+$liveId = $seedTrash('tickets\Model\Ticket', 'Live', $sectionId, 0);
+$trashId = $seedTrash('tickets\Model\Ticket', 'Trash', $sectionId, 1);
+$resId = $seedTrash('MODX\Revolution\modDocument', 'Resource', 0, 1);
+$runOk('Tickets\Processors\Mgr\Ticket\EmptyTrash', array(), 'Ticket EmptyTrash');
+$check(!$modx->getObject('MODX\Revolution\modResource', $trashId), 'EmptyTrash removed deleted ticket');
+$liveAfter = $modx->getObject('tickets\Model\Ticket', $liveId);
+$check($liveAfter && !(int)$liveAfter->get('deleted'), 'EmptyTrash left the live ticket');
+$resAfter = $modx->getObject('MODX\Revolution\modResource', $resId);
+$check($resAfter && (int)$resAfter->get('deleted') === 1, 'EmptyTrash left the deleted site resource');
+if ($liveAfter) {
+    $liveAfter->remove();
+}
+if ($resAfter) {
+    $resAfter->remove();
+}
+
 if (!empty($failures)) {
     $errorLog = MODX_CORE_PATH . 'cache/logs/error.log';
     if (is_file($errorLog)) {
