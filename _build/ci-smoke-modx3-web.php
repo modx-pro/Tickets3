@@ -261,6 +261,19 @@ $out = (string)$modx->runSnippet('TicketForm', array(
 $excerpt('TicketForm', $out);
 $check(strpos($out, $sectionMarker) !== false, 'TicketForm renders section options');
 
+$out = (string)$modx->runSnippet('TicketForm', array(
+    'parents' => 0,
+    'resources' => '',
+    'allowedFields' => 'pagetitle,content',
+    'allowFiles' => 1,
+    'tid' => (int)$ticket->get('id'),
+));
+$excerpt('TicketFormFiles', $out);
+$check(
+    strpos($out, 'modx3-web-file.txt') !== false,
+    'TicketForm lists the uploaded ticket file on MySQL 8'
+);
+
 $out = (string)$modx->runSnippet('subscribeAuthor', array('createdby' => 1));
 $check($out !== '' && strpos($out, '1') !== false, 'subscribeAuthor renders for admin');
 
