@@ -55,18 +55,6 @@ parameters:
 			path: elements/plugins/plugin.tickets.php
 
 		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
-			count: 1
-			path: elements/plugins/plugin.tickets.php
-
-		-
-			message: '#^Variable \$mode might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: elements/plugins/plugin.tickets.php
-
-		-
 			message: '#^Variable \$newResource in empty\(\) always exists and is not falsy\.$#'
 			identifier: empty.variable
 			count: 1

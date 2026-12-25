@@ -114,8 +114,12 @@ switch ($modx->event->name) {
         break;
 
     case 'OnUserSave':
-        /** @var \MODX\Revolution\modUser $user */
-        if ($mode == 'new' && $user && !$modx->getObject('tickets\Model\TicketAuthor', $user->get('id'))) {
+        $params = is_array($modx->event->params) ? $modx->event->params : array();
+        $mode = isset($params['mode']) ? (string)$params['mode'] : '';
+        $user = isset($params['user']) ? $params['user'] : null;
+        if ($mode === 'new' && $user instanceof \MODX\Revolution\modUser
+            && !$modx->getObject('tickets\Model\TicketAuthor', $user->get('id'))
+        ) {
             $profile = $modx->newObject('tickets\Model\TicketAuthor');
             $profile->set('id', $user->get('id'));
             $profile->save();
