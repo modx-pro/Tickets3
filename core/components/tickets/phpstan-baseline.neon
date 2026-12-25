@@ -913,6 +913,18 @@ parameters:
 			path: model/tickets/Model/TicketsSection.php
 
 		-
+			message: '#^Access to an undefined property MODX\\Revolution\\modX\:\:\$parser\.$#'
+			identifier: property.notFound
+			count: 1
+			path: model/tickets/Service/Jevix.php
+
+		-
+			message: '#^Call to an undefined method MODX\\Revolution\\modX\:\:getParser\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: model/tickets/Service/Jevix.php
+
+		-
 			message: '#^Access to an undefined property MODX\\Revolution\\modX\:\:\$error\.$#'
 			identifier: property.notFound
 			count: 1
