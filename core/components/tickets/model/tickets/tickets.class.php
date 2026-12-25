@@ -770,6 +770,44 @@ class Tickets
     }
 
     /**
+     * Query parameter that opens one TicketForm for editing.
+     * The first form keeps tid. A later form uses tid plus its id suffix.
+     *
+     * @param string $suffix Value from formInstanceSuffix()
+     *
+     * @return string
+     */
+    public static function formTidParam($suffix)
+    {
+        return 'tid' . (string)$suffix;
+    }
+
+    /**
+     * Adds or replaces the edit query parameter for the form that posted.
+     *
+     * @param string $url
+     * @param int $id Ticket id
+     * @param mixed $formKey Posted form_key
+     *
+     * @return string
+     */
+    public static function withFormTid($url, $id, $formKey)
+    {
+        $config = self::getFormConfig(is_string($formKey) ? $formKey : '');
+        $suffix = is_array($config) && isset($config['id_suffix'])
+            ? (string)$config['id_suffix']
+            : '';
+        $param = self::formTidParam($suffix);
+        $pair = $param . '=' . (int)$id;
+        $pattern = '/([?&])' . preg_quote($param, '/') . '=[^&]*/';
+        if (preg_match($pattern, (string)$url)) {
+            return (string)preg_replace($pattern, '$1' . $pair, (string)$url, 1);
+        }
+
+        return (string)$url . (strpos((string)$url, '?') !== false ? '&' : '?') . $pair;
+    }
+
+    /**
      * Inline SVG for default frontend chrome. Custom chunks that still
      * use glyphicon keep working when the host theme ships Bootstrap.
      *

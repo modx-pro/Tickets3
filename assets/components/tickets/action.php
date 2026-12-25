@@ -140,10 +140,16 @@ switch ($action) {
         $response = $Tickets->starTicket((int)($_POST['id'] ?? 0));
         break;
     case 'ticket/delete':
-        $response = $Tickets->deleteTicket(['id' => (int)($_POST['tid'] ?? 0)]);
+        $response = $Tickets->deleteTicket([
+            'id' => (int)($_POST['tid'] ?? 0),
+            'form_key' => isset($_POST['form_key']) ? (string)$_POST['form_key'] : '',
+        ]);
         break;
     case 'ticket/undelete':
-        $response = $Tickets->deleteTicket(['id' => (int)($_POST['tid'] ?? 0)], true);
+        $response = $Tickets->deleteTicket([
+            'id' => (int)($_POST['tid'] ?? 0),
+            'form_key' => isset($_POST['form_key']) ? (string)$_POST['form_key'] : '',
+        ], true);
         break;
 
     case 'section/subscribe':

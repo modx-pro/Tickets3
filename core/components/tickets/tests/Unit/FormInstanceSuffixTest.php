@@ -51,6 +51,22 @@ final class FormInstanceSuffixTest extends TestCase
         $this->assertSame('-2-2', $tickets->formInstanceSuffix('explicit-skip', '2'));
     }
 
+    public function testLaterFormKeepsItsOwnEditQueryParameter(): void
+    {
+        $this->assertSame('tid', Tickets::formTidParam(''));
+        $this->assertSame('tid-2', Tickets::formTidParam('-2'));
+
+        $_SESSION['TicketForm'] = array();
+        $key = Tickets::storeFormConfig(array('id_suffix' => '-2'));
+        $url = Tickets::withFormTid('https://example.test/form?tid=15', 22, $key);
+
+        $this->assertSame('https://example.test/form?tid=15&tid-2=22', $url);
+        $this->assertSame(
+            'https://example.test/form?tid=15&tid-2=23',
+            Tickets::withFormTid($url, 23, $key)
+        );
+    }
+
     public function testDefaultFormChunksExposeInstanceSuffix(): void
     {
         $dir = dirname(__DIR__, 2) . '/elements/chunks';

@@ -82,10 +82,12 @@ class TicketForms
                 $url = $this->tickets->modx->makeUrl((int)$this->tickets->config[$is_redir], '', '', 'full');
             } else {
                 $url = $_SERVER['HTTP_REFERER'] ?? '';
-                if (!preg_match('/\b' . $id . '\b/', $url)) {
-                    $url .= strpos($url, '?') !== false
-                        ? '&tid=' . $id
-                        : '?tid=' . $id;
+                if ($url !== '') {
+                    $url = Tickets::withFormTid(
+                        $url,
+                        $id,
+                        isset($data['form_key']) ? $data['form_key'] : ''
+                    );
                 }
             }
             if (empty($url)) {
@@ -274,10 +276,12 @@ class TicketForms
                     );
                 } else {
                     $url = $_SERVER['HTTP_REFERER'] ?? '';
-                    if (!preg_match('/\b' . $id . '\b/', $url)) {
-                        $url .= strpos($url, '?') !== false
-                            ? '&tid=' . $id
-                            : '?tid=' . $id;
+                    if ($url !== '') {
+                        $url = Tickets::withFormTid(
+                            $url,
+                            $id,
+                            isset($data['form_key']) ? $data['form_key'] : ''
+                        );
                     }
                 }
                 if (empty($url)) {

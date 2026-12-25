@@ -32,8 +32,9 @@ if (empty($source)) {
         $modx->getOption('default_media_source')
     );
 }
-$tid = !empty($_REQUEST['tid'])
-    ? (int)$_REQUEST['tid']
+$tidParam = \Tickets\Tickets::formTidParam($idSuffix);
+$tid = !empty($_REQUEST[$tidParam])
+    ? (int)$_REQUEST[$tidParam]
     : (!empty($tid) ? (int)$tid : 0);
 $parent = !empty($_REQUEST['parent'])
     ? $_REQUEST['parent']
