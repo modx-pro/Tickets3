@@ -5,6 +5,8 @@ use MODX\Revolution\Sources\modMediaSource;
 use MODX\Revolution\modPhpThumb;
 use xPDO\xPDO;
 
+require_once __DIR__ . '/Gallery3xSync.php';
+
 /**
  * Class TicketFile
  *
@@ -345,6 +347,8 @@ class TicketFile extends \xPDO\Om\xPDOSimpleObject
                 $target->save();
             }
         }
+
+        Gallery3xSync::syncAfterAttach($xpdo, $class, (int)$targetId);
 
         return $count;
     }

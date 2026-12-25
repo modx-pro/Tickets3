@@ -2,6 +2,10 @@
 
 namespace Tickets\Processors\Web\File;
 
+use tickets\Model\Gallery3xSync;
+
+require_once MODX_CORE_PATH . 'components/tickets/model/tickets/Model/Gallery3xSync.php';
+
 class Upload extends \MODX\Revolution\Processors\ModelProcessor
 {
     public $objectType = 'TicketFile';
@@ -215,6 +219,7 @@ class Upload extends \MODX\Revolution\Processors\ModelProcessor
             $uploaded_file->set('url', $url);
             $uploaded_file->save();
             $uploaded_file->generateThumbnails($this->mediaSource);
+            Gallery3xSync::syncFile($this->modx, $uploaded_file);
 
             return $this->success('', $uploaded_file);
         } else {

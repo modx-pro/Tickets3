@@ -149,6 +149,9 @@ php "${WORKSPACE}/modx/core/components/tickets/cron/remove_votes.php"
 echo "== Frontend ticket HTTP smoke =="
 php _build/ci-smoke-modx3-frontend-ticket.php
 
+echo "== Gallery3x file sync smoke =="
+php _build/ci-smoke-modx3-gallery3x.php
+
 echo "== Data upgrade smoke =="
 php _build/ci-smoke-modx3-upgrade.php
 

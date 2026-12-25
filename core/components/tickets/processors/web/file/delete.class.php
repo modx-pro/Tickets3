@@ -2,6 +2,10 @@
 
 namespace Tickets\Processors\Web\File;
 
+use tickets\Model\Gallery3xSync;
+
+require_once MODX_CORE_PATH . 'components/tickets/model/tickets/Model/Gallery3xSync.php';
+
 class Delete extends \MODX\Revolution\Processors\ModelProcessor
 {
     public $objectType = 'TicketFile';
@@ -43,6 +47,7 @@ class Delete extends \MODX\Revolution\Processors\ModelProcessor
             $file->set('deleted', 1);
         }
         $file->save();
+        Gallery3xSync::syncFile($this->modx, $file);
 
         return $this->success();
     }

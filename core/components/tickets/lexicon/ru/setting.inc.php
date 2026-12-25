@@ -109,3 +109,5 @@ $_lang['setting_tickets.rating_star_ticket_default'] = 'Баллы за избр
 $_lang['setting_tickets.rating_star_ticket_default_desc'] = 'Баллы автору, когда тикет добавляют в избранное. По умолчанию 3.';
 $_lang['setting_tickets.rating_star_comment_default'] = 'Баллы за избранный комментарий';
 $_lang['setting_tickets.rating_star_comment_default_desc'] = 'Баллы автору, когда комментарий добавляют в избранное. По умолчанию 0.6.';
+$_lang['setting_tickets.gallery3x_sync'] = 'Синхронизация файлов с Gallery3x';
+$_lang['setting_tickets.gallery3x_sync_desc'] = 'Если включено и установлен Gallery3x, файлы тикетов и комментариев появляются в галерее тикета. Картинки пишутся в gallery3x_files, остальные файлы в gallery3x_attachments. Удаление файла в форме выключает запись Gallery3x. По умолчанию выключено.';

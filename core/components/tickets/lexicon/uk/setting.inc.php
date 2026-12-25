@@ -108,3 +108,6 @@ $_lang['setting_tickets.rating_star_ticket_default'] = 'Бали за обран
 $_lang['setting_tickets.rating_star_ticket_default_desc'] = 'Бали автору, коли тікет додають до обраного. За замовчуванням 3.';
 $_lang['setting_tickets.rating_star_comment_default'] = 'Бали за обраний коментар';
 $_lang['setting_tickets.rating_star_comment_default_desc'] = 'Бали автору, коли коментар додають до обраного. За замовчуванням 0.6.';
+
+$_lang['setting_tickets.gallery3x_sync'] = 'Синхронізація файлів із Gallery3x';
+$_lang['setting_tickets.gallery3x_sync_desc'] = 'Якщо увімкнено і встановлено Gallery3x, файли тікетів і коментарів з’являються в галереї тікета. Зображення пишуться в gallery3x_files, інші файли в gallery3x_attachments. Видалення файлу у формі вимикає запис Gallery3x. За замовчуванням вимкнено.';

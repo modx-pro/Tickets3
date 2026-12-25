@@ -109,3 +109,6 @@ $_lang['setting_tickets.rating_star_ticket_default'] = 'Points for starring a ti
 $_lang['setting_tickets.rating_star_ticket_default_desc'] = 'Author points when the ticket is added to favorites. Default is 3.';
 $_lang['setting_tickets.rating_star_comment_default'] = 'Points for starring a comment';
 $_lang['setting_tickets.rating_star_comment_default_desc'] = 'Author points when the comment is added to favorites. Default is 0.6.';
+
+$_lang['setting_tickets.gallery3x_sync'] = 'Sync files with Gallery3x';
+$_lang['setting_tickets.gallery3x_sync_desc'] = 'If enabled and Gallery3x is installed, ticket and comment files appear in the ticket gallery. Images go to gallery3x_files, other files to gallery3x_attachments. Deleting a file in the form deactivates the Gallery3x row. Disabled by default.';
