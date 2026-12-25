@@ -106,7 +106,7 @@ jobs:
           path: pdotools3-src
       - name: Install pdoTools3 deps
         working-directory: pdotools3-src/core/components/pdotools
-        run: composer install --no-interaction --prefer-dist
+        run: composer install --no-dev --no-interaction --prefer-dist
       - name: Build and install pdoTools3 (auto-install)
         run: |
           sed -i "s/const PKG_AUTO_INSTALL = false;/const PKG_AUTO_INSTALL = true;/" pdotools3-src/_build/build.config.php
