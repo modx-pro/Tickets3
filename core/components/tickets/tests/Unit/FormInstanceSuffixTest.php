@@ -65,6 +65,10 @@ final class FormInstanceSuffixTest extends TestCase
             'https://example.test/form?tid=15&tid-2=23',
             Tickets::withFormTid($url, 23, $key)
         );
+        $this->assertSame(
+            'https://example.test/form?id=9003&tid=15&tid-2=22',
+            Tickets::withFormTid('https://example.test/form?id=9003&amp;tid=15', 22, $key)
+        );
     }
 
     public function testDefaultFormChunksExposeInstanceSuffix(): void

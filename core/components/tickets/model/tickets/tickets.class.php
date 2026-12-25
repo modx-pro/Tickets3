@@ -799,12 +799,15 @@ class Tickets
             : '';
         $param = self::formTidParam($suffix);
         $pair = $param . '=' . (int)$id;
+        // MODX escapes HTTP_REFERER with htmlspecialchars, so a URL that
+        // already has a query string arrives with &amp; instead of &.
+        $url = html_entity_decode((string)$url, ENT_QUOTES, 'UTF-8');
         $pattern = '/([?&])' . preg_quote($param, '/') . '=[^&]*/';
-        if (preg_match($pattern, (string)$url)) {
-            return (string)preg_replace($pattern, '$1' . $pair, (string)$url, 1);
+        if (preg_match($pattern, $url)) {
+            return (string)preg_replace($pattern, '$1' . $pair, $url, 1);
         }
 
-        return (string)$url . (strpos((string)$url, '?') !== false ? '&' : '?') . $pair;
+        return $url . (strpos($url, '?') !== false ? '&' : '?') . $pair;
     }
 
     /**
