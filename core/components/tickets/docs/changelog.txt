@@ -23,6 +23,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - PHPStan анализирует каталог `processors`; текущие ошибки уровня 5 лежат в baseline, новая ошибка в процессоре валит CI (#84).
 - Файловые методы сервиса `Tickets` (`fileUpload`, `fileDelete`, `fileSort`, ACL и `decorateFileItem`) вынесены в `Tickets\Service\Files`. Публичные сигнатуры фасада не менялись (#88).
 - Санитизация `Tickets::Jevix()` и `Tickets::sanitizeString()` вынесена в `Tickets\Service\Jevix`. Публичные сигнатуры фасада не менялись (#88).
+- Почтовые методы `sendTicketMails()`, `sendCommentMails()` и `addQueue()` вынесены в `Tickets\Service\Mail`. Публичные сигнатуры фасада не менялись (#88).
 
 ### Fixed
 
