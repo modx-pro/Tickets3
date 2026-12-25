@@ -91,6 +91,29 @@ if (!$ticket->save()) {
     $fail('ticket fixture save failed');
 }
 $ticketId = (int)$ticket->get('id');
+$legacyUri = 'modx3-upgrade/%id-legacy-ticket.html';
+$savedUri = 'modx3-upgrade/' . $ticketId . '-legacy-ticket.html';
+
+$control = $modx->newObject('tickets\Model\Ticket');
+$control->fromArray(array(
+    'pagetitle' => $ticketMarker . 'Control',
+    'alias' => 'modx3-upgrade-control-' . bin2hex(random_bytes(4)),
+    'published' => 1,
+    'parent' => $sectionId,
+    'context_key' => 'web',
+    'content' => 'control ticket body',
+    'content_type' => 1,
+    'createdby' => 1,
+    'createdon' => $now,
+    'publishedon' => $now,
+    'hidemenu' => 0,
+    'deleted' => 0,
+));
+if (!$control->save()) {
+    $fail('control ticket fixture save failed');
+}
+$controlId = (int)$control->get('id');
+$controlUri = 'modx3-upgrade/' . $controlId . '-control-ticket.html';
 
 $vote = $modx->newObject('tickets\Model\TicketVote');
 $vote->fromArray(array(
@@ -107,7 +130,13 @@ if (!$vote->save()) {
 }
 
 $prefix = $modx->getOption('table_prefix', null, 'modx_');
-$modx->query("UPDATE {$prefix}site_content SET class_key = 'Ticket' WHERE id = {$ticketId}");
+$modx->query("UPDATE {$prefix}site_content SET class_key = 'Ticket' WHERE id IN ({$ticketId}, {$controlId})");
+$modx->query(
+    "UPDATE {$prefix}site_content SET uri = " . $modx->quote($legacyUri) . " WHERE id = {$ticketId}"
+);
+$modx->query(
+    "UPDATE {$prefix}site_content SET uri = " . $modx->quote($controlUri) . " WHERE id = {$controlId}"
+);
 $modx->query("UPDATE {$prefix}site_content SET class_key = 'TicketsSection' WHERE id = {$sectionId}");
 $modx->query("UPDATE {$prefix}tickets_votes SET class = 'Ticket' WHERE id = {$ticketId}");
 $modx->cacheManager->refresh(array('resource' => array('contexts' => array('web', 'mgr'))));
@@ -138,6 +167,18 @@ $migratedTicket = $modx->getObject('tickets\Model\Ticket', array('class_key' => 
 if (!$migratedTicket || $migratedTicket->get('pagetitle') !== $ticketMarker) {
     $fail('legacy ticket not visible after upgrade');
 }
+$migratedUri = (string)$migratedTicket->get('uri');
+if ($migratedUri !== $savedUri || strpos($migratedUri, '%id') !== false) {
+    $fail('legacy ticket uri was not rewritten: ' . $migratedUri);
+}
+$migratedControl = $modx->getObject('tickets\Model\Ticket', array(
+    'class_key' => 'tickets\Model\Ticket',
+    'id' => $controlId,
+));
+if (!$migratedControl || (string)$migratedControl->get('uri') !== $controlUri) {
+    $fail('ticket uri without %id changed during upgrade');
+}
+echo "SMOKE3UP legacy ticket uri has numeric id\n";
 $migratedSection = $modx->getObject('tickets\Model\TicketsSection', array('class_key' => 'tickets\Model\TicketsSection',
     'id' => $sectionId));
 if (!$migratedSection) {
@@ -154,6 +195,9 @@ if ($obj = $modx->getObject('tickets\Model\TicketVote', array('id' => $ticketId)
     $obj->remove();
 }
 if ($obj = $modx->getObject('tickets\Model\Ticket', $ticketId)) {
+    $obj->remove();
+}
+if ($obj = $modx->getObject('tickets\Model\Ticket', $controlId)) {
     $obj->remove();
 }
 if ($obj = $modx->getObject('tickets\Model\TicketsSection', $sectionId)) {
