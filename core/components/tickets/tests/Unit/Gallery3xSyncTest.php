@@ -104,6 +104,13 @@ final class Gallery3xSyncTest extends TestCase
         $this->assertSame(0, Gallery3xSync::resolveResourceId($modx, $unsaved));
     }
 
+    public function testDeactivateFileIsIdleWhenSyncDisabled(): void
+    {
+        $modx = new \modX();
+        $this->assertFalse(Gallery3xSync::deactivateFile($modx, 42));
+        $this->assertFalse(Gallery3xSync::deactivateFile($modx, 0));
+    }
+
     /**
      * @param array<string, mixed> $fields
      */

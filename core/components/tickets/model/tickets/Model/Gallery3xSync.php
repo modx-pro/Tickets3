@@ -203,6 +203,34 @@ class Gallery3xSync
     }
 
     /**
+     * Hard delete: the Tickets row is already gone, so deactivate by marker.
+     *
+     * @param object $modx
+     */
+    public static function deactivateFile($modx, int $fileId): bool
+    {
+        if (!self::isReady($modx) || $fileId <= 0) {
+            return false;
+        }
+
+        $marker = self::markerForFile($fileId);
+        try {
+            foreach (array(self::TABLE_FILES, self::TABLE_ATTACHMENTS) as $table) {
+                $existing = self::findByMarker($modx, $table, $marker);
+                if ($existing) {
+                    self::setActive($modx, $table, (int)$existing['id'], 0);
+                }
+            }
+
+            return true;
+        } catch (Throwable $throwable) {
+            self::log($modx, 'Gallery3x deactivate failed for file #' . $fileId . ': ' . $throwable->getMessage());
+
+            return false;
+        }
+    }
+
+    /**
      * After TicketFile::attachFilesToObject(): refresh the ticket
      * gallery, including comment files of that ticket.
      *
