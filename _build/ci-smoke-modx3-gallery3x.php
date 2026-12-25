@@ -75,12 +75,16 @@ $created = array(
     'missing' => null,
     'trash' => null,
     'quiet' => null,
+    'hashFile' => null,
 );
 $cleanup = function () use ($modx, &$created, $dropStubTables) {
     foreach (array('image', 'doc', 'ticket', 'missing', 'trash', 'quiet', 'section') as $key) {
         if ($created[$key] && $obj = $modx->getObject($created[$key]['class'], $created[$key]['id'])) {
             $obj->remove();
         }
+    }
+    if (!empty($created['hashFile']) && is_file($created['hashFile'])) {
+        @unlink($created['hashFile']);
     }
     $dropStubTables();
     $modx->cacheManager->refresh();
@@ -318,6 +322,30 @@ $check(is_array($imageRow) && (int)$imageRow['resource_id'] === $ticketId, 'imag
 $check(is_array($imageRow) && (int)$imageRow['source_id'] === $sourceId, 'image keeps the Tickets media source');
 $check(is_array($imageRow) && (int)$imageRow['active'] === 1, 'synced image is active');
 $check(is_array($imageRow) && $imageRow['file'] === 'g3x-sync.jpg', 'synced image keeps the Tickets filename');
+$check(
+    is_array($imageRow) && $imageRow['hash'] === md5(sha1('g3x-sync-image')),
+    'missing local file falls back to md5 of stored hash'
+);
+
+$source->initialize();
+$base = rtrim((string)$source->getBasePath(), '/\\');
+$dir = $base . '/' . $ticketId;
+if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+    $cleanup();
+    $fail('could not create ticket files dir for hash smoke');
+}
+$payload = 'g3x-local-full-bytes';
+$created['hashFile'] = $dir . '/g3x-sync.jpg';
+if (file_put_contents($created['hashFile'], $payload) === false) {
+    $cleanup();
+    $fail('could not write local file for hash smoke');
+}
+Gallery3xSync::syncFile($modx, $image);
+$imageRow = $fetchRow($filesTable, $imageMarker);
+$check(
+    is_array($imageRow) && $imageRow['hash'] === md5($payload),
+    'local file sync hashes full contents with md5'
+);
 
 $docRow = $fetchRow($attachTable, $docMarker);
 $check(is_array($docRow), 'non-image synced into gallery3x_attachments');

@@ -432,27 +432,73 @@ class Gallery3xSync
     }
 
     /**
+     * Gallery3x stores varchar(32). A local File source hashes the
+     * whole file with hash_file('md5'), so PHP never holds the bytes.
+     * Remote or unreadable sources skip getObjectContents and fall
+     * back to TicketFile.hash: a 32-char value as-is, otherwise
+     * md5 of the stored sha1 of the first 8KB.
+     *
      * @param object $file
      */
     private static function fileHash($file): string
     {
-        $canRead = method_exists($file, 'prepareSource')
-            && $file->prepareSource() === true
-            && isset($file->mediaSource)
-            && is_object($file->mediaSource)
-            && method_exists($file->mediaSource, 'getObjectContents');
-        if ($canRead) {
-            $info = $file->mediaSource->getObjectContents($file->get('path') . $file->get('file'));
-            if (is_array($info) && isset($info['content'])) {
-                return md5((string)$info['content']);
+        $path = self::localFilePath($file);
+        if ($path !== null) {
+            $hash = @hash_file('md5', $path);
+            if (is_string($hash) && strlen($hash) === 32) {
+                return $hash;
             }
         }
+
+        return self::storedFileHash($file);
+    }
+
+    /**
+     * @param object $file
+     */
+    private static function storedFileHash($file): string
+    {
         $hash = (string)$file->get('hash');
         if (strlen($hash) === 32) {
             return $hash;
         }
 
         return $hash !== '' ? md5($hash) : '';
+    }
+
+    /**
+     * Canonical local path inside the File source, or null when the
+     * file is missing or the resolved path leaves the source base.
+     *
+     * @param object $file
+     */
+    private static function localFilePath($file): ?string
+    {
+        if (!method_exists($file, 'prepareSource') || $file->prepareSource() !== true) {
+            return null;
+        }
+        $source = isset($file->mediaSource) ? $file->mediaSource : null;
+        if (!($source instanceof \MODX\Revolution\Sources\modFileMediaSource)
+            || !method_exists($source, 'getBasePath')
+        ) {
+            return null;
+        }
+
+        $baseReal = realpath((string)$source->getBasePath());
+        if ($baseReal === false) {
+            return null;
+        }
+        $relative = ltrim(str_replace('\\', '/', (string)$file->get('path') . (string)$file->get('file')), '/');
+        $real = realpath($baseReal . DIRECTORY_SEPARATOR . $relative);
+        if ($real === false || !is_file($real)) {
+            return null;
+        }
+        $prefix = rtrim($baseReal, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        if (strpos($real, $prefix) !== 0) {
+            return null;
+        }
+
+        return $real;
     }
 
     /**
