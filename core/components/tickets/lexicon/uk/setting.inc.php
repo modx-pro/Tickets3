@@ -77,6 +77,10 @@ $_lang['setting_tickets.snippet_prepare_comment_desc'] = 'Сніпет, який
 $_lang['setting_tickets.comment_edit_time'] = 'Час редагування';
 $_lang['setting_tickets.comment_edit_time_desc'] = 'Скільки секунд можна редагувати '
     . 'власний коментар.';
+$_lang['setting_tickets.comment_poll_interval'] = 'Інтервал опитування коментарів';
+$_lang['setting_tickets.comment_poll_interval_desc'] = 'Інтервал у секундах, з яким сторінка '
+    . 'запитує нові коментарі для авторизованого відвідувача. 0 вимикає опитування. '
+    . 'Властивість pollInterval сніпета TicketComments перекриває це значення.';
 $_lang['setting_tickets.clear_cache_on_comment_save'] = 'Очищати кеш під час коментування';
 $_lang['setting_tickets.clear_cache_on_comment_save_desc'] = 'Очищає кеш тікета під час '
     . 'створення, зміни чи видалення коментаря. Потрібно, якщо '

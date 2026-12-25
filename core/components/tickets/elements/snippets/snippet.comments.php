@@ -425,6 +425,30 @@ $modx->regClientStartupScript(
     true
 );
 
+// Empty snippet value falls through to the system setting. An explicit 0
+// turns polling off for this call even when the setting is positive.
+$pollRaw = '';
+if (array_key_exists('pollInterval', $scriptProperties)) {
+    $pollRaw = $scriptProperties['pollInterval'];
+}
+$pollInterval = ($pollRaw === '' || $pollRaw === null)
+    ? (int)$modx->getOption('tickets.comment_poll_interval', null, 0)
+    : (int)$pollRaw;
+if ($pollInterval < 0) {
+    $pollInterval = 0;
+}
+if ($Tickets->authenticated && $pollInterval > 0) {
+    $pollSelector = json_encode(
+        '#' . $pls['thread'] . $idSuffix,
+        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+    );
+    $modx->regClientStartupScript(
+        '<script type="text/javascript">TicketsConfig.commentPoll = TicketsConfig.commentPoll || {};'
+            . 'TicketsConfig.commentPoll[' . $pollSelector . '] = ' . $pollInterval . ';</script>',
+        true
+    );
+}
+
 // Return output
 if (!empty($toPlaceholder)) {
     $modx->setPlaceholder($toPlaceholder, $output);

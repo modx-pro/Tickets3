@@ -382,7 +382,7 @@ class Comments
                 $q->limit(101);
                 $q->select($this->tickets->modx->getSelectColumns(
                     'tickets\Model\TicketComment',
-                    'tickets\Model\TicketComment',
+                    'TicketComment',
                     '',
                     array('raw'),
                     true

@@ -189,6 +189,10 @@ $tmp = array(
         'type' => 'textfield',
         'value' => '',
     ),
+    'pollInterval' => array(
+        'type' => 'textfield',
+        'value' => '',
+    ),
     'tplFiles' => array(
         'type' => 'textfield',
         'value' => 'tpl.Tickets.comment.form.files',

@@ -119,6 +119,8 @@ $_lang['tickets_prop_maxCaptcha'] = 'Die größte Zahl im Spam-Schutz';
 $_lang['tickets_prop_instance'] = 'Optionales Suffix für Formular-IDs, wenn der Snippet '
     . 'mehr als einmal auf einer Seite aufgerufen wird. Leer lässt den ersten '
     . 'Aufruf bei den bisherigen IDs und nummeriert die folgenden.';
+$_lang['tickets_prop_pollInterval'] = 'Sekunden zwischen Abfragen neuer Kommentare für angemeldete Besucher. '
+    . 'Leer verwendet die Systemeinstellung tickets.comment_poll_interval. 0 schaltet die Abfrage aus.';
 $_lang['tickets_prop_allowFiles'] = 'Benutzern erlauben, Dateien auf den Server hochzuladen';
 $_lang['tickets_prop_source'] = 'ID der Medienquelle für den Datei-Upload. Standardmäßig ist die Medienquelle '
     . 'ausgewählt, die in der Systemeinstellung "tickets.source_default" angegeben ist.';

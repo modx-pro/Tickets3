@@ -109,6 +109,8 @@ $_lang['tickets_prop_maxCaptcha'] = 'Maximum number used to generate the captcha
 
 $_lang['tickets_prop_instance'] = 'Optional suffix for form ids when the snippet is called more than once. '
     . 'Empty keeps the first call on the legacy ids and numbers later calls.';
+$_lang['tickets_prop_pollInterval'] = 'Seconds between comment list polls for a signed-in visitor. '
+    . 'Empty uses the tickets.comment_poll_interval system setting. 0 turns polling off.';
 $_lang['tickets_prop_allowFiles'] = 'Allow user to upload files to the server.';
 $_lang['tickets_prop_source'] = 'Media source id for uploads. Defaults to the "tickets.source_default" system setting.';
 $_lang['tickets_prop_tplFiles'] = 'Container to display the uploader and the list of already uploaded files.';
