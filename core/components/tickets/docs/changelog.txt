@@ -25,6 +25,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Санитизация `Tickets::Jevix()` и `Tickets::sanitizeString()` вынесена в `Tickets\Service\Jevix`. Публичные сигнатуры фасада не менялись (#88).
 - Почтовые методы `sendTicketMails()`, `sendCommentMails()` и `addQueue()` вынесены в `Tickets\Service\Mail`. Публичные сигнатуры фасада не менялись (#88).
 - Методы комментариев и треда (`previewComment`, `saveComment`, голос/звезда, `getComment`, `getNewComments`, `templateNode`, `subscribeThread`, `getCaptcha`) вынесены в `Tickets\Service\Comments`. Публичные сигнатуры фасада не менялись (#88).
+- Формы тикета, голос/звезда тикета и подписки на раздел/автора вынесены в `Tickets\Service\TicketForms`. Публичные сигнатуры фасада не менялись (#88).
 
 ### Fixed
 

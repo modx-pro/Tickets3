@@ -20,6 +20,7 @@ require_once __DIR__ . '/Service/Files.php';
 require_once __DIR__ . '/Service/Jevix.php';
 require_once __DIR__ . '/Service/Mail.php';
 require_once __DIR__ . '/Service/Comments.php';
+require_once __DIR__ . '/Service/TicketForms.php';
 
 class Tickets
 {
@@ -55,6 +56,8 @@ class Tickets
     private $mailService = null;
     /** @var \Tickets\Service\Comments|null */
     private $commentsService = null;
+    /** @var \Tickets\Service\TicketForms|null */
+    private $ticketFormsService = null;
 
 
     /**
@@ -281,21 +284,7 @@ class Tickets
      */
     public function previewTicket($data = array())
     {
-        $message = '';
-        foreach ($data as $k => $v) {
-            if ($k == 'content') {
-                if (!$data[$k] = $this->Jevix($v, 'tickets\Model\Ticket')) {
-                    return $this->error($this->modx->lexicon('err_no_jevix'));
-                }
-            } else {
-                $data[$k] = $this->sanitizeString($v);
-            }
-        }
-
-        $preview = $this->getChunk($this->config['tplPreview'], $data);
-        $preview = $this->pdoTools->fastProcess($preview);
-
-        return $this->success($message, array('preview' => $preview));
+        return $this->ticketForms()->previewTicket($data);
     }
 
 
@@ -436,44 +425,7 @@ class Tickets
      */
     public function deleteTicket($data, $restore = false)
     {
-        $restore = (bool)$restore;
-        $id = (int)$data['id'];
-        if (empty($data['id'])) {
-            return $this->error($this->modx->lexicon('ticket_err_id', array('id' => $id)));
-        }
-        $fields = array();
-        $fields['class_key'] = 'tickets\Model\Ticket';
-        $fields['id'] = $id;
-        $processorname = $restore ? 'Tickets\\Processors\\Web\\Ticket\\Undelete' : 'Tickets\\Processors\\Web\\Ticket\\Delete';
-        $response = $this->runProcessor($processorname, $fields);
-
-        /** @var modProcessorResponse $response */
-        if ($response->isError()) {
-            $this->modx->log(modX::LOG_LEVEL_INFO,
-                '[Tickets] Unable to delete Ticket: ' . $response->getMessage());
-
-            return $this->error($response->getMessage(), $response->getFieldErrors());
-        } else {
-            $message = $this->modx->lexicon($restore ? 'ticket_undeleted_text':'ticket_deleted_text');
-            $is_redir = $restore ? 'redirectUnDeleted':'redirectDeleted';
-            if (!empty($this->config[$is_redir])) {
-                $url = $this->modx->makeUrl((int)$this->config[$is_redir], '', '', 'full');
-            } else {
-                $url = $_SERVER['HTTP_REFERER'] ?? '';
-                if (!preg_match('/\b' . $id . '\b/', $url)) {
-                    $url .= strpos($url, '?') !== false
-                        ? '&tid=' . $id
-                        : '?tid=' . $id;
-                }
-            }
-            if (empty($url)) {
-                $url = $this->modx->getOption('site_url');
-            }
-            $results['redirect'] = $url;
-        }
-        $this->bumpLatestCacheVersion();
-
-        return $this->success($message, $results);
+        return $this->ticketForms()->deleteTicket($data, $restore);
     }
 
     /**
@@ -485,172 +437,7 @@ class Tickets
      */
     public function saveTicket($data = array())
     {
-        $requiredFields = array_map('trim', explode(',', $this->config['requiredFields']));
-        $requiredFields = array_unique(array_merge($requiredFields, array('parent', 'pagetitle', 'content')));
-        $allowedFields = array_map('trim', explode(',', $this->config['allowedFields']));
-        $allowedFields = array_unique(array_merge($allowedFields, $requiredFields));
-        $bypassFields = array_map('trim', explode(',', $this->config['bypassFields']));
-
-        $validate = $this->config['validate'];
-        $modelPath = $this->modx->getOption('formit.core_path', null, $this->modx->getOption('core_path').'components/formit/') .'model/formit/';
-        if (!empty($validate) && !file_exists($modelPath . 'formit.class.php')) {
-            // FormIt is optional on the MODX 3 line (no official MODX 3
-            // release); validation is skipped instead of failing the save.
-            $this->modx->log(\MODX\Revolution\modX::LOG_LEVEL_WARN,
-                '[Tickets] &validate is set but FormIt is not installed; validation skipped.');
-        }
-        if (!empty($validate) && file_exists($modelPath . 'formit.class.php')) {
-            $fi = $this->modx->getService(
-                'formit',
-                'FormIt',
-                $modelPath,
-                $this->config
-            );
-
-            if ($fi instanceof \FormIt) {
-                $fi->initialize($this->modx->context->get('key'));
-                $fi->loadRequest();
-                
-                $fields = $fi->request->prepare();
-                $fi->request->handle($fields);
-
-                $errors = $fi->request->validator->getRawErrors();
-                if (!empty($errors)) {
-                    $data = array();
-                    foreach ($errors as $field => $message) {
-                        $data[$field] = ['field' => $field, 'message' => $message];
-                    }
-                    return $this->error('', $data);
-                }
-            }
-        }
-
-        // `disable_jevix` is a section/ticket property, not a Tickets
-        // config key: resolve it from the parent section (or the
-        // ticket being updated) so trusted sections keep their HTML.
-        $disableJevix = !empty($this->config['disable_jevix']);
-        if (!$disableJevix) {
-            $sectionId = !empty($data['parent']) ? (int)$data['parent'] : 0;
-            if (!$sectionId && !empty($data['tid'])
-                && $existingTicket = $this->modx->getObject('tickets\Model\Ticket', (int)$data['tid'])
-            ) {
-                $sectionId = (int)$existingTicket->get('parent');
-            }
-            if ($sectionId && $section = $this->modx->getObject('tickets\Model\TicketsSection', $sectionId)) {
-                $sectionProperties = $section->get('properties');
-                $disableJevix = !empty($sectionProperties['disable_jevix']);
-            }
-        }
-
-        $fields = array();
-        foreach ($allowedFields as $field) {
-            if (in_array($field, $allowedFields) && array_key_exists($field, $data)) {
-                $value = $data[$field];
-                if ($field === 'content' && !$disableJevix
-                    && !in_array($field, $bypassFields)
-                ) {
-                    // Never store unsanitized ticket content (stored-XSS
-                    // hardening; output filtering in Ticket::getContent()
-                    // remains as a second layer). Fail closed without Jevix.
-                    $value = $this->Jevix($value, 'tickets\Model\Ticket');
-                    if ($value === false) {
-                        return $this->error($this->modx->lexicon('err_no_jevix'));
-                    }
-                } elseif ($field !== 'content' && !in_array($field, $bypassFields)) {
-                    $value = $this->sanitizeString($value);
-                }
-                $fields[$field] = $value;
-            }
-        }
-
-        switch ($data['action']) {
-            case 'ticket/save':
-                $fields['published'] = null;
-                break;
-            case 'ticket/draft':
-                $fields['published'] = false;
-                break;
-            default:
-                $fields['published'] = true;
-        }
-
-        $fields['requiredFields'] = $requiredFields;
-        $fields['class_key'] = 'tickets\Model\Ticket';
-        if (!empty($this->config['sections']) && is_array($this->config['sections'])) {
-            $fields['sections'] = $this->config['sections'];
-        }
-        if (!empty($data['tid'])) {
-            $fields['id'] = (int)$data['tid'];
-            if ($ticket = $this->modx->getObject('tickets\Model\Ticket', array('class_key' => 'tickets\Model\Ticket', 'id' => $fields['id']))) {
-                $fields['context_key'] = $ticket->get('context_key');
-                $fields['alias'] = $ticket->get('alias');
-                $response = $this->modx->runProcessor('resource/update', $fields);
-            } else {
-                return $this->error($this->modx->lexicon('ticket_err_id', array('id' => $fields['id'])));
-            }
-        } else {
-            $response = $this->modx->runProcessor('resource/create', $fields);
-        }
-
-        /** @var modProcessorResponse $response */
-        if ($response->isError()) {
-            $this->modx->log(modX::LOG_LEVEL_INFO,
-                '[Tickets] Unable to save Ticket: ' . $response->getMessage() . print_r($response->getFieldErrors(),
-                    1));
-
-            return $this->error($response->getMessage(), $response->getFieldErrors());
-        } elseif ($ticket = $this->modx->getObject('tickets\Model\Ticket', $response->response['object']['id'])) {
-            $ticket = $ticket->toArray();
-            $this->sendTicketMails($ticket);
-        }
-
-        $id = $response->response['object']['id'];
-        $message = '';
-        $results = array(
-            'id' => $id,
-            'content' => !empty($ticket['content'])
-                ? html_entity_decode($ticket['content'])
-                : '',
-        );
-        switch ($data['action']) {
-            case 'ticket/save':
-                $message = $this->modx->lexicon('ticket_saved');
-                break;
-            case 'ticket/draft':
-                if (!empty($this->config['redirectUnpublished'])) {
-                    $url = $this->modx->makeUrl((int)$this->config['redirectUnpublished'], '', '', 'full');
-                } else {
-                    $url = $_SERVER['HTTP_REFERER'] ?? '';
-                    if (!preg_match('/\b' . $id . '\b/', $url)) {
-                        $url .= strpos($url, '?') !== false
-                            ? '&tid=' . $id
-                            : '?tid=' . $id;
-                    }
-                }
-                if (empty($url)) {
-                    $url = $this->modx->getOption('site_url');
-                }
-                $results['redirect'] = $url;
-                break;
-            default:
-                $redirectTo = !empty($this->config['redirectTo']) ? (int)$this->config['redirectTo'] : 0;
-                $target = ($redirectTo > 0 && empty($data['tid'])) ? $redirectTo : $id;
-                $url = $this->modx->makeUrl($target, '', '', 'full');
-                if (empty($url) && $target !== $id) {
-                    $url = $this->modx->makeUrl($id, '', '', 'full');
-                }
-                if (empty($url)) {
-                    $url = $this->modx->getOption('site_url');
-                }
-                $results['redirect'] = $url;
-        }
-
-        // File rows attach in ticket create/update processors.
-        // Gallery3x sync runs from TicketFile after attach when
-        // tickets.gallery3x_sync is on.
-        $this->bumpLatestCacheVersion();
-
-        return $this->success($message, $results);
+        return $this->ticketForms()->saveTicket($data);
     }
 
 
@@ -664,34 +451,7 @@ class Tickets
      */
     public function voteTicket($id, $value = 1)
     {
-        $data = array('id' => $id, 'value' => $value);
-        /** @var modProcessorResponse $response */
-        if (!empty($id)) {
-            $response = $this->runProcessor('Tickets\\Processors\\Web\\Ticket\\Vote', $data);
-            if ($response->isError()) {
-                return $this->error($response->getMessage());
-            } else {
-                $this->bumpLatestCacheVersion();
-                $data = $response->getObject();
-                $rating = abs($data['rating_plus']) + abs($data['rating_minus']);
-                $data['title'] = $this->modx->lexicon('ticket_rating_total')
-                    . " {$rating}: ↑{$data['rating_plus']} "
-                    . $this->modx->lexicon('ticket_rating_and')
-                    . ' ↓' . abs((int)$data['rating_minus']);
-                if ($data['rating'] > 0) {
-                    $data['rating'] = '+' . $data['rating'];
-                    $data['status'] = 1;
-                } elseif ($data['rating'] < 0) {
-                    $data['status'] = -1;
-                } else {
-                    $data['status'] = 0;
-                }
-
-                return $this->success('', $data);
-            }
-        }
-
-        return $this->error('tickets_err_unknown');
+        return $this->ticketForms()->voteTicket($id, $value);
     }
 
 
@@ -704,21 +464,7 @@ class Tickets
      */
     public function starTicket($id)
     {
-        $data = array('id' => $id);
-        /** @var modProcessorResponse $response */
-        if (!empty($id)) {
-            $response = $this->runProcessor('Tickets\\Processors\\Web\\Ticket\\Star', $data);
-            if ($response->isError()) {
-                return $this->error($response->getMessage());
-            } else {
-                $this->bumpLatestCacheVersion();
-                $data = $response->getObject();
-
-                return $this->success('', $data);
-            }
-        }
-
-        return $this->error('tickets_err_unknown');
+        return $this->ticketForms()->starTicket($id);
     }
 
 
@@ -1071,19 +817,7 @@ class Tickets
      */
     public function subscribeSection($id)
     {
-        if (!$this->authenticated) {
-            return $this->error('ticket_err_access_denied');
-        }
-        /** @var TicketsSection $section */
-        if ($section = $this->modx->getObject('tickets\Model\TicketsSection', array('id' => $id, 'class_key' => 'tickets\Model\TicketsSection'))) {
-            $message = $section->Subscribe()
-                ? 'tickets_section_subscribed'
-                : 'tickets_section_unsubscribed';
-
-            return $this->success($this->modx->lexicon($message));
-        } else {
-            return $this->error($this->modx->lexicon('ticket_err_wrong_section'));
-        }
+        return $this->ticketForms()->subscribeSection($id);
     }
 
 
@@ -1096,20 +830,21 @@ class Tickets
      */
     public function subscribeAuthor($id)
     {
-        if (!$this->authenticated) {
-            return $this->error('ticket_err_access_denied');
-        }
-        /** @var TicketsSection $section */
-        if ($profile = $this->modx->getObject('tickets\Model\TicketAuthor', array('id' => $id))) {
-            $message = $profile->Subscribe()
-                ? 'tickets_author_subscribed'
-                : 'tickets_author_unsubscribed';
-
-            return $this->success($this->modx->lexicon($message));
-        } else {
-            return $this->error($this->modx->lexicon('ticket_err_wrong_author'));
-        }
+        return $this->ticketForms()->subscribeAuthor($id);
     }
+
+    /**
+     * @return \Tickets\Service\TicketForms
+     */
+    private function ticketForms()
+    {
+        if ($this->ticketFormsService === null) {
+            $this->ticketFormsService = new \Tickets\Service\TicketForms($this);
+        }
+
+        return $this->ticketFormsService;
+    }
+
 
     /**
      * Loads an instance of pdoTools
