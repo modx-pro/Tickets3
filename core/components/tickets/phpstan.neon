@@ -7,6 +7,7 @@ parameters:
         - model
         - elements
         - cron
+        - processors
     excludePaths:
         analyse:
             - vendor (?)

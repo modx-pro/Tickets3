@@ -20,6 +20,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Чанки конвертированы под Fenom: простые плейсхолдеры `[[+field]]` → `{$field}`, `[[+field:htmlent]]` → `{$field|escape}`; точечные плейсхолдеры, `[[%lexicon]]` и условные модификаторы остаются на поддерживаемом parser-fallback.
 - `Ticket Delete/Undelete` на фронтенде сохраняют прежнее правило автора/удалившего поверх core-процессоров MODX 3; `section/create|update` и `ticket/create|update` используют MODX 3 Resource-процессоры с закреплённым `getInstance()`.
 - Загрузка файлов: процессор больше не оставляет колонку `thumb` записи файла незаполненной — на строгом MySQL 8 insert без неё падал, и файл не сохранялся в БД, хотя интерфейс рапортовал успешную загрузку (#281).
+- PHPStan анализирует каталог `processors`; текущие ошибки уровня 5 лежат в baseline, новая ошибка в процессоре валит CI (#84).
 
 ### Fixed
 

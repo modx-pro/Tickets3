@@ -1151,3 +1151,519 @@ parameters:
 			identifier: varTag.variableNotFound
 			count: 3
 			path: model/tickets/tickets.class.php
+
+		-
+			message: '#^Method Tickets\\Processors\\Mgr\\Author\\GetList\:\:prepareQueryBeforeCount\(\) should return Tickets\\Processors\\Mgr\\Author\\xPDOQuery but returns xPDO\\Om\\xPDOQuery\.$#'
+			identifier: return.type
+			count: 1
+			path: processors/mgr/author/getlist.class.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$c with type Tickets\\Processors\\Mgr\\Author\\xPDOQuery is not subtype of native type xPDO\\Om\\xPDOQuery\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: processors/mgr/author/getlist.class.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$object with type Tickets\\Processors\\Mgr\\Author\\xPDOObject is not subtype of native type xPDO\\Om\\xPDOObject\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: processors/mgr/author/getlist.class.php
+
+		-
+			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_ERROR\.$#'
+			identifier: classConstant.notFound
+			count: 2
+			path: processors/mgr/comment/create.class.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and false will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: processors/mgr/comment/create.class.php
+
+		-
+			message: '#^Variable \$thread in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/mgr/comment/delete.class.php
+
+		-
+			message: '#^Method Tickets\\Processors\\Mgr\\Comment\\GetList\:\:prepareQueryBeforeCount\(\) should return Tickets\\Processors\\Mgr\\Comment\\xPDOQuery but returns xPDO\\Om\\xPDOQuery\.$#'
+			identifier: return.type
+			count: 1
+			path: processors/mgr/comment/getlist.class.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$c with type Tickets\\Processors\\Mgr\\Comment\\xPDOQuery is not subtype of native type xPDO\\Om\\xPDOQuery\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: processors/mgr/comment/getlist.class.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$object with type Tickets\\Processors\\Mgr\\Comment\\xPDOObject is not subtype of native type xPDO\\Om\\xPDOObject\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: processors/mgr/comment/getlist.class.php
+
+		-
+			message: '#^Variable \$parents in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: processors/mgr/comment/getlist.class.php
+
+		-
+			message: '#^Variable \$threads in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: processors/mgr/comment/getlist.class.php
+
+		-
+			message: '#^Instanceof between Tickets\\Tickets and Tickets\\Tickets will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: processors/mgr/comment/multiple.class.php
+
+		-
+			message: '#^Variable \$Tickets in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/mgr/comment/publish.class.php
+
+		-
+			message: '#^Variable \$thread in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 2
+			path: processors/mgr/comment/publish.class.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$parent with type Tickets\\Processors\\Mgr\\Comment\\TicketComment is not subtype of native type tickets\\Model\\TicketComment\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: processors/mgr/comment/remove.class.php
+
+		-
+			message: '#^Parameter \#1 \$parent of method Tickets\\Processors\\Mgr\\Comment\\Remove\:\:getChildren\(\) expects tickets\\Model\\TicketComment, Tickets\\Processors\\Mgr\\Comment\\TicketComment given\.$#'
+			identifier: argument.type
+			count: 2
+			path: processors/mgr/comment/remove.class.php
+
+		-
+			message: '#^Variable \$thread in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/mgr/comment/remove.class.php
+
+		-
+			message: '#^Variable \$thread in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/mgr/comment/undelete.class.php
+
+		-
+			message: '#^Variable \$Tickets in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/mgr/comment/unpublish.class.php
+
+		-
+			message: '#^Variable \$thread in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 2
+			path: processors/mgr/comment/unpublish.class.php
+
+		-
+			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_ERROR\.$#'
+			identifier: classConstant.notFound
+			count: 2
+			path: processors/mgr/comment/update.class.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and false will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: processors/mgr/comment/update.class.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: processors/mgr/section/create.class.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: processors/mgr/section/getlist.class.php
+
+		-
+			message: '#^Method Tickets\\Processors\\Mgr\\Section\\GetList\:\:prepareQueryBeforeCount\(\) should return Tickets\\Processors\\Mgr\\Section\\xPDOQuery but returns xPDO\\Om\\xPDOQuery\.$#'
+			identifier: return.type
+			count: 1
+			path: processors/mgr/section/getlist.class.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$c with type Tickets\\Processors\\Mgr\\Section\\xPDOQuery is not subtype of native type xPDO\\Om\\xPDOQuery\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: processors/mgr/section/getlist.class.php
+
+		-
+			message: '#^Parameter \#1 \$c of method MODX\\Revolution\\Processors\\Model\\GetListProcessor\:\:prepareQueryAfterCount\(\) expects xPDO\\Om\\xPDOQuery, Tickets\\Processors\\Mgr\\Section\\xPDOQuery given\.$#'
+			identifier: argument.type
+			count: 1
+			path: processors/mgr/section/getlist.class.php
+
+		-
+			message: '#^Variable \$object in PHPDoc tag @var does not match any variable in the foreach loop\: \$array$#'
+			identifier: varTag.differentVariable
+			count: 1
+			path: processors/mgr/section/getlist.class.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: processors/mgr/section/update.class.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$object with type Tickets\\Processors\\Mgr\\Subscribe\\xPDOObject is not subtype of native type xPDO\\Om\\xPDOObject\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: processors/mgr/subscribe/getlist.class.php
+
+		-
+			message: '#^Instanceof between Tickets\\Tickets and Tickets\\Tickets will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: processors/mgr/subscribe/multiple.class.php
+
+		-
+			message: '#^Method Tickets\\Processors\\Mgr\\Thread\\GetList\:\:prepareQueryBeforeCount\(\) should return Tickets\\Processors\\Mgr\\Thread\\xPDOQuery but returns xPDO\\Om\\xPDOQuery\.$#'
+			identifier: return.type
+			count: 1
+			path: processors/mgr/thread/getlist.class.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$c with type Tickets\\Processors\\Mgr\\Thread\\xPDOQuery is not subtype of native type xPDO\\Om\\xPDOQuery\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: processors/mgr/thread/getlist.class.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$object with type Tickets\\Processors\\Mgr\\Thread\\xPDOObject is not subtype of native type xPDO\\Om\\xPDOObject\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: processors/mgr/thread/getlist.class.php
+
+		-
+			message: '#^Instanceof between Tickets\\Tickets and Tickets\\Tickets will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: processors/mgr/thread/multiple.class.php
+
+		-
+			message: '#^Parameter \#5 \$target of static method tickets\\Model\\TicketFile\:\:attachFilesToObject\(\) expects xPDO\\Om\\xPDOObject, Tickets\\Processors\\Mgr\\Ticket\\Ticket given\.$#'
+			identifier: argument.type
+			count: 1
+			path: processors/mgr/ticket/create.class.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: processors/mgr/ticket/create.class.php
+
+		-
+			message: '#^Variable \$Tickets in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/mgr/ticket/create.class.php
+
+		-
+			message: '#^Variable \$section in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 2
+			path: processors/mgr/ticket/create.class.php
+
+		-
+			message: '#^Method Tickets\\Processors\\Mgr\\Ticket\\GetList\:\:prepareQueryBeforeCount\(\) should return Tickets\\Processors\\Mgr\\Ticket\\xPDOQuery but returns xPDO\\Om\\xPDOQuery\.$#'
+			identifier: return.type
+			count: 1
+			path: processors/mgr/ticket/getlist.class.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$c with type Tickets\\Processors\\Mgr\\Ticket\\xPDOQuery is not subtype of native type xPDO\\Om\\xPDOQuery\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: processors/mgr/ticket/getlist.class.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$object with type Tickets\\Processors\\Mgr\\Ticket\\xPDOObject is not subtype of native type xPDO\\Om\\xPDOObject\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: processors/mgr/ticket/getlist.class.php
+
+		-
+			message: '#^Instanceof between Tickets\\Tickets and Tickets\\Tickets will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: processors/mgr/ticket/multiple.class.php
+
+		-
+			message: '#^Variable \$Tickets in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/mgr/ticket/publish.class.php
+
+		-
+			message: '#^Parameter \#5 \$target of static method tickets\\Model\\TicketFile\:\:attachFilesToObject\(\) expects xPDO\\Om\\xPDOObject, Tickets\\Processors\\Mgr\\Ticket\\Ticket given\.$#'
+			identifier: argument.type
+			count: 1
+			path: processors/mgr/ticket/update.class.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: processors/mgr/ticket/update.class.php
+
+		-
+			message: '#^Variable \$Tickets in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/mgr/ticket/update.class.php
+
+		-
+			message: '#^Variable \$section in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 2
+			path: processors/mgr/ticket/update.class.php
+
+		-
+			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_ERROR\.$#'
+			identifier: classConstant.notFound
+			count: 2
+			path: processors/web/comment/create.class.php
+
+		-
+			message: '#^Parameter \#5 \$target of static method tickets\\Model\\TicketFile\:\:attachFilesToObject\(\) expects xPDO\\Om\\xPDOObject, Tickets\\Processors\\Web\\Comment\\TicketComment given\.$#'
+			identifier: argument.type
+			count: 1
+			path: processors/web/comment/create.class.php
+
+		-
+			message: '#^Variable \$section in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/web/comment/create.class.php
+
+		-
+			message: '#^Variable \$thread in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/web/comment/create.class.php
+
+		-
+			message: '#^Variable \$ticket in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/web/comment/create.class.php
+
+		-
+			message: '#^Variable \$object in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/web/comment/star.class.php
+
+		-
+			message: '#^Variable \$star in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/web/comment/star.class.php
+
+		-
+			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_ERROR\.$#'
+			identifier: classConstant.notFound
+			count: 2
+			path: processors/web/comment/update.class.php
+
+		-
+			message: '#^Parameter \#5 \$target of static method tickets\\Model\\TicketFile\:\:attachFilesToObject\(\) expects xPDO\\Om\\xPDOObject, Tickets\\Processors\\Web\\Comment\\TicketComment given\.$#'
+			identifier: argument.type
+			count: 1
+			path: processors/web/comment/update.class.php
+
+		-
+			message: '#^Variable \$section in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/web/comment/vote.class.php
+
+		-
+			message: '#^Variable \$thread in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/web/comment/vote.class.php
+
+		-
+			message: '#^Variable \$ticket in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/web/comment/vote.class.php
+
+		-
+			message: '#^Constant MODX_CORE_PATH not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: processors/web/file/delete.class.php
+
+		-
+			message: '#^Variable \$file in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/web/file/delete.class.php
+
+		-
+			message: '#^Constant MODX_CORE_PATH not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: processors/web/file/desc.class.php
+
+		-
+			message: '#^Variable \$file in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/web/file/desc.class.php
+
+		-
+			message: '#^Constant MODX_CORE_PATH not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: processors/web/file/sort.class.php
+
+		-
+			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_ERROR\.$#'
+			identifier: classConstant.notFound
+			count: 3
+			path: processors/web/file/upload.class.php
+
+		-
+			message: '#^Call to an undefined method tickets\\Model\\Ticket\:\:cleanAlias\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: processors/web/file/upload.class.php
+
+		-
+			message: '#^Constant MODX_CORE_PATH not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: processors/web/file/upload.class.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: processors/web/file/upload.class.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: processors/web/file/upload.class.php
+
+		-
+			message: '#^Parameter \#2 \$return of function print_r expects bool, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: processors/web/file/upload.class.php
+
+		-
+			message: '#^Property Tickets\\Processors\\Web\\File\\Upload\:\:\$ticket \(tickets\\Model\\Ticket\) does not accept default value of type int\.$#'
+			identifier: property.defaultValue
+			count: 1
+			path: processors/web/file/upload.class.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: processors/web/file/uploadcomment.class.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: processors/web/file/uploadcomment.class.php
+
+		-
+			message: '#^Parameter \#1 \$object \(tickets\\Model\\TicketComment\) of method Tickets\\Processors\\Web\\File\\UploadComment\:\:isAllowedOwner\(\) should be compatible with parameter \$object \(tickets\\Model\\Ticket\) of method Tickets\\Processors\\Web\\File\\Upload\:\:isAllowedOwner\(\)$#'
+			identifier: method.childParameterType
+			count: 1
+			path: processors/web/file/uploadcomment.class.php
+
+		-
+			message: '#^Parameter \#1 \$object of method Tickets\\Processors\\Web\\File\\Upload\:\:isAllowedOwner\(\) expects tickets\\Model\\Ticket, tickets\\Model\\TicketComment given\.$#'
+			identifier: argument.type
+			count: 1
+			path: processors/web/file/uploadcomment.class.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: processors/web/section/getlist.class.php
+
+		-
+			message: '#^Parameter \#1 \$num of function abs expects float\|int, string given\.$#'
+			identifier: argument.type
+			count: 4
+			path: processors/web/section/getlist.class.php
+
+		-
+			message: '#^Access to an undefined property tickets\\Model\\TicketThread\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: processors/web/thread/get.class.php
+
+		-
+			message: '#^Variable \$object in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/web/ticket/star.class.php
+
+		-
+			message: '#^Variable \$star in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/web/ticket/star.class.php
+
+		-
+			message: '#^Access to an undefined property MODX\\Revolution\\modResource\:\:\$createdby\.$#'
+			identifier: property.notFound
+			count: 1
+			path: processors/web/ticket/vote.class.php
+
+		-
+			message: '#^Access to an undefined property MODX\\Revolution\\modResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: processors/web/ticket/vote.class.php
+
+		-
+			message: '#^Call to an undefined method MODX\\Revolution\\modResource\:\:setProperties\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: processors/web/ticket/vote.class.php
+
+		-
+			message: '#^Variable \$section in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/web/ticket/vote.class.php
+
+		-
+			message: '#^Variable \$vote in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: processors/web/ticket/vote.class.php
