@@ -967,6 +967,72 @@ parameters:
 			path: model/tickets/Service/Mail.php
 
 		-
+			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_INFO\.$#'
+			identifier: classConstant.notFound
+			count: 1
+			path: model/tickets/Service/Comments.php
+
+		-
+			message: '#^Call to an undefined method MODX\\Revolution\\modX\:\:getFieldMeta\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: model/tickets/Service/Comments.php
+
+		-
+			message: '#^Call to an undefined method MODX\\Revolution\\modX\:\:getSelectColumns\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: model/tickets/Service/Comments.php
+
+		-
+			message: '#^Call to an undefined method MODX\\Revolution\\modX\:\:stripTags\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: model/tickets/Service/Comments.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: model/tickets/Service/Comments.php
+
+		-
+			message: '#^Parameter \#2 \$return of function print_r expects bool, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: model/tickets/Service/Comments.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and false will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: model/tickets/Service/Comments.php
+
+		-
+			message: '#^Variable \$response in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 2
+			path: model/tickets/Service/Comments.php
+
+		-
+			message: '#^Variable \$thread in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: model/tickets/Service/Comments.php
+
+		-
+			message: '#^Variable \$tpl in empty\(\) always exists and is always falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: model/tickets/Service/Comments.php
+
+		-
+			message: '#^Variable \$user in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 2
+			path: model/tickets/Service/Comments.php
+
+		-
 			message: '#^Access to an undefined property MODX\\Revolution\\modX\:\:\$error\.$#'
 			identifier: property.notFound
 			count: 1
@@ -981,7 +1047,7 @@ parameters:
 		-
 			message: '#^Access to undefined constant MODX\\Revolution\\modX\:\:LOG_LEVEL_INFO\.$#'
 			identifier: classConstant.notFound
-			count: 3
+			count: 2
 			path: model/tickets/tickets.class.php
 
 		-
@@ -991,21 +1057,9 @@ parameters:
 			path: model/tickets/tickets.class.php
 
 		-
-			message: '#^Call to an undefined method MODX\\Revolution\\modX\:\:getFieldMeta\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: model/tickets/tickets.class.php
-
-		-
 			message: '#^Call to an undefined method MODX\\Revolution\\modX\:\:getParser\(\)\.$#'
 			identifier: method.notFound
 			count: 2
-			path: model/tickets/tickets.class.php
-
-		-
-			message: '#^Call to an undefined method MODX\\Revolution\\modX\:\:getSelectColumns\(\)\.$#'
-			identifier: method.notFound
-			count: 3
 			path: model/tickets/tickets.class.php
 
 		-
@@ -1039,12 +1093,6 @@ parameters:
 			path: model/tickets/tickets.class.php
 
 		-
-			message: '#^Call to an undefined method MODX\\Revolution\\modX\:\:stripTags\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: model/tickets/tickets.class.php
-
-		-
 			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
 			identifier: function.impossibleType
 			count: 1
@@ -1065,12 +1113,6 @@ parameters:
 		-
 			message: '#^Default value of the parameter \#2 \$restore \(false\) of method Tickets\\Tickets\:\:deleteTicket\(\) is incompatible with type array\.$#'
 			identifier: parameter.defaultValue
-			count: 1
-			path: model/tickets/tickets.class.php
-
-		-
-			message: '#^Left side of && is always true\.$#'
-			identifier: booleanAnd.leftAlwaysTrue
 			count: 1
 			path: model/tickets/tickets.class.php
 
@@ -1113,7 +1155,7 @@ parameters:
 		-
 			message: '#^Parameter \#2 \$return of function print_r expects bool, int given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 1
 			path: model/tickets/tickets.class.php
 
 		-
@@ -1143,13 +1185,13 @@ parameters:
 		-
 			message: '#^Strict comparison using \=\=\= between string and false will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
-			count: 2
+			count: 1
 			path: model/tickets/tickets.class.php
 
 		-
 			message: '#^Variable \$response in PHPDoc tag @var does not exist\.$#'
 			identifier: varTag.variableNotFound
-			count: 4
+			count: 2
 			path: model/tickets/tickets.class.php
 
 		-
@@ -1158,23 +1200,6 @@ parameters:
 			count: 2
 			path: model/tickets/tickets.class.php
 
-		-
-			message: '#^Variable \$thread in PHPDoc tag @var does not exist\.$#'
-			identifier: varTag.variableNotFound
-			count: 1
-			path: model/tickets/tickets.class.php
-
-		-
-			message: '#^Variable \$tpl in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: model/tickets/tickets.class.php
-
-		-
-			message: '#^Variable \$user in PHPDoc tag @var does not exist\.$#'
-			identifier: varTag.variableNotFound
-			count: 2
-			path: model/tickets/tickets.class.php
 
 		-
 			message: '#^Method Tickets\\Processors\\Mgr\\Author\\GetList\:\:prepareQueryBeforeCount\(\) should return Tickets\\Processors\\Mgr\\Author\\xPDOQuery but returns xPDO\\Om\\xPDOQuery\.$#'

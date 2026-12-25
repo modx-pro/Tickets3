@@ -5,11 +5,9 @@ namespace Tickets;
 use MODX\Revolution\modManagerController;
 use MODX\Revolution\modX;
 use ModxPro\PdoTools\Fetch;
-use PDO;
 use tickets\Model\Ticket;
 use tickets\Model\TicketsSection;
 use tickets\Model\TicketComment;
-use tickets\Model\TicketThread;
 use tickets\Model\TicketFile;
 use tickets\Model\TicketAuthor;
 use tickets\Model\TicketAuthorAction;
@@ -21,6 +19,7 @@ use tickets\Model\TicketTotal;
 require_once __DIR__ . '/Service/Files.php';
 require_once __DIR__ . '/Service/Jevix.php';
 require_once __DIR__ . '/Service/Mail.php';
+require_once __DIR__ . '/Service/Comments.php';
 
 class Tickets
 {
@@ -48,14 +47,14 @@ class Tickets
     /** @var array */
     public $config = array();
     private $prepareCommentCustom = null;
-    private $last_view = 0;
-    private $first_unread_marked = array();
     /** @var \Tickets\Service\Files|null */
     private $filesService = null;
     /** @var \Tickets\Service\Jevix|null */
     private $jevixService = null;
     /** @var \Tickets\Service\Mail|null */
     private $mailService = null;
+    /** @var \Tickets\Service\Comments|null */
+    private $commentsService = null;
 
 
     /**
@@ -734,50 +733,7 @@ class Tickets
      */
     public function previewComment($data = array())
     {
-        $data = self::filterCommentServiceKeys($data);
-
-        // Additional properties
-        $properties = array();
-        $meta = $this->modx->getFieldMeta('tickets\Model\TicketComment');
-        foreach ($data as $k => $v) {
-            if (!isset($meta[$k])) {
-                $properties[$k] = $this->modx->stripTags($v);
-            }
-        }
-        $cleanText = $this->Jevix($data['text'], 'Comment');
-        if ($cleanText === false) {
-            return $this->error($this->modx->lexicon('err_no_jevix'));
-        }
-        // Create comment
-        $comment = $this->modx->newObject('tickets\Model\TicketComment', array(
-            'text' => $cleanText,
-            'createdon' => date('Y-m-d H:i:s'),
-            'createdby' => $this->modx->user->id,
-            'resource' => $this->config['resource'],
-            'properties' => $properties,
-            'mode' => 'preview',
-        ));
-        $comment = $comment->toArray();
-
-        /** @var modUser $user */
-        if ($this->authenticated && $user = $this->modx->getObject('MODX\Revolution\modUser', $this->modx->user->id)) {
-            $comment['name'] = ($this->modx->user->Profile->fullname == '') ? $this->modx->user->username : $this->modx->user->Profile->fullname;
-            $comment['email'] = $this->modx->user->Profile->email;
-            /** @var modUserProfile $profile */
-            $profile = $this->modx->user->Profile;
-            $comment = array_merge($profile->toArray(), $user->toArray(), $comment);
-        } else {
-            $comment['name'] = !empty($data['name'])
-                ? $data['name']
-                : '';
-            $comment['email'] = !empty($data['email'])
-                ? $data['email']
-                : '';
-        }
-        $preview = $this->templateNode($comment, $this->config['tplCommentGuest']);
-        $preview = preg_replace('/\[\[.*?\]\]/', '', $preview);
-
-        return $this->success('', array('preview' => $preview));
+        return $this->comments()->previewComment($data);
     }
 
 
@@ -790,111 +746,7 @@ class Tickets
      */
     public function saveComment($data = array())
     {
-        $validate = $this->config['validate'];
-        $modelPath = $this->modx->getOption('formit.core_path', null, $this->modx->getOption('core_path').'components/formit/') .'model/formit/';
-        if (!empty($validate) && file_exists($modelPath . 'formit.class.php')) {
-            $fi = $this->modx->getService(
-                'formit',
-                'FormIt',
-                $modelPath,
-                $this->config
-            );
-
-            if ($fi instanceof \FormIt) {
-                $fi->initialize($this->modx->context->get('key'));
-                $fi->loadRequest();
-                
-                $fields = $fi->request->prepare();
-                $fi->request->handle($fields);
-
-                $errors = $fi->request->validator->getRawErrors();
-                if (!empty($errors)) {
-                    $data = array();
-                    foreach ($errors as $field => $message) {
-                        $data[$field] = ['field' => $field, 'message' => $message];
-                    }
-                    return $this->error('', $data);
-                }
-            }
-        }
-        unset($data['action'], $data['raw']);
-        $data['allowGuest'] = !empty($this->config['allowGuest']);
-        $data['allowGuestEdit'] = !empty($this->config['allowGuestEdit']);
-        $data['requiredFields'] = $this->config['requiredFields'];
-        $data['published'] = (!$this->authenticated && empty($this->config['autoPublishGuest'])) || ($this->authenticated && empty($this->config['autoPublish']))
-            ? false
-            : true;
-        if ($this->authenticated) {
-            if (empty($data['name'])) {
-                $data['name'] = ($this->modx->user->Profile->get('fullname') == '') ? $this->modx->user->get('username') : $this->modx->user->Profile->get('fullname');
-            }
-            $data['email'] = $this->modx->user->Profile->get('email');
-        } else {
-            if (!empty($this->config['enableCaptcha'])) {
-                if ($data['captcha'] != $_SESSION['TicketComments']['captcha']) {
-                    $captcha = $this->modx->lexicon('ticket_comment_captcha', $this->getCaptcha());
-
-                    return $this->error($this->modx->lexicon('ticket_comment_err_captcha'),
-                        array('captcha' => $captcha));
-                }
-            }
-            $data['name'] = !empty($data['name'])
-                ? $data['name']
-                : '';
-            $data['email'] = !empty($data['email'])
-                ? $data['email']
-                : '';
-        }
-        unset($data['rating'], $data['rating_plus'], $data['rating_minus']);
-
-        if (!empty($data['id'])) {
-            $response = $this->runProcessor('Tickets\\Processors\\Web\\Comment\\Update', $data);
-        } else {
-            $response = $this->runProcessor('Tickets\\Processors\\Web\\Comment\\Create', $data);
-        }
-        /** @var modProcessorResponse $response */
-        if ($response->isError()) {
-            $this->modx->log(modX::LOG_LEVEL_INFO,
-                '[Tickets] Unable to save Comment: ' . $response->getMessage() . print_r($response->getFieldErrors(),
-                    1));
-
-            return $this->error($response->getMessage(), $response->getFieldErrors());
-        } else {
-            $comment = $response->getObject();
-            $commentId = isset($comment['id']) ? (int)$comment['id'] : 0;
-            $comment['mode'] = 'save';
-            $comment['new_parent'] = $data['parent'];
-            $comment['resource'] = $this->config['resource'];
-            $comment['vote'] = $comment['star'] = '';
-
-            /** @var modUser $user */
-            if ($user = $this->modx->getObject('MODX\Revolution\modUser', $comment['createdby'])) {
-                /** @var modUserProfile $profile */
-                $profile = $user->getOne('Profile');
-                $comment = array_merge($profile->toArray(), $user->toArray(), $comment);
-            }
-
-            if (empty($data['id'])) {
-                $this->sendCommentMails($comment);
-            }
-
-            $data = array('id' => $commentId);
-            $data['captcha'] = empty($comment['createdby']) && !empty($this->config['enableCaptcha'])
-                ? $this->modx->lexicon('ticket_comment_captcha', $this->getCaptcha())
-                : '';
-            if ($comment['published']) {
-                // Comment processors bump the TicketLatest version via
-                // TicketComment::clearTicketCache() in afterSave (#254).
-                $this->modx->cacheManager->delete('tickets/latest.comments');
-                $this->modx->cacheManager->delete('tickets/latest.tickets');
-                $comment = $this->templateNode($comment, $this->config['tplCommentAuth']);
-                $data['comment'] = preg_replace('/\[\[.*?\]\]/', '', $comment);
-
-                return $this->success('', $data);
-            } else {
-                return $this->success($this->modx->lexicon('ticket_unpublished_comment'), $data);
-            }
-        }
+        return $this->comments()->saveComment($data);
     }
 
 
@@ -908,35 +760,7 @@ class Tickets
      */
     public function voteComment($id, $value = 1)
     {
-        $data = array('id' => $id, 'value' => $value);
-
-        /** @var modProcessorResponse $response */
-        if (!empty($id)) {
-            $response = $this->runProcessor('Tickets\\Processors\\Web\\Comment\\Vote', $data);
-            if ($response->isError()) {
-                return $this->error($response->getMessage());
-            } else {
-                $this->bumpLatestCacheVersion();
-                $data = $response->getObject();
-                $rating = abs($data['rating_plus']) + abs($data['rating_minus']);
-                $data['title'] = $this->modx->lexicon('ticket_rating_total')
-                    . " {$rating}: ↑{$data['rating_plus']} "
-                    . $this->modx->lexicon('ticket_rating_and')
-                    . ' ↓' . abs((int)$data['rating_minus']);
-                if ($data['rating'] > 0) {
-                    $data['rating'] = '+' . $data['rating'];
-                    $data['status'] = 1;
-                } elseif ($data['rating'] < 0) {
-                    $data['status'] = -1;
-                } else {
-                    $data['status'] = 0;
-                }
-
-                return $this->success('', $data);
-            }
-        }
-
-        return $this->error('tickets_err_unknown');
+        return $this->comments()->voteComment($id, $value);
     }
 
 
@@ -949,21 +773,7 @@ class Tickets
      */
     public function starComment($id)
     {
-        $data = array('id' => $id);
-        /** @var modProcessorResponse $response */
-        if (!empty($id)) {
-            $response = $this->runProcessor('Tickets\\Processors\\Web\\Comment\\Star', $data);
-            if ($response->isError()) {
-                return $this->error($response->getMessage());
-            } else {
-                $this->bumpLatestCacheVersion();
-                $data = $response->getObject();
-
-                return $this->success('', $data);
-            }
-        }
-
-        return $this->error('tickets_err_unknown');
+        return $this->comments()->starComment($id);
     }
 
 
@@ -976,47 +786,7 @@ class Tickets
      */
     public function getComment($id)
     {
-        $response = $this->runProcessor('Tickets\\Processors\\Web\\Comment\\Get', array('id' => $id));
-        if ($response->isError()) {
-            return $this->error($response->getMessage());
-        }
-
-        $comment = $response->getObject();
-        $time = time() - strtotime($comment['createdon']);
-        $time_limit = $this->config['commentEditTime'];
-
-        if ($this->authenticated && $this->modx->user->id != $comment['createdby']) {
-            return $this->error($this->modx->lexicon('ticket_comment_err_wrong_user'));
-        } elseif (!$this->authenticated) {
-            if (!$this->config['allowGuest'] || !$this->config['allowGuestEdit']) {
-                return $this->error($this->modx->lexicon('ticket_comment_err_guest_edit'));
-            } elseif (!isset($_SESSION['TicketComments']['ids'][$id])) {
-                return $this->error($this->modx->lexicon('ticket_comment_err_wrong_user'));
-            }
-        }
-        // Same rules the update processor enforces for every actor;
-        // guests must not see an edit form the save will reject.
-        if ($this->modx->getCount('tickets\Model\TicketComment', array('parent' => $comment['id']))) {
-            return $this->error($this->modx->lexicon('ticket_comment_err_has_replies'));
-        } elseif ($time >= $time_limit) {
-            return $this->error($this->modx->lexicon('ticket_comment_err_no_time'));
-        } elseif (!empty($comment['deleted'])) {
-            return $this->error($this->modx->lexicon('ticket_err_deleted_comment'));
-        } elseif (empty($comment['published'])) {
-            return $this->error($this->modx->lexicon('ticket_err_unpublished_comment'));
-        }
-
-        $data = array(
-            'raw' => $comment['raw'],
-            'time' => $time_limit - $time,
-            'files' => $this->getFileComment($id),
-        );
-        if (empty($comment['createdby'])) {
-            $data['name'] = $comment['name'];
-            $data['email'] = $comment['email'];
-        }
-
-        return $this->success('', $data);
+        return $this->comments()->getComment($id);
     }
 
     /**
@@ -1042,91 +812,7 @@ class Tickets
      */
     public function getNewComments($name, $log = true)
     {
-        if (!$this->authenticated) {
-            return $this->error($this->modx->lexicon('access_denied'));
-        } elseif ($thread = $this->modx->getObject('tickets\Model\TicketThread', array('name' => $name))) {
-            if ($this->authenticated && $view = $this->modx->getObject('tickets\Model\TicketView',
-                    array('uid' => $this->modx->user->id, 'parent' => $thread->get('resource')))
-            ) {
-                $date = $view->get('timestamp');
-                $q = $this->modx->newQuery('tickets\Model\TicketComment');
-                $q->leftJoin('MODX\Revolution\modUser', 'User', '`User`.`id` = `TicketComment`.`createdby`');
-                $q->leftJoin('MODX\Revolution\modUserProfile', 'Profile', '`Profile`.`internalKey` = `TicketComment`.`createdby`');
-                $q->where(array(
-                    '`TicketComment`.`published`' => 1,
-                    '`TicketComment`.`deleted`' => 0,
-                    '`TicketComment`.`thread`' => $thread->id,
-                    '`TicketComment`.`createdby`:!=' => $this->modx->user->id,
-                ));
-                $q->andCondition(array(
-                    '`TicketComment`.`createdon`:>' => $date,
-                    'OR:`TicketComment`.`editedon`:>' => $date,
-                ));
-
-                $q->sortby('`TicketComment`.`id`', 'ASC');
-                // Bounded fetch: probe one extra row for has_more (#255).
-                $q->limit(101);
-                $q->select($this->modx->getSelectColumns('tickets\Model\TicketComment', 'tickets\Model\TicketComment', '', array('raw'), true));
-                $q->select($this->modx->getSelectColumns('MODX\Revolution\modUser', 'User', '', array('username')));
-                $q->select($this->modx->getSelectColumns('MODX\Revolution\modUserProfile', 'Profile', '', array('id'), true));
-
-                $comments = array();
-                if ($q->prepare() && $q->stmt->execute()) {
-                    $fetched = array();
-                    while ($row = $q->stmt->fetch(PDO::FETCH_ASSOC)) {
-                        $fetched[] = $row;
-                    }
-                    $hasMore = count($fetched) > 100;
-                    $fetched = array_slice($fetched, 0, 100);
-
-                    $maxTimestamp = '';
-                    $lastTimestamp = '';
-                    foreach ($fetched as $row) {
-                        $row['resource'] = $thread->resource;
-                        $row['new_parent'] = $row['parent'];
-                        // The timestamp that qualified this row (new or
-                        // edited after the watermark). Never advance the
-                        // watermark past unreturned rows: when more rows
-                        // remain, use the last returned row's timestamp,
-                        // not the slice max, or unseen comments sharing
-                        // the same second would be skipped forever (#255).
-                        $rowTimestamp = max((string)$row['createdon'], (string)($row['editedon'] ?? ''));
-                        $lastTimestamp = $rowTimestamp;
-                        if ($rowTimestamp > $maxTimestamp) {
-                            $maxTimestamp = $rowTimestamp;
-                        }
-
-                        $tmp = $this->templateNode($row);
-                        $comments[$row['id']] = $tmp;
-                    }
-
-                    if ($log === true && $maxTimestamp !== '') {
-                        // Advance the gate view's watermark (instead of
-                        // logView's "now": comments arriving during
-                        // processing must not be skipped) and drop the
-                        // guest view row for this resource, mirroring
-                        // logView()'s cleanup.
-                        $sessionKey = 'Tickets_User';
-                        if (!empty($_SESSION[$sessionKey])) {
-                            $this->modx->removeCollection('tickets\Model\TicketView', array(
-                                'uid' => 0,
-                                'guest_key' => $_SESSION[$sessionKey],
-                                'parent' => $thread->get('resource'),
-                            ));
-                        }
-                        $view->set('timestamp', $hasMore ? $lastTimestamp : $maxTimestamp);
-                        $view->save();
-                    }
-
-                    return $this->success('', array(
-                        'comments' => $comments,
-                        'has_more' => $hasMore,
-                    ));
-                }
-            }
-        }
-
-        return $this->error('');
+        return $this->comments()->getNewComments($name, $log);
     }
 
 
@@ -1180,142 +866,7 @@ class Tickets
      */
     public function templateNode($node = array(), $tpl = null)
     {
-        $children = null;
-        if (!empty($node['children'])) {
-            foreach ($node['children'] as $v) {
-                $children .= $this->templateNode($v, $tpl);
-            }
-        }
-        $node['has_parent'] = !empty($node['parent']);
-        // Handle rating
-        if (isset($node['ratings']['days_comment_vote'])) {
-            if ($node['ratings']['days_comment_vote'] !== '') {
-                $max = strtotime($node['createdon']) + ((float)$node['ratings']['days_comment_vote'] * 86400);
-                if (time() > $max) {
-                    $node['cant_vote'] = 1;
-                }
-            }
-        }
-        if (!isset($node['cant_vote'])) {
-            if (!$this->authenticated || $this->modx->user->id == $node['createdby']) {
-                $node['cant_vote'] = 1;
-            } elseif (array_key_exists('vote', $node)) {
-                if (empty($node['vote'])) {
-                    $node['can_vote'] = 1;
-                } elseif ($node['vote'] > 0) {
-                    $node['voted_plus'] = 1;
-                    $node['cant_vote'] = 1;
-                } elseif ($node['vote'] < 0) {
-                    $node['voted_minus'] = 1;
-                    $node['cant_vote'] = 1;
-                }
-            }
-        }
-        if ($node['rating'] > 0) {
-            $node['rating'] = '+' . $node['rating'];
-            $node['rating_positive'] = 1;
-            $node['bad'] = '';
-        } elseif ($node['rating'] < 0) {
-            $node['rating_negative'] = 1;
-            $node['bad'] = $node['rating'] >= -5
-                ? ' comment__body--bad comment__body--bad' . abs($node['rating'])
-                : ' comment__body--bad comment__body--bad5';
-        } else {
-            $node['bad'] = '';
-        }
-        // Legacy rows stored rating_minus as a negative number; the
-        // chunk prints it raw, so normalize it to a count here.
-        $node['rating_minus'] = abs((int)$node['rating_minus']);
-        $node['rating_total'] = abs($node['rating_plus']) + $node['rating_minus'];
-
-        // Handle stars
-        if ($this->authenticated && array_key_exists('star', $node)) {
-            $node['can_star'] = 1;
-            $node['stared'] = !empty($node['star']);
-            $node['unstared'] = empty($node['star']);
-        }
-
-        // Check comment novelty
-        if (isset($node['resource']) && $this->last_view === 0) {
-            if ($this->authenticated && $view = $this->modx->getObject('tickets\Model\TicketView',
-                    array('parent' => $node['resource'], 'uid' => $this->modx->user->id))
-            ) {
-                $this->last_view = strtotime($view->get('timestamp'));
-            } else {
-                $this->last_view = -1;
-            }
-        }
-
-        // Processing comment and selecting needed template
-        $node = $this->prepareComment($node);
-        if (empty($tpl)) {
-            $tpl = $this->authenticated || !empty($this->config['allowGuest'])
-                ? $this->config['tplCommentAuth']
-                : $this->config['tplCommentGuest'];
-        }
-        if ($node['deleted']) {
-            $tpl = $this->config['tplCommentDeleted'];
-        }
-        // Special processing for guests
-        if (!empty($node['user_email'])) {
-            $node['email'] = $node['user_email'];
-        }
-        unset($node['user_email']);
-        if (empty($node['fullname']) && !empty($node['name'])) {
-            $node['fullname'] = $node['name'];
-        }
-        $node['guest'] = empty($node['createdby']) ? ' comment--guest' : '';
-        $node['bad_class'] = $node['bad'] ?? '';
-        // --
-
-        if (!empty($children) || !empty($node['has_children'])) {
-            $node['children'] = $children;
-            $node['comment_edit_link'] = false;
-        } elseif ((time() - strtotime($node['createdon']) <= $this->config['commentEditTime'])) {
-            if ($this->modx->user->id && $node['createdby'] == $this->modx->user->id) {
-                $node['comment_edit_link'] = true;
-            } elseif ($this->config['allowGuest'] && $this->config['allowGuestEdit']) {
-                if (isset($_SESSION['TicketComments']['ids'][$node['id']])) {
-                    $node['comment_edit_link'] = true;
-                }
-            }
-            $node['children'] = '';
-        } else {
-            $node['children'] = '';
-        }
-        $node['comment_was_edited'] = (bool)$node['editedon'];
-        $node['comment_new'] = $this->authenticated && $node['createdby'] != $this->modx->user->id && $this->last_view > 0 && strtotime($node['createdon']) > $this->last_view;
-        $node['comment_first_unread'] = false;
-        $unreadKey = !empty($node['resource']) ? (int)$node['resource'] : 0;
-        if (!empty($node['comment_new']) && empty($this->first_unread_marked[$unreadKey])) {
-            $node['comment_first_unread'] = true;
-            $this->first_unread_marked[$unreadKey] = true;
-        }
-
-        // BEM class suffixes and ready HTML fragments for the default
-        // chunks. The Fenom pipeline renders {$field} directly, so
-        // the legacy <!--tickets_*--> nested-chunk definitions are
-        // not expanded there; fragments are built here instead.
-        $node['comment_new_class'] = !empty($node['comment_new']) ? ' comment--new' : '';
-        $node['first_unread_mark'] = !empty($node['comment_first_unread'])
-            ? '<span id="first_unread" data-first-unread></span>'
-            : '';
-        $node['edited_mark'] = $node['comment_was_edited']
-            ? '<span class="comment__edited">(' . $this->modx->lexicon('ticket_comment_was_edited') . ')</span>'
-            : '';
-        $node['parent_link'] = '';
-        if (!empty($node['has_parent']) && !empty($node['url'])) {
-            $node['parent_link'] = '<span class="comment__up"><a href="' . $node['url'] . '#comment-' . (int)$node['parent']
-                . '" data-action="goto-parent" data-id="' . (int)$node['id'] . '" data-parent="' . (int)$node['parent'] . '">&uarr;</a></span>';
-        }
-        $node['edit_button'] = '';
-        if (!empty($node['comment_edit_link'])) {
-            $node['edit_button'] = '<button type="button" class="comment__edit" data-action="edit">'
-                . $this->modx->lexicon('ticket_comment_edit') . '</button>';
-        }
-        $node = $this->decorateVoteStar($node, 'comment');
-
-        return $this->getChunk($tpl, $node, $this->config['fastMode']);
+        return $this->comments()->templateNode($node, $tpl);
     }
 
 
@@ -1507,19 +1058,7 @@ class Tickets
      */
     public function subscribeThread($name)
     {
-        if (!$this->authenticated) {
-            return $this->error('ticket_err_access_denied');
-        }
-        /** @var TicketThread $thread */
-        if ($thread = $this->modx->getObject('tickets\Model\TicketThread', array('name' => $name))) {
-            $message = $thread->Subscribe()
-                ? 'ticket_thread_subscribed'
-                : 'ticket_thread_unsubscribed';
-
-            return $this->success($this->modx->lexicon($message));
-        } else {
-            return $this->error($this->modx->lexicon('ticket_err_wrong_thread'));
-        }
+        return $this->comments()->subscribeThread($name);
     }
 
 
@@ -1800,18 +1339,21 @@ class Tickets
      */
     public function getCaptcha()
     {
-        $min = !empty($this->config['minCaptcha'])
-            ? (int)$this->config['minCaptcha']
-            : 1;
-        $max = !empty($this->config['maxCaptcha'])
-            ? (int)$this->config['maxCaptcha']
-            : 10;
-        $a = mt_rand($min, $max);
-        $b = mt_rand($min, $max);
-        $_SESSION['TicketComments']['captcha'] = $a + $b;
-
-        return array('a' => $a, 'b' => $b);
+        return $this->comments()->getCaptcha();
     }
+
+    /**
+     * @return \Tickets\Service\Comments
+     */
+    private function comments()
+    {
+        if ($this->commentsService === null) {
+            $this->commentsService = new \Tickets\Service\Comments($this);
+        }
+
+        return $this->commentsService;
+    }
+
 
 
     /**

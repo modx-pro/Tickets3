@@ -24,6 +24,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Файловые методы сервиса `Tickets` (`fileUpload`, `fileDelete`, `fileSort`, ACL и `decorateFileItem`) вынесены в `Tickets\Service\Files`. Публичные сигнатуры фасада не менялись (#88).
 - Санитизация `Tickets::Jevix()` и `Tickets::sanitizeString()` вынесена в `Tickets\Service\Jevix`. Публичные сигнатуры фасада не менялись (#88).
 - Почтовые методы `sendTicketMails()`, `sendCommentMails()` и `addQueue()` вынесены в `Tickets\Service\Mail`. Публичные сигнатуры фасада не менялись (#88).
+- Методы комментариев и треда (`previewComment`, `saveComment`, голос/звезда, `getComment`, `getNewComments`, `templateNode`, `subscribeThread`, `getCaptcha`) вынесены в `Tickets\Service\Comments`. Публичные сигнатуры фасада не менялись (#88).
 
 ### Fixed
 
