@@ -51,6 +51,10 @@ class TicketView extends \xPDO\Om\xPDOObject
             }
         }
 
+        if ($new && $parent) {
+            TicketTotal::refreshTicketAndSection($this->xpdo, (int)$this->get('parent'));
+        }
+
         return $parent;
     }
 

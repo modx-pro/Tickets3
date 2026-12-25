@@ -137,6 +137,11 @@ class TicketComment extends \xPDO\Om\xPDOSimpleObject
                 }
             }
 
+            // Manager update saves the new thread before changeThread(),
+            // so the old ticket is refreshed here after the subtree moved.
+            TicketTotal::refreshTicketAndSection($this->xpdo, (int)$old_thread->get('resource'));
+            TicketTotal::refreshTicketAndSection($this->xpdo, (int)$new_thread->get('resource'));
+
             // Feeds listing comments of the old/new thread go stale (#254).
             $latestVersion = (int)$this->xpdo->cacheManager->get('tickets/latest.version');
             $latestVersion++;
@@ -191,14 +196,41 @@ class TicketComment extends \xPDO\Om\xPDOSimpleObject
         $action = $this->isNew() || $this->isDirty('deleted') || $this->isDirty('published');
         $enabled = $this->get('published') && !$this->get('deleted');
         $new_parent = $this->isDirty('thread');
+        $previousResource = 0;
+        if ($new_parent && !$this->isNew() && $this->id) {
+            // Identity map already holds the new thread. Read the stored one.
+            $stored = $this->xpdo->newQuery('tickets\\Model\\TicketComment', array('id' => $this->id));
+            $stored->select($this->xpdo->escape('thread'));
+            if ($stored->prepare() && $stored->stmt->execute()) {
+                $previousThread = $this->xpdo->getObject(
+                    'tickets\\Model\\TicketThread',
+                    (int)$stored->stmt->fetchColumn()
+                );
+                if ($previousThread) {
+                    $previousResource = (int)$previousThread->get('resource');
+                }
+            }
+        }
+        if ($new_parent) {
+            // Thread is an aggregate owned by the foreign row. A cached
+            // Thread writes its id back during parent::save(), which undoes
+            // a thread change made after getOne('Thread').
+            $currentThread = $this->xpdo->getObject(
+                'tickets\\Model\\TicketThread',
+                (int)$this->get('thread')
+            );
+            if ($currentThread) {
+                $this->addOne($currentThread, 'Thread');
+            }
+        }
         $save = parent::save($cacheFlag);
 
-        /** @var TicketThread $thread */
+        /** @var TicketThread|null $thread */
         $thread = $this->getOne('Thread');
 
         /** @var TicketAuthor|null $profile */
         $profile = $this->xpdo->getObject('tickets\Model\TicketAuthor', $this->get('createdby'));
-        if ($profile) {
+        if ($profile && $thread) {
             if ($action && $enabled) {
                 $profile->addAction('comment', $this->id, $thread->get('resource'), $this->get('createdby'));
             } elseif (!$enabled) {
@@ -206,6 +238,12 @@ class TicketComment extends \xPDO\Om\xPDOSimpleObject
             } elseif ($new_parent) {
                 $profile->removeAction('comment', $this->id, $this->get('createdby'));
                 $profile->addAction('comment', $this->id, $thread->get('resource'), $this->get('createdby'));
+            }
+        }
+        if ($save && $thread && ($action || $new_parent)) {
+            TicketTotal::refreshTicketAndSection($this->xpdo, (int)$thread->get('resource'));
+            if ($previousResource && $previousResource !== (int)$thread->get('resource')) {
+                TicketTotal::refreshTicketAndSection($this->xpdo, $previousResource);
             }
         }
 
@@ -244,6 +282,12 @@ class TicketComment extends \xPDO\Om\xPDOSimpleObject
             $profile->removeAction('comment', $this->id, $this->get('createdby'));
         }
 
-        return parent::remove($ancestors);
+        $thread = $this->getOne('Thread');
+        $removed = parent::remove($ancestors);
+        if ($removed && $thread) {
+            TicketTotal::refreshTicketAndSection($this->xpdo, (int)$thread->get('resource'));
+        }
+
+        return $removed;
     }
 }

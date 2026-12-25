@@ -346,6 +346,91 @@ $check(
     'Ticket GetList comments column counts published comments across threads'
 );
 
+$guestComment = $modx->newObject('tickets\\Model\\TicketComment');
+$guestComment->fromArray(array(
+    'thread' => $threadId,
+    'parent' => 0,
+    'text' => $commentMarker . 'Guest',
+    'raw' => $commentMarker . 'Guest',
+    'name' => 'Guest',
+    'email' => 'guest@example.com',
+    'ip' => '127.0.0.1',
+    'createdby' => 0,
+    'createdon' => $now,
+    'published' => 1,
+    'deleted' => 0,
+));
+$check((bool)$guestComment->save(), 'guest comment fixture saved');
+$guestTotal = $modx->getObject('tickets\\Model\\TicketTotal', array(
+    'id' => $ticketId,
+    'class' => 'tickets\\Model\\Ticket',
+));
+$ticketForCount = $modx->getObject('tickets\\Model\\Ticket', $ticketId);
+$check(
+    $guestTotal && $ticketForCount
+        && (int)$guestTotal->get('comments') === (int)$ticketForCount->getCommentsCount()
+        && (int)$guestTotal->get('comments') >= 3,
+    'guest comment refreshes stored ticket comment count'
+);
+if ($guestTotal) {
+    $guestTotal->set('comments', 0);
+    $guestTotal->set('views', 0);
+    $guestTotal->set('stars', 0);
+    $guestTotal->save();
+}
+$rebuildAuthor = $modx->getObject('tickets\\Model\\TicketAuthor', 1);
+if ($rebuildAuthor) {
+    $rebuildAuthor->refreshActions(false, true);
+}
+$repairedTotal = $modx->getObject('tickets\\Model\\TicketTotal', array(
+    'id' => $ticketId,
+    'class' => 'tickets\\Model\\Ticket',
+));
+$check(
+    $repairedTotal && $ticketForCount
+        && (int)$repairedTotal->get('comments') === (int)$ticketForCount->getCommentsCount(),
+    'author refreshActions repairs stored ticket totals'
+);
+
+$moveThread = $modx->getObject('tickets\\Model\\TicketThread', array(
+    'name' => 'resource-' . $createdTicketId,
+));
+if (!$moveThread && $createdTicketId) {
+    $moveThread = $modx->newObject('tickets\\Model\\TicketThread');
+    $moveThread->fromArray(array(
+        'name' => 'resource-' . $createdTicketId,
+        'resource' => $createdTicketId,
+        'createdby' => 1,
+        'createdon' => $now,
+        'deleted' => 0,
+        'closed' => 0,
+    ));
+    $check((bool)$moveThread->save(), 'destination thread for guest comment move saved');
+}
+$guestCommentId = (int)$guestComment->get('id');
+$check(
+    $moveThread && $guestComment->changeThread($threadId, (int)$moveThread->get('id')),
+    'guest comment moved to another ticket thread'
+);
+$sourceTicket = $modx->getObject('tickets\\Model\\Ticket', $ticketId);
+$destTicket = $modx->getObject('tickets\\Model\\Ticket', $createdTicketId);
+$sourceTotal = $modx->getObject('tickets\\Model\\TicketTotal', array(
+    'id' => $ticketId,
+    'class' => 'tickets\\Model\\Ticket',
+));
+$destTotal = $modx->getObject('tickets\\Model\\TicketTotal', array(
+    'id' => $createdTicketId,
+    'class' => 'tickets\\Model\\Ticket',
+));
+$check(
+    $sourceTicket && $destTicket && $sourceTotal && $destTotal
+        && (int)$sourceTotal->get('comments') === (int)$sourceTicket->getCommentsCount()
+        && (int)$destTotal->get('comments') === (int)$destTicket->getCommentsCount()
+        && (int)$destTicket->getCommentsCount() >= 1,
+    'moving a guest comment refreshes totals on both tickets'
+);
+$guestComment = $modx->getObject('tickets\\Model\\TicketComment', $guestCommentId);
+
 // --- Comment processors ---
 $emptyComment = $run('Tickets\Processors\Mgr\Comment\Create', array(
     'thread' => $threadId, 'parent' => 0,

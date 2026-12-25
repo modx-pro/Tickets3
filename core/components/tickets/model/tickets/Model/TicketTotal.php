@@ -110,6 +110,75 @@ class TicketTotal extends \xPDO\Om\xPDOObject
 
 
     /**
+     * Recalculate and persist aggregates for one ticket or section.
+     *
+     * @param xPDO $xpdo
+     * @param int $id
+     * @param string $class
+     *
+     * @return array
+     */
+    public static function refreshResource(xPDO $xpdo, $id, $class)
+    {
+        $id = (int)$id;
+        if ($id < 1) {
+            return self::emptyValues($class);
+        }
+
+        /** @var TicketTotal|null $total */
+        $total = $xpdo->getObject('tickets\\Model\\TicketTotal', array(
+            'id' => $id,
+            'class' => $class,
+        ));
+        if (!$total) {
+            return self::createAndFetch($xpdo, $id, $class);
+        }
+
+        $total->fetchValues();
+        if ($total->hasDirtyAggregates() && !$total->save()) {
+            $xpdo->log(
+                \xPDO\xPDO::LOG_LEVEL_ERROR,
+                '[Tickets] Could not save TicketTotal aggregates for ' . $class . '#' . $id
+            );
+        }
+
+        return $total->get(self::fieldsFor($class));
+    }
+
+
+    /**
+     * Recalculate ticket totals and the parent section totals.
+     *
+     * Guest comments have createdby 0 and never create an author
+     * action, so the comment row itself has to refresh the counters.
+     *
+     * @param xPDO $xpdo
+     * @param int $ticketId
+     *
+     * @return void
+     */
+    public static function refreshTicketAndSection(xPDO $xpdo, $ticketId)
+    {
+        $ticketId = (int)$ticketId;
+        if ($ticketId < 1) {
+            return;
+        }
+
+        /** @var Ticket|null $ticket */
+        $ticket = $xpdo->getObject('tickets\\Model\\Ticket', $ticketId);
+        if (!$ticket) {
+            return;
+        }
+
+        self::refreshResource($xpdo, $ticketId, 'tickets\\Model\\Ticket');
+        $sectionId = (int)$ticket->get('parent');
+        if ($sectionId > 0) {
+            self::refreshResource($xpdo, $sectionId, 'tickets\\Model\\TicketsSection');
+        }
+    }
+
+
+    /**
      * Get values from database
      */
     public function fetchValues()

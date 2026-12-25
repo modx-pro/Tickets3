@@ -172,18 +172,22 @@ class TicketAuthor extends \xPDO\Om\xPDOObject
                 $c = $this->xpdo->newQuery($class, array('createdby' => $this->id));
                 $c->where(array('class_key' => $class));
                 $c->leftJoin('tickets\Model\TicketTotal', 'Total');
-                $c->select($class . '.id');
+                $c->select($c->getAlias() . '.id');
                 $c->select($this->xpdo->getSelectColumns('tickets\Model\TicketTotal', 'Total', '', array('id'), true));
                 if ($c->prepare() && $c->stmt->execute()) {
                     while ($row = $c->stmt->fetch(PDO::FETCH_ASSOC)) {
                         /** @var TicketTotal $total */
                         $total = $this->xpdo->newObject('tickets\Model\TicketTotal');
-                        if (is_null($row['class'])) {
+                        $exists = !is_null($row['class']);
+                        if (!$exists) {
                             $row['class'] = $class;
-                        } else {
+                        }
+                        // PK fields are ignored once _new is false, so mark
+                        // an existing totals row only after fromArray.
+                        $total->fromArray($row, '', true, true);
+                        if ($exists) {
                             $total->_new = false;
                         }
-                        $total->fromArray($row, '', true, true);
                         $total->fetchValues();
                         $total->save();
                     }
