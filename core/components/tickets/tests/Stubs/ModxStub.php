@@ -83,6 +83,11 @@ class modX
                 return false;
             }
 
+            public function isMember($groups)
+            {
+                return false;
+            }
+
             public function hasSessionContext($context)
             {
                 return $this->authenticated;
@@ -125,6 +130,26 @@ class modX
         }
 
         return $class === 'TicketThread' ? 1 : 0;
+    }
+
+    public function newQuery($class, $criteria = null)
+    {
+        return new class {
+            public function andCondition($condition, $conjunction = null, $group = null)
+            {
+                return $this;
+            }
+        };
+    }
+
+    public function newObject($class, $fields = array())
+    {
+        $object = new CommentTestObject();
+        if (is_array($fields)) {
+            $object->fromArray($fields);
+        }
+
+        return $object;
     }
 
     /**
@@ -336,6 +361,11 @@ class CommentTestObject
         return array_key_exists($key, $this->values) ? $this->values[$key] : null;
     }
 
+    public function set($key, $value)
+    {
+        $this->values[$key] = $value;
+    }
+
     public function getOne($alias)
     {
         return null;
@@ -363,3 +393,7 @@ eval('namespace MODX\\Revolution\\Processors; class ProcessorResponse { public $
 // Stub MODX 3 processor bases: the ported Tickets processors
 // extend these; behavior mirrors the base stubs above.
 eval('namespace MODX\\Revolution\\Processors\\Model; class CreateProcessor extends \\modObjectCreateProcessor {} class UpdateProcessor extends \\modObjectUpdateProcessor {} class GetProcessor extends \\modObjectCreateProcessor { public function initialize() { return true; } public function cleanup() { return $this->success("", $this->object ? $this->object->toArray() : array()); } public function success($msg = "", $object = null) { return new \\MODX\\Revolution\\Processors\\ProcessorResponse($this->modx, array("success" => true, "message" => $msg, "object" => $object)); } }');
+
+eval('namespace MODX\\Revolution\\Processors; class ModelProcessor { public $modx; public $properties = array(); public $classKey = ""; public function __construct($modx = null, array $properties = array()) { $this->modx = $modx; $this->properties = $properties; } public function getProperty($key, $default = null) { return array_key_exists($key, $this->properties) ? $this->properties[$key] : $default; } public function setProperties(array $properties) { $this->properties = array_merge($this->properties, $properties); } public function initialize() { return true; } public function process() { return $this->failure(); } public function success($msg = "", $object = null) { return new ProcessorResponse($this->modx, array("success" => true, "message" => $msg, "object" => $object)); } public function failure($msg = "", $object = null) { return new ProcessorResponse($this->modx, array("success" => false, "message" => $msg, "object" => $object)); } }');
+
+eval('namespace MODX\\Revolution\\Sources; class modMediaSource { public $errors = array(); public function get($key) { return null; } public function set($key, $value) {} public function initialize() { return true; } public function getPropertyList() { return array(); } public function createContainer($path, $slash = "/") { return true; } public function getObjectUrl($path) { return $path; } public function removeObject($path) { return true; } public function uploadObjectsToContainer($path, array $objects) { return true; } } class modFileMediaSource extends modMediaSource { public function createObject($path, $name, $content) { return true; } }');
