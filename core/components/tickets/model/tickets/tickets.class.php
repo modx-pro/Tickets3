@@ -20,6 +20,7 @@ use tickets\Model\TicketView;
 use tickets\Model\TicketTotal;
 
 require_once __DIR__ . '/Service/Files.php';
+require_once __DIR__ . '/Service/Jevix.php';
 
 class Tickets
 {
@@ -51,6 +52,8 @@ class Tickets
     private $first_unread_marked = array();
     /** @var \Tickets\Service\Files|null */
     private $filesService = null;
+    /** @var \Tickets\Service\Jevix|null */
+    private $jevixService = null;
 
 
     /**
@@ -1136,49 +1139,7 @@ class Tickets
      */
     public function Jevix($text = null, $setName = 'tickets\Model\Ticket', $replaceTags = true)
     {
-        if (empty($text)) {
-            return ' ';
-        }
-        if (!$snippet = $this->modx->getObject('MODX\Revolution\modSnippet', array('name' => 'Jevix'))) {
-            // Fail closed: callers must not mistake an error string
-            // for sanitized output and save/display it as content.
-            return false;
-        }
-        // Loading parser if needed - it is for mgr context
-        if (!is_object($this->modx->parser)) {
-            $this->modx->getParser();
-        }
-
-        $params = array();
-        if ($setName) {
-            $params = $snippet->getPropertySet($setName);
-        }
-
-        $text = html_entity_decode($text, ENT_COMPAT, 'UTF-8');
-        $params['input'] = str_replace(
-            array('[', ']', '{', '}'),
-            array('*(*(*(*(*(*', '*)*)*)*)*)*', '~(~(~(~(~(~', '~)~)~)~)~)~'),
-            $text
-        );
-
-        $snippet->setCacheable(false);
-        $filtered = $snippet->process($params);
-
-        if ($replaceTags) {
-            $filtered = str_replace(
-                array('*(*(*(*(*(*', '*)*)*)*)*)*', '`', '~(~(~(~(~(~', '~)~)~)~)~)~'),
-                array('&#91;', '&#93;', '&#96;', '&#123;', '&#125;'),
-                $filtered
-            );
-        } else {
-            $filtered = str_replace(
-                array('*(*(*(*(*(*', '*)*)*)*)*)*', '~(~(~(~(~(~', '~)~)~)~)~)~'),
-                array('[', ']', '{', '}'),
-                $filtered
-            );
-        }
-
-        return $filtered;
+        return $this->jevixSanitizer()->sanitize($text, $setName, $replaceTags);
     }
 
 
@@ -1191,23 +1152,19 @@ class Tickets
      */
     public function sanitizeString($string = '')
     {
-        if (is_array($string)) {
-            foreach ($string as $key => $value) {
-                $string[$key] = $this->sanitizeString($value);
-            }
+        return $this->jevixSanitizer()->sanitizeString($string);
+    }
 
-            return $string;
+    /**
+     * @return \Tickets\Service\Jevix
+     */
+    private function jevixSanitizer()
+    {
+        if ($this->jevixService === null) {
+            $this->jevixService = new \Tickets\Service\Jevix($this);
         }
 
-        $string = htmlentities(trim($string), ENT_QUOTES, "UTF-8");
-        $string = preg_replace('/^@.*\b/', '', $string);
-        $string = str_replace(
-            array('[', ']', '`', '{', '}'),
-            array('&#91;', '&#93;', '&#96;', '&#123;', '&#125;'),
-            $string
-        );
-
-        return $string;
+        return $this->jevixService;
     }
 
 
