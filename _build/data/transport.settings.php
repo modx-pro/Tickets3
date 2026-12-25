@@ -99,6 +99,11 @@ $tmp = array(
         'value' => 0,
         'area' => 'tickets.ticket',
     ),
+    'gallery3x_sync' => array(
+        'xtype' => 'combo-boolean',
+        'value' => false,
+        'area' => 'tickets.ticket',
+    ),
     'unpublished_ticket_page' => array(
         'xtype' => 'numberfield',
         'value' => 0,

@@ -146,6 +146,10 @@ jobs:
         env:
           MODX_TEST_BASE: ${{ github.workspace }}/modx/
         run: php _build/ci-smoke-modx3-frontend-ticket.php
+      - name: Gallery3x file sync smoke (MODX 3)
+        env:
+          MODX_TEST_BASE: ${{ github.workspace }}/modx/
+        run: php _build/ci-smoke-modx3-gallery3x.php
       - name: Data upgrade smoke (MODX 3)
         env:
           MODX_TEST_BASE: ${{ github.workspace }}/modx/

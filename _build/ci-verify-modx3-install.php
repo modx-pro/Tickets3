@@ -46,6 +46,11 @@ $check(
     (bool)$modx->getObject(modSystemSetting::class, array('key' => 'tickets.frontend_js')),
     'system setting tickets.frontend_js installed'
 );
+$gallery3xSync = $modx->getObject(modSystemSetting::class, array('key' => 'tickets.gallery3x_sync'));
+$check(
+    $gallery3xSync && empty($gallery3xSync->get('value')),
+    'system setting tickets.gallery3x_sync installed and off'
+);
 $check(
     (bool)$modx->getObject(modMediaSource::class, array('name' => 'Tickets Files')),
     'media source "Tickets Files" installed'

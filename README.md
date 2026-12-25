@@ -116,11 +116,14 @@ control.
 - **ms2Gallery** has no MODX 3 release, so its file sync is removed on this
   line. **Gallery3x** is its successor for resource galleries. Tickets files
   remain in their own media source (`Tickets Files`) and are usable through
-  the `file`, `thumb`, `url` chunk placeholders. Tickets does not write into
-  Gallery3x tables: its sync API is not documented and the package source is
-  not publicly available. A Gallery3x sync will be added once that is
-  obtainable; legacy ms2Gallery galleries can be imported with Gallery3x's
-  own CLI importer.
+  the `file`, `thumb`, `url` chunk placeholders. Optional sync is controlled
+  by `tickets.gallery3x_sync` (off by default). When the setting is on and
+  Gallery3x tables exist, ticket and comment files are written into the
+  ticket gallery: images to `gallery3x_files`, other files to
+  `gallery3x_attachments`, with `source_id` pointing at the Tickets source.
+  Deleting a file in the form sets the Gallery3x row `active=0`; restoring
+  it sets `active=1`. Without Gallery3x the setting is ignored. Legacy
+  ms2Gallery galleries can be imported with Gallery3x's own CLI importer.
 
 ## Development and tests
 

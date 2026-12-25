@@ -631,10 +631,9 @@ class Tickets
                 $results['redirect'] = $url;
         }
 
-        // ms2Gallery has no MODX 3 release: the file sync was removed
-        // on this line. Gallery3x is its successor; Tickets does not
-        // write into its tables (no public sync API/source) - see
-        // README "Gallery3x" and SPIKE-MODX3.md.
+        // File rows attach in ticket create/update processors.
+        // Gallery3x sync runs from TicketFile after attach when
+        // tickets.gallery3x_sync is on.
         $this->bumpLatestCacheVersion();
 
         return $this->success($message, $results);

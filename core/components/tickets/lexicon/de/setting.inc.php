@@ -109,3 +109,6 @@ $_lang['setting_tickets.rating_star_ticket_default'] = 'Punkte für ein Favorite
 $_lang['setting_tickets.rating_star_ticket_default_desc'] = 'Autorenpunkte, wenn das Ticket zu den Favoriten hinzugefügt wird. Standard ist 3.';
 $_lang['setting_tickets.rating_star_comment_default'] = 'Punkte für einen Favoriten-Kommentar';
 $_lang['setting_tickets.rating_star_comment_default_desc'] = 'Autorenpunkte, wenn der Kommentar zu den Favoriten hinzugefügt wird. Standard ist 0.6.';
+
+$_lang['setting_tickets.gallery3x_sync'] = 'Dateien mit Gallery3x synchronisieren';
+$_lang['setting_tickets.gallery3x_sync_desc'] = 'Wenn aktiviert und Gallery3x installiert ist, erscheinen Ticket- und Kommentar-Dateien in der Ticket-Galerie. Bilder gehen nach gallery3x_files, andere Dateien nach gallery3x_attachments. Löschen in der Formularansicht deaktiviert den Gallery3x-Eintrag. Standardmäßig aus.';
