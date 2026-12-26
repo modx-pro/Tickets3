@@ -275,6 +275,9 @@ if (!empty($rows) && is_array($rows)) {
                 : $row['properties'];
             if (empty($properties['process_tags'])) {
                 foreach ($row as $field => $value) {
+                    if (!is_string($value)) {
+                        continue;
+                    }
                     $row[$field] = str_replace(
                         array('[', ']', '`', '{', '}'),
                         array('&#91;', '&#93;', '&#96;', '&#123;', '&#125;'),
@@ -283,6 +286,7 @@ if (!empty($rows) && is_array($rows)) {
                 }
             }
         } else {
+            $row['guest'] = '';
             if (empty($row['createdby'])) {
                 $row['fullname'] = $row['name'];
                 $row['guest'] = ' latest-item--guest';

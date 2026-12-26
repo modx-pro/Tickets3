@@ -2,6 +2,27 @@
 
 /** @var \MODX\Revolution\modX $modx */
 switch ($modx->event->name) {
+    case 'OnBeforeDocFormSave':
+        // JevixFilter runs on the same event and encodes [ and ] in text.
+        // Section content usually stores a getTickets call, so hide those
+        // brackets until OnDocFormSave puts them back. This plugin event
+        // must run before JevixFilter.
+        /** @var \MODX\Revolution\modResource|null $resource */
+        if (
+            isset($resource)
+            && $resource->get('class_key') === 'tickets\Model\TicketsSection'
+        ) {
+            $content = (string)$resource->get('content');
+            if ($content !== '') {
+                $resource->set('content', str_replace(
+                    array('[', ']', '{', '}'),
+                    array('*(*(*(*(*(*', '*)*)*)*)*)*', '~(~(~(~(~(~', '~)~)~)~)~)~'),
+                    $content
+                ));
+            }
+        }
+        break;
+
     case 'OnSiteRefresh':
         if ($modx->cacheManager->refresh(array('default/tickets' => array()))) {
             $modx->log(\MODX\Revolution\modX::LOG_LEVEL_INFO, $modx->lexicon('refresh_default') . ': Tickets');
@@ -15,6 +36,22 @@ switch ($modx->event->name) {
                 $Tickets->bumpLatestCacheVersion();
             } else {
                 $modx->cacheManager->delete('tickets/latest.tickets');
+            }
+        } elseif ($resource->class_key === 'tickets\Model\TicketsSection') {
+            $content = (string)$resource->get('content');
+            $restored = str_replace(
+                array('*(*(*(*(*(*', '*)*)*)*)*)*', '~(~(~(~(~(~', '~)~)~)~)~)~'),
+                array('[', ']', '{', '}'),
+                $content
+            );
+            if ($restored !== $content) {
+                $resource->set('content', $restored);
+                // modResource::save() does not fire OnDocFormSave, so this
+                // write does not start another filter pass.
+                $resource->save();
+                $modx->cacheManager->refresh(array(
+                    'resource' => array('contexts' => array($resource->get('context_key'))),
+                ));
             }
         }
         break;

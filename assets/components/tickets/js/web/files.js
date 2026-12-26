@@ -147,6 +147,15 @@ Tickets.bindUploader = function (form, comment_id) {
             },
 
             PostInit: function () {
+                const browse = byData('upload-select');
+                const label = browse ? browse.textContent.trim() : '';
+                const input = uploadContainer.querySelector('input[type="file"]');
+                if (input && label) {
+                    input.setAttribute('aria-label', label);
+                    if (!input.getAttribute('title')) {
+                        input.setAttribute('title', label);
+                    }
+                }
                 const element = byData('upload-list');
                 if (!element) {
                     return;
