@@ -32,6 +32,7 @@ class Tickets3
         'allowGuestEdit',
         'captcha',
         'date',
+        'fields',
     );
     public $initialized = array();
     public $authenticated = false;
@@ -315,6 +316,14 @@ class Tickets3
     {
         foreach (self::COMMENT_SERVICE_KEYS as $key) {
             unset($data[$key]);
+        }
+
+        // Service keys nested under the additional-fields container must
+        // not be persisted either.
+        if (isset($data['properties']) && is_array($data['properties'])) {
+            foreach (self::COMMENT_SERVICE_KEYS as $key) {
+                unset($data['properties'][$key]);
+            }
         }
 
         return $data;

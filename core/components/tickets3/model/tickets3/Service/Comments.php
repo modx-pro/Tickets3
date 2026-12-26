@@ -38,6 +38,17 @@ class Comments
     {
         $data = Tickets3::filterCommentServiceKeys($data);
 
+        // Flatten nested additional fields (properties[...]) submitted by
+        // the comment form so they are treated like top-level custom fields.
+        if (isset($data['properties']) && is_array($data['properties'])) {
+            foreach ($data['properties'] as $pk => $pv) {
+                if (!array_key_exists($pk, $data)) {
+                    $data[$pk] = $pv;
+                }
+            }
+            unset($data['properties']);
+        }
+
         // Additional properties
         $properties = array();
         $meta = $this->tickets3->modx->getFieldMeta('tickets3\Model\TicketComment');
@@ -346,10 +357,19 @@ class Comments
             return $this->tickets3->error($this->tickets3->modx->lexicon('ticket_err_unpublished_comment'));
         }
 
+        $props = $comment['properties'] ?? array();
+        if (is_string($props)) {
+            $decoded = json_decode($props, true);
+            $props = is_array($decoded) ? $decoded : array();
+        }
+        if (!is_array($props)) {
+            $props = array();
+        }
         $data = array(
             'raw' => $comment['raw'],
             'time' => $time_limit - $time,
             'files' => $this->tickets3->getFileComment($id),
+            'properties' => $props,
         );
         if (empty($comment['createdby'])) {
             $data['name'] = $comment['name'];

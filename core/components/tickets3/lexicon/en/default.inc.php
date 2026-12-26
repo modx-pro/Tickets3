@@ -121,6 +121,7 @@ $_lang['ticket_err_vote_comment_days'] = 'The time for voting for this comment h
 $_lang['ticket_unpublished_comment'] = 'Your comment will be published after moderation.';
 $_lang['permission_denied'] = 'You do not have permissions for this action.';
 $_lang['field_required'] = 'This field is required.';
+$_lang['field_invalid'] = 'This field has an invalid value.';
 $_lang['ticket_clear'] = 'Clear';
 
 $_lang['ticket_comments_intro'] = 'Here are comments from the entire site.';

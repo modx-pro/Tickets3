@@ -166,9 +166,66 @@ class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
         $properties = $this->getProperties();
         $add = array();
         $meta = $this->modx->getFieldMeta('tickets3\Model\TicketComment');
+        if (isset($properties['properties']) && is_array($properties['properties'])) {
+            foreach ($properties['properties'] as $pk => $pv) {
+                if (!is_scalar($pv)) {
+                    continue;
+                }
+                $add[(string)$pk] = $this->modx->stripTags($pv);
+            }
+            unset($properties['properties']);
+        }
         foreach ($properties as $k => $v) {
-            if (!isset($meta[$k])) {
+            if (!isset($meta[$k]) && is_scalar($v)) {
                 $add[$k] = $this->modx->stripTags($v);
+            }
+        }
+
+        // Restrict to declared additional fields when configured. The
+        // fields config lives on the thread (persisted by the snippet),
+        // not on the comment row.
+        $fieldsRaw = $this->tickets3ConfigValue('fields', '');
+        if (is_string($fieldsRaw) && $fieldsRaw !== '') {
+            $decoded = json_decode($fieldsRaw, true);
+            if (is_array($decoded)) {
+                $declared = array();
+                foreach ($decoded as $f) {
+                    if (!empty($f['name'])) {
+                        $declared[(string)$f['name']] = $f;
+                    }
+                }
+                if ($declared) {
+                    foreach (array_keys($add) as $k) {
+                        if (!isset($declared[$k])) {
+                            unset($add[$k]);
+                        }
+                    }
+                    // Type validation for number/rating fields.
+                    foreach ($declared as $name => $f) {
+                        $type = $f['type'] ?? 'text';
+                        if (($type === 'number' || $type === 'rating') && isset($add[$name]) && $add[$name] !== '' && !is_numeric($add[$name])) {
+                            $this->addFieldError('properties[' . $name . ']', $this->modx->lexicon('field_invalid'));
+                            unset($add[$name]);
+                        } elseif (($type === 'number' || $type === 'rating') && isset($add[$name]) && $add[$name] !== '') {
+                            $value = floatval($add[$name]);
+                            if (isset($f['min']) && $value < floatval($f['min'])) {
+                                $this->addFieldError('properties[' . $name . ']', $this->modx->lexicon('field_invalid'));
+                                unset($add[$name]);
+                            } elseif (isset($f['max']) && $value > floatval($f['max'])) {
+                                $this->addFieldError('properties[' . $name . ']', $this->modx->lexicon('field_invalid'));
+                                unset($add[$name]);
+                            }
+                        }
+                    }
+                    // Unchecked checkboxes are not submitted by the browser;
+                    // record an explicit 0 so the edit clears a previous value.
+                    foreach ($declared as $name => $f) {
+                        $type = $f['type'] ?? 'text';
+                        if ($type === 'checkbox' && !array_key_exists($name, $add)) {
+                            $add[$name] = 0;
+                        }
+                    }
+                }
             }
         }
 
@@ -182,6 +239,25 @@ class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
             $oldProperties = is_array($decoded) ? $decoded : array();
         }
         $oldProperties = \Tickets3\Tickets3::filterCommentServiceKeys($oldProperties);
+
+        // Required additional fields on edit. The fields config lives on
+        // the thread (persisted by the snippet), not on the comment row.
+        $fieldsRaw = $this->tickets3ConfigValue('fields', '');
+        if (is_string($fieldsRaw) && $fieldsRaw !== '') {
+            $decoded = json_decode($fieldsRaw, true);
+            if (is_array($decoded)) {
+                foreach ($decoded as $f) {
+                    if (empty($f['name']) || empty($f['required'])) {
+                        continue;
+                    }
+                    $name = (string)$f['name'];
+                    $value = $add[$name] ?? ($oldProperties[$name] ?? '');
+                    if (\Tickets3\Tickets3::trimScalar($value) === '') {
+                        $this->addFieldError('properties[' . $name . ']', $this->modx->lexicon('field_required'));
+                    }
+                }
+            }
+        }
 
         $this->properties = array(
             'text' => $text,

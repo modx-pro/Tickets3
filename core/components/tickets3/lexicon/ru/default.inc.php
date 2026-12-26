@@ -157,6 +157,7 @@ $_lang['ticket_unpublished_comment'] = 'Ваш комментарий будет
     . 'проверки.';
 $_lang['permission_denied'] = 'У вас недостаточно прав для этого действия.';
 $_lang['field_required'] = 'Это поле обязательно.';
+$_lang['field_invalid'] = 'Это поле имеет неверное значение.';
 $_lang['ticket_clear'] = 'Очистить';
 
 $_lang['ticket_comments_intro'] = 'Здесь собраны комментарии со всего сайта.';

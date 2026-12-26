@@ -128,6 +128,7 @@ $_lang['ticket_err_vote_comment_days'] = 'Der Zeitraum für die Bewertungen dies
 $_lang['ticket_unpublished_comment'] = 'Ihr Kommentar wird nach der Moderation veröffentlicht.';
 $_lang['permission_denied'] = 'Für diese Aktion haben Sie keine Berechtigung.';
 $_lang['field_required'] = 'Dieses Feld wird benötigt.';
+$_lang['field_invalid'] = 'Dieses Feld hat einen ungültigen Wert.';
 $_lang['ticket_clear'] = 'Löschen';
 
 $_lang['ticket_comments_intro'] = 'Hier finden Sie die Kommentare der gesamten Webseite.';

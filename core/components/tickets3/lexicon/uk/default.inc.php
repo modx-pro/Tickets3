@@ -139,6 +139,7 @@ $_lang['ticket_unpublished_comment'] = 'Ваш комментар буде оп�
     . 'перевірки.';
 $_lang['permission_denied'] = 'У вас недостатньо прав для цієї дії.';
 $_lang['field_required'] = 'Це поле обовязкове.';
+$_lang['field_invalid'] = 'Це поле має невірне значення.';
 $_lang['ticket_clear'] = 'Очистити';
 $_lang['ticket_comments_intro'] = 'Тут ви можете керувати коментарями.';
 $_lang['ticket_comment_deleted_text'] = 'Коментар видалено.';
