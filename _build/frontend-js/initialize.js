@@ -157,6 +157,18 @@ Tickets3.initialize = function () {
                 });
             }
 
+            if (Tickets3Config.mentions && window.Tickets3 && Tickets3.mentions) {
+                Tickets3.findAll('[data-ticket-editor]').forEach(function (textarea) {
+                    Tickets3.mentions.initAutocomplete(textarea);
+                });
+                Tickets3.findAll('[data-thread]').forEach(function (thread) {
+                    const textarea = thread.querySelector('[data-comment-form] textarea');
+                    if (textarea) {
+                        Tickets3.mentions.initAutocomplete(textarea);
+                    }
+                });
+            }
+
             Tickets3.findAll('[data-thread]').forEach(function (thread) {
                 const count = thread.querySelectorAll('[data-comment-id]').length;
                 Tickets3.findAll('[data-comment-total]', thread).forEach(function (element) {

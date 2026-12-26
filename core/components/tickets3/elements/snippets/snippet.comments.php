@@ -428,8 +428,10 @@ if ($modx->user->hasSessionContext('mgr') && !empty($showLog)) {
 }
 
 $modx->regClientStartupScript(
-    '<script type="text/javascript">Tickets3Config.formBefore = ' . (int)!empty($formBefore)
+    '<script type="text/javascript">if (typeof Tickets3Config == "undefined") { Tickets3Config = {}; } '
+        . 'Tickets3Config.formBefore = ' . (int)!empty($formBefore)
         . ';Tickets3Config.thread_depth = ' . (int)$depth . ';Tickets3Config.thread_tree = ' . (int)$threadTree
+        . ';Tickets3Config.mentions = ' . (int)$modx->getOption('tickets3.mentions', null, false)
             . ';</script>',
     true
 );

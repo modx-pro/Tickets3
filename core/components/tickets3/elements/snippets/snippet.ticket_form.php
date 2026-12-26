@@ -189,6 +189,14 @@ if (!empty($allowFiles)) {
     }
 }
 
+// Mentions config must be emitted even when file uploads are disabled,
+// otherwise @autocomplete stays off on ticket forms without attachments.
+$modx->regClientStartupScript(
+    '<script type="text/javascript">if (typeof Tickets3Config == "undefined") { Tickets3Config = {}; } '
+        . 'Tickets3Config.mentions = ' . (int)$modx->getOption('tickets3.mentions', null, false) . ';</script>',
+    true
+);
+
 $output = $Tickets3->getChunk($tplWrapper, $data);
 $key = $formKey;
 $output = str_ireplace(

@@ -36,6 +36,8 @@ $_lang['setting_tickets3.section_content_default_desc'] = 'Content of a new tick
 $_lang['setting_tickets3.enable_editor'] = 'Built-in editor (Tickets3Editor)';
 $_lang['setting_tickets3.enable_editor_desc'] = 'If true, enables the built-in vanilla editor on the frontend for handy '
     . 'work with tickets3 and comments.';
+$_lang['setting_tickets3.mentions'] = '@mentions';
+$_lang['setting_tickets3.mentions_desc'] = 'Enables user suggestions on @ input and linkification of @username in comments and tickets.';
 $_lang['setting_tickets3.editor_config.ticket'] = 'Settings of tickets3 editor';
 $_lang['setting_tickets3.editor_config.ticket_desc'] = 'JSON encoded array of settings for the built-in editor '
     . '(markupSet subset: openWith/closeWith, multiline, blockWith, replaceWith with [![label:!:default]!] prompts, '

@@ -27,6 +27,11 @@ $tmp = array(
         'value' => true,
         'area' => 'tickets3.main',
     ),
+    'mentions' => array(
+        'xtype' => 'combo-boolean',
+        'value' => false,
+        'area' => 'tickets3.main',
+    ),
     'frontend_css' => array(
         'value' => '[[+cssUrl]]web/default.css',
         'xtype' => 'textfield',

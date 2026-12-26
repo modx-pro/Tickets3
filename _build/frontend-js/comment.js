@@ -366,6 +366,10 @@ Tickets3.comment = {
                     exists.remove();
                 } else {
                     exists.outerHTML = comment.outerHTML;
+                    const inserted = document.getElementById(id);
+                    if (inserted && window.Tickets3 && Tickets3.mentions) {
+                        Tickets3.mentions.linkify(inserted);
+                    }
                     return;
                 }
             }
@@ -422,6 +426,9 @@ Tickets3.comment = {
                 if (insertedList) {
                     insertedList.innerHTML = children;
                 }
+            }
+            if (window.Tickets3 && Tickets3.mentions && typeof Tickets3.mentions.linkify === 'function') {
+                Tickets3.mentions.linkify(comment);
             }
         },
 

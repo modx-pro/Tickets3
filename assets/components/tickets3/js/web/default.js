@@ -438,6 +438,18 @@ Tickets3.initialize = function () {
                 });
             }
 
+            if (Tickets3Config.mentions && window.Tickets3 && Tickets3.mentions) {
+                Tickets3.findAll('[data-ticket-editor]').forEach(function (textarea) {
+                    Tickets3.mentions.initAutocomplete(textarea);
+                });
+                Tickets3.findAll('[data-thread]').forEach(function (thread) {
+                    const textarea = thread.querySelector('[data-comment-form] textarea');
+                    if (textarea) {
+                        Tickets3.mentions.initAutocomplete(textarea);
+                    }
+                });
+            }
+
             Tickets3.findAll('[data-thread]').forEach(function (thread) {
                 const count = thread.querySelectorAll('[data-comment-id]').length;
                 Tickets3.findAll('[data-comment-total]', thread).forEach(function (element) {
@@ -1041,6 +1053,10 @@ Tickets3.comment = {
                     exists.remove();
                 } else {
                     exists.outerHTML = comment.outerHTML;
+                    const inserted = document.getElementById(id);
+                    if (inserted && window.Tickets3 && Tickets3.mentions) {
+                        Tickets3.mentions.linkify(inserted);
+                    }
                     return;
                 }
             }
@@ -1097,6 +1113,9 @@ Tickets3.comment = {
                 if (insertedList) {
                     insertedList.innerHTML = children;
                 }
+            }
+            if (window.Tickets3 && Tickets3.mentions && typeof Tickets3.mentions.linkify === 'function') {
+                Tickets3.mentions.linkify(comment);
             }
         },
 
@@ -1802,6 +1821,172 @@ Tickets3.tpanel = {
     }
 
 };
+
+/**
+ * @mentions: autocomplete + linkification for Tickets3.
+ */
+(function () {
+    'use strict';
+
+    function config() {
+        return (typeof window !== 'undefined' && window.Tickets3Config) ? window.Tickets3Config : {};
+    }
+
+    function mentionsEnabled() {
+        return !!(config().mentions);
+    }
+
+    function fetchUsers(query, cb) {
+        const cfg = config();
+        if (!cfg.actionUrl) return cb([]);
+        const body = new FormData();
+        body.append('action', 'Tickets3\\Processors\\Web\\User\\Search');
+        if (cfg.csrfToken) body.append('csrf_token', cfg.csrfToken);
+        body.append('query', query);
+        fetch(cfg.actionUrl, { method: 'POST', body: body, credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                var users = [];
+                if (Array.isArray(data && data.results)) users = data.results;
+                else if (Array.isArray(data && data.object)) users = data.object;
+                else if (Array.isArray(data && data.object && data.object.results)) users = data.object.results;
+                else if (Array.isArray(data && data.data)) users = data.data;
+                cb(users);
+            })
+            .catch(function () { cb([]); });
+    }
+
+    function initAutocomplete(textarea) {
+        if (!mentionsEnabled() || !textarea) return;
+        if (textarea.dataset && textarea.dataset.mentionsInit === '1') return;
+        if (textarea.dataset) textarea.dataset.mentionsInit = '1';
+        let dropdown = null;
+        let currentQuery = '';
+        let debounceTimer = null;
+        let requestId = 0;
+        textarea.addEventListener('input', function () {
+            const pos = textarea.selectionStart;
+            const text = textarea.value.slice(0, pos);
+            const m = text.match(/@([a-zA-Z0-9_]{1,30})$/);
+            if (!m) {
+                if (dropdown) { dropdown.remove(); dropdown = null; }
+                return;
+            }
+            currentQuery = m[1];
+            const queryAtFetch = currentQuery;
+            const posAtFetch = pos;
+            const thisRequestId = ++requestId;
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(function () {
+                fetchUsers(queryAtFetch, function (users) {
+                    if (thisRequestId !== requestId) return;
+                    if (queryAtFetch !== currentQuery) return;
+                    if (!dropdown) {
+                        dropdown = document.createElement('ul');
+                        dropdown.className = 'tickets-mentions-dropdown';
+                        dropdown.setAttribute('role', 'listbox');
+                        dropdown.style.cssText = 'position:absolute;z-index:9999;background:#fff;border:1px solid #ccc;list-style:none;padding:0;margin:0;max-height:200px;overflow:auto;';
+                        document.body.appendChild(dropdown);
+                    }
+                    dropdown.innerHTML = '';
+                    users.forEach(function (u) {
+                        const li = document.createElement('li');
+                        li.setAttribute('role', 'option');
+                        li.textContent = u.username + (u.fullname ? ' (' + u.fullname + ')' : '');
+                        li.style.cssText = 'padding:4px 8px;cursor:pointer;';
+                        li.addEventListener('click', function (e) {
+                            e.preventDefault();
+                            const before = textarea.value.slice(0, posAtFetch - queryAtFetch.length - 1);
+                            const after = textarea.value.slice(posAtFetch);
+                            textarea.value = before + '@' + u.username + ' ' + after;
+                            textarea.selectionStart = textarea.selectionEnd = before.length + u.username.length + 2;
+                            dropdown.remove();
+                            dropdown = null;
+                            textarea.focus();
+                        });
+                        dropdown.appendChild(li);
+                    });
+                    if (!users.length) { dropdown.remove(); dropdown = null; return; }
+                    const rect = textarea.getBoundingClientRect();
+                    dropdown.style.left = (rect.left + window.scrollX) + 'px';
+                    dropdown.style.top = (rect.bottom + window.scrollY) + 'px';
+                });
+            }, 200);
+        });
+        textarea.addEventListener('keydown', function (e) {
+            if (!dropdown) return;
+            const items = Array.prototype.slice.call(dropdown.querySelectorAll('li'));
+            if (!items.length) return;
+            if (e.key === 'Escape') { dropdown.remove(); dropdown = null; e.preventDefault(); return; }
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                let idx = items.indexOf(dropdown.querySelector('li.is-active'));
+                if (e.key === 'ArrowDown') idx = (idx + 1) % items.length;
+                else idx = (idx - 1 + items.length) % items.length;
+                items.forEach(function (li) {
+                    li.classList.remove('is-active');
+                    li.removeAttribute('aria-selected');
+                    li.style.background = '';
+                });
+                items[idx].classList.add('is-active');
+                items[idx].setAttribute('aria-selected', 'true');
+                items[idx].style.background = '#eee';
+            }
+            if (e.key === 'Enter') {
+                const active = dropdown.querySelector('li.is-active') || items[0];
+                if (active) { active.click(); e.preventDefault(); }
+            }
+        });
+        textarea.addEventListener('blur', function () {
+            setTimeout(function () { if (dropdown) { dropdown.remove(); dropdown = null; } }, 200);
+        });
+    }
+
+    function linkify(root) {
+        if (!mentionsEnabled() || !root) return;
+        if (root.dataset && root.dataset.mentionsLinked === '1') return;
+        if (root.dataset) root.dataset.mentionsLinked = '1';
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        const nodes = [];
+        let n;
+        while (n = walker.nextNode()) nodes.push(n);
+        nodes.forEach(function (textNode) {
+            if (textNode.parentNode && textNode.parentNode.closest && textNode.parentNode.closest('.tickets-mention')) {
+                return;
+            }
+            const text = textNode.nodeValue;
+            if (!/(?<![a-zA-Z0-9_])@[a-zA-Z0-9_]{1,30}/.test(text)) return;
+            const frag = document.createDocumentFragment();
+            let last = 0;
+            let hasMatch = false;
+            const re = /(?<![a-zA-Z0-9_])@([a-zA-Z0-9_]{1,30})/g;
+            let m;
+            while ((m = re.exec(text)) !== null) {
+                hasMatch = true;
+                if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+                const a = document.createElement('span');
+                a.className = 'tickets-mention';
+                a.textContent = '@' + m[1];
+                a.dataset.username = m[1];
+                frag.appendChild(a);
+                last = re.lastIndex;
+            }
+            if (!hasMatch) return;
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            if (frag.childNodes.length && textNode.parentNode) textNode.parentNode.replaceChild(frag, textNode);
+        });
+    }
+
+    if (typeof Tickets3 !== 'undefined') {
+        Tickets3.mentions = { initAutocomplete: initAutocomplete, linkify: linkify };
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        if (!mentionsEnabled()) return;
+        document.querySelectorAll('[data-comment-editor],[data-ticket-editor]').forEach(initAutocomplete);
+        document.querySelectorAll('[data-comments-list],[data-ticket-content]').forEach(linkify);
+    });
+})();
 
 if (typeof Tickets3Config != 'undefined') {
     Tickets3.initialize();
