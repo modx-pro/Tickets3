@@ -2,7 +2,7 @@
 
 $actionFields = array(
     array(
-        'name' => 'tickets-box-publishing-information',
+        'name' => 'tickets3-box-publishing-information',
         'tab' => 'modx-resource-main-right',
         'fields' => array(
             'publishedon',
@@ -10,12 +10,12 @@ $actionFields = array(
             'unpub_date',
             'template',
             'modx-resource-createdby',
-            'tickets-combo-section',
+            'tickets3-combo-section',
             'alias',
         ),
     ),
     array(
-        'name' => 'tickets-box-options',
+        'name' => 'tickets3-box-options',
         'tab' => 'modx-resource-main-right',
         'fields' => array(
             'searchable',
@@ -32,12 +32,12 @@ $actionFields = array(
         ),
     ),
     array(
-        'name' => 'modx-tickets-comments',
+        'name' => 'modx-tickets3-comments',
         'tab' => '',
         'fields' => array(),
     ),
     array(
-        'name' => 'modx-tickets-subscribes',
+        'name' => 'modx-tickets3-subscribes',
         'tab' => '',
         'fields' => array(),
     ),
@@ -56,9 +56,9 @@ if ($transport->xpdo) {
             /** @var modActionField $action */
             if (
                 $modx->getCount('MODX\Revolution\modActionField', array('name' => 'publishedon',
-                'other' => 'tickets')) > 1
+                'other' => 'tickets3')) > 1
             ) {
-                $modx->removeCollection('MODX\Revolution\modActionField', array('other' => 'tickets'));
+                $modx->removeCollection('MODX\Revolution\modActionField', array('other' => 'tickets3'));
             }
 
             foreach ($resourceActions as $actionId) {
@@ -75,7 +75,7 @@ if ($transport->xpdo) {
                     if (
                         !$tabObj = $modx->getObject(
                             'MODX\Revolution\modActionField',
-                            array('action' => $actionId, 'name' => $tab['name'], 'other' => 'tickets')
+                            array('action' => $actionId, 'name' => $tab['name'], 'other' => 'tickets3')
                         )
                     ) {
                         $tabObj = $modx->newObject('MODX\Revolution\modActionField');
@@ -84,16 +84,16 @@ if ($transport->xpdo) {
                         'action' => $actionId,
                         'form' => 'modx-panel-resource',
                         'type' => 'tab',
-                        'other' => 'tickets',
+                        'other' => 'tickets3',
                         'rank' => $tabIdx,
                     )), '', true, true);
                     $success = $tabObj->save();
                     /*if ($success) {
-                        $modx->log(\MODX\Revolution\modX::LOG_LEVEL_INFO,'[Tickets] Tab ' . $tab['name'] . ' added!');
+                        $modx->log(\MODX\Revolution\modX::LOG_LEVEL_INFO,'[Tickets3] Tab ' . $tab['name'] . ' added!');
                     } else {
                         $modx->log(
                             \MODX\Revolution\modX::LOG_LEVEL_ERROR,
-                            '[Tickets] Could not add Tab ' . $tab['name'] . '!'
+                            '[Tickets3] Could not add Tab ' . $tab['name'] . '!'
                         );
                     }*/
 
@@ -104,7 +104,7 @@ if ($transport->xpdo) {
                             !$fieldObj = $modx->getObject(
                                 'MODX\Revolution\modActionField',
                                 array('action' => $actionId, 'name' => $field, 'tab' => $tab['name'],
-                                    'other' => 'tickets')
+                                    'other' => 'tickets3')
                             )
                         ) {
                             $fieldObj = $modx->newObject('MODX\Revolution\modActionField');
@@ -115,19 +115,19 @@ if ($transport->xpdo) {
                             'tab' => $tab['name'],
                             'form' => 'modx-panel-resource',
                             'type' => 'field',
-                            'other' => 'tickets',
+                            'other' => 'tickets3',
                             'rank' => $idx,
                         ), '', true, true);
                         $success = $fieldObj->save();
                         /*if ($success) {
                             $modx->log(
                                 \MODX\Revolution\modX::LOG_LEVEL_INFO,
-                                '[Tickets] Action field ' . $field . ' added!'
+                                '[Tickets3] Action field ' . $field . ' added!'
                             );
                         } else {
                             $modx->log(
                                 \MODX\Revolution\modX::LOG_LEVEL_ERROR,
-                                '[Tickets] Could not add Action Field ' . $field . '!'
+                                '[Tickets3] Could not add Action Field ' . $field . '!'
                             );
                         }*/
                         $idx++;
@@ -136,7 +136,7 @@ if ($transport->xpdo) {
             }
             break;
         case xPDOTransport::ACTION_UNINSTALL:
-            $modx->removeCollection('MODX\Revolution\modActionField', array('other' => 'tickets'));
+            $modx->removeCollection('MODX\Revolution\modActionField', array('other' => 'tickets3'));
             break;
     }
 }

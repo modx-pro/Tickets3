@@ -56,7 +56,7 @@ if (!$admin) {
 require_once __DIR__ . '/includes/ci-bootstrap.php';
 ciAuthenticateAdmin($modx, $admin);
 
-$modx->addPackage('tickets\Model', MODX_CORE_PATH . 'components/tickets/model/', null);
+$modx->addPackage('tickets3\Model', MODX_CORE_PATH . 'components/tickets3/model/', null);
 
 $created = array('ticket' => null, 'section' => null, 'page' => null, 'template' => null);
 $cleanup = function () use ($modx, &$created) {
@@ -72,7 +72,7 @@ $sectionMarker = 'Modx3FrontSection' . bin2hex(random_bytes(3));
 $ticketMarker = 'Modx3FrontTicket' . bin2hex(random_bytes(3));
 $now = date('Y-m-d H:i:s');
 
-$section = $modx->newObject('tickets\Model\TicketsSection');
+$section = $modx->newObject('tickets3\Model\Tickets3Section');
 $section->fromArray(array(
     'pagetitle' => $sectionMarker,
     'alias' => 'modx3-front-section-' . bin2hex(random_bytes(4)),
@@ -90,7 +90,7 @@ $section->fromArray(array(
 if (!$section->save()) {
     $fail('section fixture save failed');
 }
-$created['section'] = array('class' => 'tickets\Model\TicketsSection', 'id' => (int)$section->get('id'));
+$created['section'] = array('class' => 'tickets3\Model\Tickets3Section', 'id' => (int)$section->get('id'));
 $sectionId = (int)$section->get('id');
 
 // Page hosting the TicketForm snippet (same minimal MODX-tag
@@ -220,7 +220,7 @@ if (empty($decoded['success'])) {
 echo "SMOKE3FT web login ok\n";
 
 // Render the form as the authenticated web user; scrape the
-// CSRF token (TicketsConfig) and the snippet form_key.
+// CSRF token (Tickets3Config) and the snippet form_key.
 list($code, $html) = $http('GET', $root . "/index.php?id={$pageId}");
 if ($code !== 200 || strpos($html, $sectionMarker) === false) {
     $cleanup();
@@ -243,7 +243,7 @@ $formKey = $fm[1];
 echo "SMOKE3FT TicketForm rendered with form_key\n";
 
 $saveTicket = function ($extra) use ($http, $root, $token, $formKey, $sectionId, $cleanup, $fail, $ticketMarker) {
-    list($code, $body) = $http('POST', $root . '/assets/components/tickets/action.php', array_merge(array(
+    list($code, $body) = $http('POST', $root . '/assets/components/tickets3/action.php', array_merge(array(
         'action' => 'ticket/save',
         'parent' => $sectionId,
         'pagetitle' => $ticketMarker,
@@ -266,18 +266,18 @@ $saveTicket = function ($extra) use ($http, $root, $token, $formKey, $sectionId,
 };
 
 $saveTicket(array());
-$ticket = $modx->getObject('tickets\Model\Ticket', array('pagetitle' => $ticketMarker));
+$ticket = $modx->getObject('tickets3\Model\Ticket', array('pagetitle' => $ticketMarker));
 if (!$ticket) {
     $cleanup();
     $fail('created ticket row not found in DB');
 }
-if ($ticket->get('class_key') !== 'tickets\Model\Ticket' || (int)$ticket->get('parent') !== $sectionId) {
+if ($ticket->get('class_key') !== 'tickets3\Model\Ticket' || (int)$ticket->get('parent') !== $sectionId) {
     $cleanup();
     $fail('created ticket has wrong class_key/parent: ' . json_encode(array(
         'class_key' => $ticket->get('class_key'), 'parent' => $ticket->get('parent'),
     )));
 }
-$created['ticket'] = array('class' => 'tickets\Model\Ticket', 'id' => (int)$ticket->get('id'));
+$created['ticket'] = array('class' => 'tickets3\Model\Ticket', 'id' => (int)$ticket->get('id'));
 echo "SMOKE3FT ticket created via action.php ticket/save\n";
 
 $ticketId = (int)$ticket->get('id');
@@ -286,7 +286,7 @@ $saveTicket(array(
     'pagetitle' => $ticketMarker . 'Updated',
     'content' => $ticketMarker . ' updated body',
 ));
-$reloaded = $modx->getObject('tickets\Model\Ticket', $ticketId);
+$reloaded = $modx->getObject('tickets3\Model\Ticket', $ticketId);
 if (!$reloaded || $reloaded->get('pagetitle') !== $ticketMarker . 'Updated') {
     $cleanup();
     $fail('ticket update via action.php did not persist');
@@ -294,9 +294,9 @@ if (!$reloaded || $reloaded->get('pagetitle') !== $ticketMarker . 'Updated') {
 echo "SMOKE3FT ticket updated via action.php ticket/save\n";
 
 // #27: web Delete/Undelete must reject resources that are not
-// Tickets, even when the current user authored (or deleted) them.
+// Tickets3, even when the current user authored (or deleted) them.
 $assertRejected = function ($action, $resourceId, $label) use ($http, $root, $token, $cleanup, $fail) {
-    list($code, $body) = $http('POST', $root . '/assets/components/tickets/action.php', array(
+    list($code, $body) = $http('POST', $root . '/assets/components/tickets3/action.php', array(
         'action' => $action,
         'tid' => $resourceId,
         'csrf_token' => $token,
@@ -315,13 +315,13 @@ echo "SMOKE3FT non-ticket delete rejected\n";
 
 // Positive path: the author deletes and restores their own ticket.
 foreach (array('ticket/delete' => 1, 'ticket/undelete' => 0) as $action => $expectedDeleted) {
-    list($code, $body) = $http('POST', $root . '/assets/components/tickets/action.php', array(
+    list($code, $body) = $http('POST', $root . '/assets/components/tickets3/action.php', array(
         'action' => $action,
         'tid' => $ticketId,
         'csrf_token' => $token,
     ));
     $decoded = json_decode($body, true);
-    $reloaded = $modx->getObject('tickets\Model\Ticket', $ticketId, false);
+    $reloaded = $modx->getObject('tickets3\Model\Ticket', $ticketId, false);
     if (
         !is_array($decoded) || empty($decoded['success']) || !$reloaded
         || (int)$reloaded->get('deleted') !== $expectedDeleted

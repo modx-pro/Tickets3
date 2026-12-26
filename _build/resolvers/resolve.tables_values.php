@@ -5,15 +5,15 @@
 /** @var modX $modx */
 if ($transport->xpdo) {
     $modx =& $transport->xpdo;
-    $modelPath = MODX_CORE_PATH . 'components/tickets/model/';
+    $modelPath = MODX_CORE_PATH . 'components/tickets3/model/';
 
     switch ($options[xPDOTransport::PACKAGE_ACTION]) {
         case xPDOTransport::ACTION_INSTALL:
         case xPDOTransport::ACTION_UPGRADE:
-            $modx->addPackage('tickets\\Model', $modelPath, null);
+            $modx->addPackage('tickets3\\Model', $modelPath, null);
 
             // Update comments count
-            $threads = $modx->getIterator('tickets\Model\TicketThread', array('comments' => 0));
+            $threads = $modx->getIterator('tickets3\Model\TicketThread', array('comments' => 0));
             /** @var TicketThread $thread */
             foreach ($threads as $thread) {
                 $thread->updateCommentsCount();
@@ -21,15 +21,15 @@ if ($transport->xpdo) {
 
             // Update owners of votes entries. The upgrade resolver runs
             // after this one, so legacy short class names must be resolved
-            // here (Ticket->tickets\Model\Ticket) to find source rows on 1.x.
+            // here (Ticket->tickets3\Model\Ticket) to find source rows on 1.x.
             $classMap = array(
-                'Ticket' => 'tickets\Model\Ticket',
-                'TicketComment' => 'tickets\Model\TicketComment',
-                'tickets\Model\Ticket' => 'tickets\Model\Ticket',
-                'tickets\Model\TicketComment' => 'tickets\Model\TicketComment',
+                'Ticket' => 'tickets3\Model\Ticket',
+                'TicketComment' => 'tickets3\Model\TicketComment',
+                'tickets3\Model\Ticket' => 'tickets3\Model\Ticket',
+                'tickets3\Model\TicketComment' => 'tickets3\Model\TicketComment',
             );
             $tmp = array();
-            $q = $modx->newQuery('tickets\Model\TicketVote', array('owner' => 0));
+            $q = $modx->newQuery('tickets3\Model\TicketVote', array('owner' => 0));
             $q->select('class,id');
             if ($q->prepare() && $q->stmt->execute()) {
                 while ($row = $q->stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -43,11 +43,11 @@ if ($transport->xpdo) {
             }
 
             if (!empty($tmp)) {
-                $table = $modx->getTableName('tickets\Model\TicketVote');
+                $table = $modx->getTableName('tickets3\Model\TicketVote');
                 $updateSql = "UPDATE {$table} SET `owner` = ? WHERE `id` = ? AND `class` = ? AND `owner` = 0";
                 $stmt = $modx->prepare($updateSql);
                 if (!$stmt) {
-                    $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not prepare vote-owner backfill statement.');
+                    $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets3] Could not prepare vote-owner backfill statement.');
                 } else {
                     foreach ($tmp as $class => $ids) {
                         $ids = array_values(array_unique(array_map('intval', $ids)));
@@ -61,7 +61,7 @@ if ($transport->xpdo) {
                         $q = $modx->newQuery($resourceClass, array('id:IN' => $ids));
                         $q->select('id,createdby');
                         if (!($q->prepare() && $q->stmt->execute())) {
-                            $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not load source owners for class '
+                            $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets3] Could not load source owners for class '
                                 . $class);
                             continue;
                         }
@@ -71,7 +71,7 @@ if ($transport->xpdo) {
                                 continue;
                             }
                             if (!$stmt->execute(array($createdBy, (int)$row['id'], $class))) {
-                                $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not update vote owner for id '
+                                $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets3] Could not update vote owner for id '
                                     . (int)$row['id']);
                             }
                         }

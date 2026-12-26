@@ -4,10 +4,10 @@ require_once __DIR__ . '/includes/ci-tables.php';
 /**
  * Real-dump data-upgrade smoke (#262 gate condition): imports
  * _build/fixtures/legacy-1.15-dump.sql (generated from a real
- * MODX 2.8 + Tickets 1.15.0 install by
+ * MODX 2.8 + Tickets3 1.15.0 install by
  * _build/local-ci/generate-legacy-dump.sh), runs the
  * resolve.upgrade class migration, and verifies the legacy
- * rows are visible through tickets\Model queries and snippets.
+ * rows are visible through tickets3\Model queries and snippets.
  */
 
 use MODX\Revolution\modX;
@@ -46,7 +46,7 @@ if (!$admin) {
 require_once __DIR__ . '/includes/ci-bootstrap.php';
 ciAuthenticateAdmin($modx, $admin);
 
-$modx->addPackage('tickets\Model', MODX_CORE_PATH . 'components/tickets/model/', null);
+$modx->addPackage('tickets3\Model', MODX_CORE_PATH . 'components/tickets3/model/', null);
 
 $fixture = __DIR__ . '/fixtures/legacy-1.15-dump.sql';
 if (!is_file($fixture)) {
@@ -56,7 +56,7 @@ if (!is_file($fixture)) {
 // Clean slate for imported tables/rows (stand DBs are fresh, but
 // be explicit so reruns in a dirty DB stay deterministic).
 $prefix = $modx->getOption('table_prefix', null, 'modx_');
-foreach (ciTicketsTables() as $table) {
+foreach (ciTickets3Tables() as $table) {
     $modx->query("DELETE FROM {$prefix}{$table}");
 }
 $modx->query("DELETE FROM {$prefix}site_content WHERE id IN (9001, 9002)");
@@ -92,7 +92,7 @@ echo "SMOKE3UD imported {$imported} legacy statements\n";
 $modx->cacheManager->refresh(array('resource' => array('contexts' => array('web', 'mgr'))));
 
 // Legacy rows must be invisible to FQCN criteria before upgrade.
-$before = $modx->getCount('tickets\Model\Ticket', array('class_key' => 'tickets\Model\Ticket', 'id' => 9002));
+$before = $modx->getCount('tickets3\Model\Ticket', array('class_key' => 'tickets3\Model\Ticket', 'id' => 9002));
 if ($before !== 0) {
     $fail('pre-upgrade sanity failed: legacy ticket unexpectedly visible (count=' . $before . ')');
 }
@@ -112,7 +112,7 @@ echo "SMOKE3UD resolve.upgrade ACTION_UPGRADE ran\n";
 $modx->cacheManager->refresh(array('resource' => array('contexts' => array('web', 'mgr'))));
 
 // Post-upgrade visibility through the MODX 3 model + snippet.
-$ticket = $modx->getObject('tickets\Model\Ticket', array('class_key' => 'tickets\Model\Ticket', 'id' => 9002));
+$ticket = $modx->getObject('tickets3\Model\Ticket', array('class_key' => 'tickets3\Model\Ticket', 'id' => 9002));
 if (!$ticket || $ticket->get('pagetitle') !== 'LegacyDumpTicket') {
     $fail('legacy ticket not visible after upgrade');
 }
@@ -121,21 +121,21 @@ if ($legacyUri !== 'legacy-dump-section/9002-legacy-dump-ticket.html') {
     $fail('legacy ticket uri was not rewritten: ' . $legacyUri);
 }
 echo "SMOKE3UD legacy ticket uri has numeric id\n";
-$section = $modx->getObject('tickets\Model\TicketsSection', array('class_key' => 'tickets\Model\TicketsSection',
+$section = $modx->getObject('tickets3\Model\Tickets3Section', array('class_key' => 'tickets3\Model\Tickets3Section',
     'id' => 9001));
 if (!$section) {
     $fail('legacy section not visible after upgrade');
 }
-if ($modx->getCount('tickets\Model\TicketVote', array('id' => 9002, 'class' => 'tickets\Model\Ticket')) !== 1) {
+if ($modx->getCount('tickets3\Model\TicketVote', array('id' => 9002, 'class' => 'tickets3\Model\Ticket')) !== 1) {
     $fail('legacy vote class not migrated');
 }
-if ($modx->getCount('tickets\Model\TicketStar', array('id' => 9002, 'class' => 'tickets\Model\Ticket')) !== 1) {
+if ($modx->getCount('tickets3\Model\TicketStar', array('id' => 9002, 'class' => 'tickets3\Model\Ticket')) !== 1) {
     $fail('legacy star class not migrated');
 }
-if ($modx->getCount('tickets\Model\TicketFile', array('parent' => 9002, 'class' => 'tickets\Model\Ticket')) !== 1) {
+if ($modx->getCount('tickets3\Model\TicketFile', array('parent' => 9002, 'class' => 'tickets3\Model\Ticket')) !== 1) {
     $fail('legacy file class not migrated');
 }
-$comment = $modx->getObject('tickets\Model\TicketComment', array('raw' => 'LegacyDumpComment'));
+$comment = $modx->getObject('tickets3\Model\TicketComment', array('raw' => 'LegacyDumpComment'));
 if (!$comment) {
     $fail('legacy comment not found after upgrade');
 }
@@ -143,38 +143,38 @@ echo "SMOKE3UD legacy rows migrated and visible\n";
 
 $modx->switchContext('web');
 $modx->resource = $section;
-$out = (string)$modx->runSnippet('getTickets', array('parents' => 9001));
+$out = (string)$modx->runSnippet('getTickets3', array('parents' => 9001));
 if (strpos($out, 'LegacyDumpTicket') === false) {
-    $fail('getTickets snippet does not render legacy ticket after upgrade: ' . substr(preg_replace(
+    $fail('getTickets3 snippet does not render legacy ticket after upgrade: ' . substr(preg_replace(
         '/\s+/',
         ' ',
         strip_tags($out)
     ), 0, 300));
 }
-echo "SMOKE3UD getTickets renders legacy ticket\n";
+echo "SMOKE3UD getTickets3 renders legacy ticket\n";
 
 // Cleanup imported rows/objects.
 $threadIds = array();
-if ($rows = $modx->getCollection('tickets\Model\TicketThread', array('resource' => 9002))) {
+if ($rows = $modx->getCollection('tickets3\Model\TicketThread', array('resource' => 9002))) {
     foreach ($rows as $row) {
         $threadIds[] = (int)$row->get('id');
     }
 }
-foreach (array('tickets_votes', 'tickets_stars') as $table) {
+foreach (array('tickets3_votes', 'tickets3_stars') as $table) {
     $modx->query("DELETE FROM {$prefix}{$table} WHERE id = 9002");
 }
-$modx->query("DELETE FROM {$prefix}tickets_files WHERE parent = 9002");
+$modx->query("DELETE FROM {$prefix}tickets3_files WHERE parent = 9002");
 if (!empty($threadIds)) {
-    $modx->query("DELETE FROM {$prefix}tickets_comments WHERE thread IN (" . implode(',', $threadIds) . ")");
-    $modx->query("DELETE FROM {$prefix}tickets_threads WHERE id IN (" . implode(',', $threadIds) . ")");
+    $modx->query("DELETE FROM {$prefix}tickets3_comments WHERE thread IN (" . implode(',', $threadIds) . ")");
+    $modx->query("DELETE FROM {$prefix}tickets3_threads WHERE id IN (" . implode(',', $threadIds) . ")");
 }
-if ($obj = $modx->getObject('tickets\Model\Ticket', 9002)) {
+if ($obj = $modx->getObject('tickets3\Model\Ticket', 9002)) {
     $obj->remove();
 }
-if ($obj = $modx->getObject('tickets\Model\TicketsSection', 9001)) {
+if ($obj = $modx->getObject('tickets3\Model\Tickets3Section', 9001)) {
     $obj->remove();
 }
-foreach (array('tickets_authors', 'tickets_author_actions') as $table) {
+foreach (array('tickets3_authors', 'tickets3_author_actions') as $table) {
     $modx->query("DELETE FROM {$prefix}{$table} WHERE id = 1");
 }
 $modx->cacheManager->refresh();

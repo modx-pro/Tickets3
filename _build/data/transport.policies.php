@@ -4,7 +4,7 @@ $policies = array();
 
 $tmp = array(
     'TicketUserPolicy' => array(
-        'description' => 'A policy for create and update Tickets.',
+        'description' => 'A policy for create and update Tickets3.',
         'data' => array(
             'ticket_delete' => true,
             'ticket_publish' => true,
@@ -28,13 +28,13 @@ $tmp = array(
         ),
     ),
     'TicketSectionPolicy' => array(
-        'description' => 'A policy for add tickets in section.',
+        'description' => 'A policy for add tickets3 in section.',
         'data' => array(
             'section_add_children' => true,
         ),
     ),
     'TicketVipPolicy' => array(
-        'description' => 'A policy for create and update private Tickets.',
+        'description' => 'A policy for create and update private Tickets3.',
         'data' => array(
             'ticket_delete' => true,
             'ticket_publish' => true,

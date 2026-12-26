@@ -7,13 +7,13 @@ $tmp = array(
         'type' => 'list',
         'options' => array(
             array('text' => 'Comments', 'value' => 'comments'),
-            array('text' => 'Tickets', 'value' => 'tickets'),
+            array('text' => 'Tickets3', 'value' => 'tickets3'),
         ),
         'value' => 'comments',
     ),
     'tpl' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.comment.latest',
+        'value' => 'tpl.Tickets3.comment.latest',
     ),
     'limit' => array(
         'type' => 'numberfield',
@@ -37,7 +37,7 @@ $tmp = array(
     ),
     'sortby' => array(
         'type' => 'textfield',
-        // Empty: snippet picks comment_time (comments/thread-first) or createdon (tickets/&user).
+        // Empty: snippet picks comment_time (comments/thread-first) or createdon (tickets3/&user).
         'value' => '',
     ),
     'sortdir' => array(
@@ -109,8 +109,8 @@ $tmp = array(
 foreach ($tmp as $k => $v) {
     $properties[$k] = array_merge(array(
         'name' => $k,
-        'desc' => 'tickets_prop_' . $k,
-        'lexicon' => 'tickets:properties',
+        'desc' => 'tickets3_prop_' . $k,
+        'lexicon' => 'tickets3:properties',
     ), $v);
 }
 

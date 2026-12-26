@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Shared MODX bootstrap for Tickets CI smoke scripts.
+ * Shared MODX bootstrap for Tickets3 CI smoke scripts.
  *
  * Usage:
  *   require_once __DIR__ . '/ci-bootstrap.php';
@@ -41,7 +41,7 @@ function ciBootstrap($base, $context = 'web')
     }
     ciAuthenticateAdmin($modx, $admin);
 
-    $modx->addPackage('tickets\\Model', MODX_CORE_PATH . 'components/tickets/model/', null);
+    $modx->addPackage('tickets3\\Model', MODX_CORE_PATH . 'components/tickets3/model/', null);
 
     return $modx;
 }

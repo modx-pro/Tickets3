@@ -12,8 +12,8 @@ if ($transport->xpdo) {
             $assets = $tmp[count($tmp) - 2];
 
             $properties = array(
-                'name' => 'Tickets Files',
-                'description' => 'Default media source for files of tickets',
+                'name' => 'Tickets3 Files',
+                'description' => 'Default media source for files of tickets3',
                 'class_key' => 'MODX\Revolution\Sources\modFileMediaSource',
                 'properties' => array(
                     'basePath' => array(
@@ -21,14 +21,14 @@ if ($transport->xpdo) {
                         'desc' => 'prop_file.basePath_desc',
                         'type' => 'textfield',
                         'lexicon' => 'core:source',
-                        'value' => $assets . '/images/tickets/',
+                        'value' => $assets . '/images/tickets3/',
                     ),
                     'baseUrl' => array(
                         'name' => 'baseUrl',
                         'desc' => 'prop_file.baseUrl_desc',
                         'type' => 'textfield',
                         'lexicon' => 'core:source',
-                        'value' => 'assets/images/tickets/',
+                        'value' => 'assets/images/tickets3/',
                     ),
                     'imageExtensions' => array(
                         'name' => 'imageExtensions',
@@ -57,37 +57,37 @@ if ($transport->xpdo) {
                     ),
                     'thumbnails' => array(
                         'name' => 'thumbnails',
-                        'desc' => 'tickets.source_thumbnails_desc',
+                        'desc' => 'tickets3.source_thumbnails_desc',
                         'type' => 'textarea',
-                        'lexicon' => 'tickets:setting',
+                        'lexicon' => 'tickets3:setting',
                         'value' => '{"thumb":{"w":120,"h":90,"q":90,"zc":"1","bg":"000000"}}',
                     ),
                     'maxUploadWidth' => array(
                         'name' => 'maxUploadWidth',
-                        'desc' => 'tickets.source_maxUploadWidth_desc',
+                        'desc' => 'tickets3.source_maxUploadWidth_desc',
                         'type' => 'numberfield',
-                        'lexicon' => 'tickets:setting',
+                        'lexicon' => 'tickets3:setting',
                         'value' => 1920,
                     ),
                     'maxUploadHeight' => array(
                         'name' => 'maxUploadHeight',
-                        'desc' => 'tickets.source_maxUploadHeight_desc',
+                        'desc' => 'tickets3.source_maxUploadHeight_desc',
                         'type' => 'numberfield',
-                        'lexicon' => 'tickets:setting',
+                        'lexicon' => 'tickets3:setting',
                         'value' => 1080,
                     ),
                     'maxUploadSize' => array(
                         'name' => 'maxUploadSize',
-                        'desc' => 'tickets.source_maxUploadSize_desc',
+                        'desc' => 'tickets3.source_maxUploadSize_desc',
                         'type' => 'numberfield',
-                        'lexicon' => 'tickets:setting',
+                        'lexicon' => 'tickets3:setting',
                         'value' => 3145728,
                     ),
                     'imageNameType' => array(
                         'name' => 'imageNameType',
-                        'desc' => 'tickets.source_imageNameType_desc',
+                        'desc' => 'tickets3.source_imageNameType_desc',
                         'type' => 'list',
-                        'lexicon' => 'tickets:setting',
+                        'lexicon' => 'tickets3:setting',
                         'options' => array(
                             array('text' => 'Hash', 'value' => 'hash'),
                             array('text' => 'Friendly', 'value' => 'friendly'),
@@ -115,31 +115,31 @@ if ($transport->xpdo) {
                 $source->set('properties', $default);
             }
             if (!$source->save()) {
-                $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not save Tickets Files media source.');
+                $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets3] Could not save Tickets3 Files media source.');
             }
 
             if (
                 $setting = $modx->getObject(
                     'MODX\Revolution\modSystemSetting',
-                    array('key' => 'tickets.source_default')
+                    array('key' => 'tickets3.source_default')
                 )
             ) {
                 if (!$setting->get('value')) {
                     $setting->set('value', $source->get('id'));
                     if (!$setting->save()) {
-                        $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not save tickets.source_default setting.');
+                        $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets3] Could not save tickets3.source_default setting.');
                     }
                 }
             }
 
             if (!@mkdir(MODX_ASSETS_PATH . 'images/', 0777, true) && !is_dir(MODX_ASSETS_PATH . 'images/')) {
-                $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not create assets/images directory.');
+                $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets3] Could not create assets/images directory.');
             }
             if (
-                !@mkdir(MODX_ASSETS_PATH . 'images/tickets/', 0777, true) && !is_dir(MODX_ASSETS_PATH
-                . 'images/tickets/')
+                !@mkdir(MODX_ASSETS_PATH . 'images/tickets3/', 0777, true) && !is_dir(MODX_ASSETS_PATH
+                . 'images/tickets3/')
             ) {
-                $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not create assets/images/tickets directory.');
+                $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets3] Could not create assets/images/tickets3 directory.');
             }
             break;
 
@@ -147,14 +147,14 @@ if ($transport->xpdo) {
             if (
                 $source = $modx->getObject(
                     'MODX\Revolution\Sources\modMediaSource',
-                    array('name' => 'Tickets Files')
+                    array('name' => 'Tickets3 Files')
                 )
             ) {
                 if (!$source->remove()) {
-                    $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not remove Tickets Files media source.');
+                    $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets3] Could not remove Tickets3 Files media source.');
                 }
             }
-            $dir = MODX_ASSETS_PATH . 'images/tickets/';
+            $dir = MODX_ASSETS_PATH . 'images/tickets3/';
             if (is_dir($dir)) {
                 $files = new RecursiveIteratorIterator(
                     new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS),
@@ -168,7 +168,7 @@ if ($transport->xpdo) {
                     }
                 }
                 if (!@rmdir($dir)) {
-                    $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets] Could not remove directory: ' . $dir);
+                    $modx->log(modX::LOG_LEVEL_ERROR, '[Tickets3] Could not remove directory: ' . $dir);
                 }
             }
             break;

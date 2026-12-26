@@ -5,15 +5,15 @@ $properties = array();
 $tmp = array(
     'tplFormCreate' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.form.create',
+        'value' => 'tpl.Tickets3.form.create',
     ),
     'tplFormUpdate' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.form.update',
+        'value' => 'tpl.Tickets3.form.update',
     ),
     'tplPreview' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.form.preview',
+        'value' => 'tpl.Tickets3.form.preview',
     ),
     'tplSectionRow' => array(
         'type' => 'textfield',
@@ -21,11 +21,11 @@ $tmp = array(
     ),
     'tplTicketEmailBcc' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.ticket.email.bcc',
+        'value' => 'tpl.Tickets3.ticket.email.bcc',
     ),
     'tplTicketEmailSubscription' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.ticket.email.subscription',
+        'value' => 'tpl.Tickets3.ticket.email.subscription',
     ),
     'allowedFields' => array(
         'type' => 'textfield',
@@ -55,17 +55,17 @@ $tmp = array(
     'parents' => array(
         'type' => 'textfield',
         'value' => '',
-        'desc' => 'tickets_prop_sections_parents',
+        'desc' => 'tickets3_prop_sections_parents',
     ),
     'resources' => array(
         'type' => 'textfield',
         'value' => '',
-        'desc' => 'tickets_prop_sections_resources',
+        'desc' => 'tickets3_prop_sections_resources',
     ),
     'sortby' => array(
         'type' => 'textfield',
         'value' => 'pagetitle',
-        'desc' => 'tickets_prop_sections_sortby',
+        'desc' => 'tickets3_prop_sections_sortby',
     ),
     'sortdir' => array(
         'type' => 'list',
@@ -74,12 +74,12 @@ $tmp = array(
             array('text' => 'DESC', 'value' => 'DESC'),
         ),
         'value' => 'ASC',
-        'desc' => 'tickets_prop_sections_sortdir',
+        'desc' => 'tickets3_prop_sections_sortdir',
     ),
     'context' => array(
         'type' => 'textfield',
         'value' => '',
-        'desc' => 'tickets_prop_sections_context',
+        'desc' => 'tickets3_prop_sections_context',
     ),
 
     'instance' => array(
@@ -96,15 +96,15 @@ $tmp = array(
     ),
     'tplFiles' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.form.files',
+        'value' => 'tpl.Tickets3.form.files',
     ),
     'tplFile' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.form.file',
+        'value' => 'tpl.Tickets3.form.file',
     ),
     'tplImage' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.form.image',
+        'value' => 'tpl.Tickets3.form.image',
     ),
 
 );
@@ -112,8 +112,8 @@ $tmp = array(
 foreach ($tmp as $k => $v) {
     $properties[$k] = array_merge(array(
         'name' => $k,
-        'desc' => 'tickets_prop_' . $k,
-        'lexicon' => 'tickets:properties',
+        'desc' => 'tickets3_prop_' . $k,
+        'lexicon' => 'tickets3:properties',
     ), $v);
 }
 

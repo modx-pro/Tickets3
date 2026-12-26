@@ -30,51 +30,51 @@ $tmp = array(
     ),
     'tplCommentForm' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.comment.form',
+        'value' => 'tpl.Tickets3.comment.form',
     ),
     'tplCommentFormGuest' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.comment.form.guest',
+        'value' => 'tpl.Tickets3.comment.form.guest',
     ),
     'tplCommentAuth' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.comment.one.auth',
+        'value' => 'tpl.Tickets3.comment.one.auth',
     ),
     'tplCommentGuest' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.comment.one.guest',
+        'value' => 'tpl.Tickets3.comment.one.guest',
     ),
     'tplCommentDeleted' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.comment.one.deleted',
+        'value' => 'tpl.Tickets3.comment.one.deleted',
     ),
     'tplComments' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.comment.wrapper',
+        'value' => 'tpl.Tickets3.comment.wrapper',
     ),
     'tplLoginToComment' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.comment.login',
+        'value' => 'tpl.Tickets3.comment.login',
     ),
     'tplCommentEmailOwner' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.comment.email.owner',
+        'value' => 'tpl.Tickets3.comment.email.owner',
     ),
     'tplCommentEmailReply' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.comment.email.reply',
+        'value' => 'tpl.Tickets3.comment.email.reply',
     ),
     'tplCommentEmailSubscription' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.comment.email.subscription',
+        'value' => 'tpl.Tickets3.comment.email.subscription',
     ),
     'tplCommentEmailBcc' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.comment.email.bcc',
+        'value' => 'tpl.Tickets3.comment.email.bcc',
     ),
     'tplCommentEmailUnpublished' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.comment.email.unpublished',
+        'value' => 'tpl.Tickets3.comment.email.unpublished',
     ),
     'autoPublish' => array(
         'type' => 'combo-boolean',
@@ -90,7 +90,7 @@ $tmp = array(
     ),
     'depth' => array(
         'type' => 'numberfield',
-        'desc' => 'tickets_prop_commentsDepth',
+        'desc' => 'tickets3_prop_commentsDepth',
         'value' => 0,
     ),
     'tree' => array(
@@ -195,23 +195,23 @@ $tmp = array(
     ),
     'tplFiles' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.comment.form.files',
+        'value' => 'tpl.Tickets3.comment.form.files',
     ),
     'tplFile' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.form.file',
+        'value' => 'tpl.Tickets3.form.file',
     ),
     'tplImage' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.form.image',
+        'value' => 'tpl.Tickets3.form.image',
     ),
 );
 
 foreach ($tmp as $k => $v) {
     $properties[$k] = array_merge(array(
         'name' => $k,
-        'desc' => 'tickets_prop_' . $k,
-        'lexicon' => 'tickets:properties',
+        'desc' => 'tickets3_prop_' . $k,
+        'lexicon' => 'tickets3:properties',
     ), $v);
 }
 

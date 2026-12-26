@@ -1,4 +1,4 @@
-Tickets.Vote = {
+Tickets3.Vote = {
 
     comment: {
         /**
@@ -18,7 +18,7 @@ Tickets.Vote = {
                 return false;
             }
             const rating = holder.querySelector('[data-vote-value]');
-            Tickets.post({action: 'comment/vote', id: id, value: value}, function (response) {
+            Tickets3.post({action: 'comment/vote', id: id, value: value}, function (response) {
                 if (response.success) {
                     link.classList.add('vote__button--voted');
                     holder.classList.remove('vote--active');
@@ -34,7 +34,7 @@ Tickets.Vote = {
                         }
                     }
                 } else {
-                    Tickets.Message.error(response.message);
+                    Tickets3.Message.error(response.message);
                 }
             });
 
@@ -58,7 +58,7 @@ Tickets.Vote = {
             if (!holder || holder.classList.contains('vote--inactive')) {
                 return false;
             }
-            Tickets.post({action: 'ticket/vote', id: id, value: value}, function (response) {
+            Tickets3.post({action: 'ticket/vote', id: id, value: value}, function (response) {
                 if (response.success) {
                     link.classList.add('vote__button--voted');
                     holder.classList.remove('vote--active');
@@ -87,7 +87,7 @@ Tickets.Vote = {
                         rating.classList.add('vote__value--negative');
                     }
                 } else {
-                    Tickets.Message.error(response.message);
+                    Tickets3.Message.error(response.message);
                 }
             });
 

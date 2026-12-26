@@ -1,12 +1,12 @@
 /**
- * Front-end controller for Tickets (vanilla JS, no jQuery — #258).
+ * Front-end controller for Tickets3 (vanilla JS, no jQuery — #258).
  *
- * Public surface kept compatible: Tickets.initialize/ticket/comment/
+ * Public surface kept compatible: Tickets3.initialize/ticket/comment/
  * author/forms/utils/Message/Vote/Star/threadId/tpanel and the
  * documented custom events (also re-dispatched through jQuery when
  * the host page happens to load it).
  */
-window.Tickets = {
+window.Tickets3 = {
 
     // --- small DOM/http helpers -------------------------------------
 
@@ -49,9 +49,9 @@ window.Tickets = {
     },
 
     /**
-     * Dispatches a Tickets custom event: natively as CustomEvent (detail
+     * Dispatches a Tickets3 custom event: natively as CustomEvent (detail
      * = argument array) and through jQuery when the host page loads it.
-     * @param {string} name - event name (for example tickets_ticket_save)
+     * @param {string} name - event name (for example tickets3_ticket_save)
      * @param {Array} args - event arguments (form/button or response)
      */
     _trigger: function (name, args) {
@@ -97,10 +97,10 @@ window.Tickets = {
     post: function (data, callback) {
         const body = new URLSearchParams();
         this._appendData(body, data);
-        if (TicketsConfig.csrfToken) {
-            body.append('csrf_token', TicketsConfig.csrfToken);
+        if (Tickets3Config.csrfToken) {
+            body.append('csrf_token', Tickets3Config.csrfToken);
         }
-        fetch(TicketsConfig.actionUrl, {
+        fetch(Tickets3Config.actionUrl, {
             method: 'POST',
             body: body,
             credentials: 'same-origin',
@@ -122,7 +122,7 @@ window.Tickets = {
 
     /**
      * Syncs external rich editors (TinyMCE/CKEditor attached by
-     * the site to the tickets textareas instead of the built-in
+     * the site to the tickets3 textareas instead of the built-in
      * editor) back into their textareas before a submit. Without
      * this the form posts the stale textarea value (empty).
      * @param {HTMLFormElement} form
@@ -184,10 +184,10 @@ window.Tickets = {
         this._syncExternalEditors(form);
         const body = new FormData(form);
         this._appendData(body, extraData);
-        if (TicketsConfig.csrfToken && !body.has('csrf_token')) {
-            body.append('csrf_token', TicketsConfig.csrfToken);
+        if (Tickets3Config.csrfToken && !body.has('csrf_token')) {
+            body.append('csrf_token', Tickets3Config.csrfToken);
         }
-        fetch(TicketsConfig.actionUrl, {
+        fetch(Tickets3Config.actionUrl, {
             method: 'POST',
             body: body,
             credentials: 'same-origin',
@@ -222,7 +222,7 @@ window.Tickets = {
  */
     autosave: {
         _key: function (form) {
-            return 'tickets-draft-' + (form.id || 'form');
+            return 'tickets3-draft-' + (form.id || 'form');
         },
 /**
      * Restores a saved draft into the form and starts persisting

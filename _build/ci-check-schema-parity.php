@@ -1,18 +1,18 @@
 <?php
 
 /**
- * Schema parity check between a released MODX 2 Tickets package
- * (1.15.x mysql maps) and the MODX 3 `tickets\Model` model:
+ * Schema parity check between a released MODX 2 Tickets3 package
+ * (1.15.x mysql maps) and the MODX 3 `tickets3\Model` model:
  * fields, fieldMeta and indexes must match per class. The only
  * expected diff is the explicit `class_key` default field the
- * MODX 3 generator emits on Ticket/TicketsSection maps (the
+ * MODX 3 generator emits on Ticket/Tickets3Section maps (the
  * column itself exists in both cores' site_content).
  *
  * Usage:
  *   php _build/ci-check-schema-parity.php <old-mysql-dir> [repo-root] [modx-vendor-autoload]
  *
  * <old-mysql-dir> points at the extracted release package's
- * model/tickets/mysql directory (with *.map.inc.php files).
+ * model/tickets3/mysql directory (with *.map.inc.php files).
  * Exits non-zero when unexpected diffs are found.
  */
 
@@ -31,10 +31,10 @@ if (!is_file($autoload)) {
 }
 require $autoload;
 
-foreach (glob($repo . '/core/components/tickets/model/tickets/Model/*.php') as $f) {
+foreach (glob($repo . '/core/components/tickets3/model/tickets3/Model/*.php') as $f) {
     require_once $f;
 }
-foreach (glob($repo . '/core/components/tickets/model/tickets/Model/mysql/*.php') as $f) {
+foreach (glob($repo . '/core/components/tickets3/model/tickets3/Model/mysql/*.php') as $f) {
     require_once $f;
 }
 
@@ -44,7 +44,7 @@ foreach (glob($oldDir . '/*.map.inc.php') as $f) {
 }
 
 $classes = array(
-    'Ticket', 'TicketsSection', 'TicketComment', 'TicketThread', 'TicketVote',
+    'Ticket', 'Tickets3Section', 'TicketComment', 'TicketThread', 'TicketVote',
     'TicketStar', 'TicketFile', 'TicketView', 'TicketTotal', 'TicketAuthor',
     'TicketAuthorAction', 'TicketQueue',
 );
@@ -52,7 +52,7 @@ $classes = array(
 // Expected-only diffs: FQCN class_key defaults added by the MODX 3 generator.
 $expectedNewFields = array(
     'Ticket' => array('class_key'),
-    'TicketsSection' => array('class_key'),
+    'Tickets3Section' => array('class_key'),
 );
 
 function normVal($v)
@@ -76,7 +76,7 @@ foreach ($classes as $name) {
         $diffs++;
         continue;
     }
-    $rc = new ReflectionClass('tickets\\Model\\mysql\\' . $name);
+    $rc = new ReflectionClass('tickets3\\Model\\mysql\\' . $name);
     $new = $rc->getStaticPropertyValue('metaMap');
 
     $of = $old['fields'] ?? array();

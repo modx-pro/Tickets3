@@ -1,5 +1,5 @@
-if (typeof TicketsConfig != 'undefined') {
-    Tickets.initialize();
-    Tickets.tpanel.initialize();
-    Tickets.comment.poll();
+if (typeof Tickets3Config != 'undefined') {
+    Tickets3.initialize();
+    Tickets3.tpanel.initialize();
+    Tickets3.comment.poll();
 }

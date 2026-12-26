@@ -5,11 +5,11 @@ $properties = array();
 $tmp = array(
     'tpl' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.comment.list.row',
+        'value' => 'tpl.Tickets3.comment.list.row',
     ),
     'tplCommentDeleted' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.comment.one.deleted',
+        'value' => 'tpl.Tickets3.comment.one.deleted',
     ),
     'depth' => array(
         'type' => 'numberfield',
@@ -72,8 +72,8 @@ $tmp = array(
 foreach ($tmp as $k => $v) {
     $properties[$k] = array_merge(array(
         'name' => $k,
-        'desc' => 'tickets_prop_' . $k,
-        'lexicon' => 'tickets:properties',
+        'desc' => 'tickets3_prop_' . $k,
+        'lexicon' => 'tickets3:properties',
     ), $v);
 }
 

@@ -1,15 +1,15 @@
 <?php
 
 /**
- * In-process smoke for Tickets → Gallery3x file sync (#12).
- * Creates stub Gallery3x tables, enables tickets.gallery3x_sync,
+ * In-process smoke for Tickets3 → Gallery3x file sync (#12).
+ * Creates stub Gallery3x tables, enables tickets3.gallery3x_sync,
  * attaches an image and a non-image, then toggles delete/restore.
  */
 
 use MODX\Revolution\modX;
 use MODX\Revolution\Sources\modMediaSource;
-use tickets\Model\Gallery3xSync;
-use tickets\Model\TicketFile;
+use tickets3\Model\Gallery3xSync;
+use tickets3\Model\TicketFile;
 
 $base = getenv('MODX_TEST_BASE');
 if (!is_string($base) || $base === '') {
@@ -42,9 +42,9 @@ if (!$admin) {
 require_once __DIR__ . '/includes/ci-bootstrap.php';
 ciAuthenticateAdmin($modx, $admin);
 
-$modx->addPackage('tickets\Model', MODX_CORE_PATH . 'components/tickets/model/', null);
-require_once MODX_CORE_PATH . 'components/tickets/autoload.php';
-tickets_register_model_autoload(MODX_CORE_PATH . 'components/tickets/');
+$modx->addPackage('tickets3\Model', MODX_CORE_PATH . 'components/tickets3/model/', null);
+require_once MODX_CORE_PATH . 'components/tickets3/autoload.php';
+tickets3_register_model_autoload(MODX_CORE_PATH . 'components/tickets3/');
 
 $fetchRow = function (string $table, string $marker) use ($modx) {
     $stmt = $modx->query(
@@ -93,14 +93,14 @@ $cleanup = function () use ($modx, &$created, $dropStubTables) {
     $modx->cacheManager->refresh();
 };
 
-$source = $modx->getObject(modMediaSource::class, array('name' => 'Tickets Files'));
+$source = $modx->getObject(modMediaSource::class, array('name' => 'Tickets3 Files'));
 if (!$source) {
-    $fail('Tickets Files media source missing');
+    $fail('Tickets3 Files media source missing');
 }
 $sourceId = (int)$source->get('id');
 $now = date('Y-m-d H:i:s');
 
-$section = $modx->newObject('tickets\Model\TicketsSection');
+$section = $modx->newObject('tickets3\Model\Tickets3Section');
 $section->fromArray(array(
     'pagetitle' => 'G3xSyncSection' . bin2hex(random_bytes(3)),
     'alias' => 'g3x-sync-section-' . bin2hex(random_bytes(4)),
@@ -118,9 +118,9 @@ $section->fromArray(array(
 if (!$section->save()) {
     $fail('section fixture save failed');
 }
-$created['section'] = array('class' => 'tickets\Model\TicketsSection', 'id' => (int)$section->get('id'));
+$created['section'] = array('class' => 'tickets3\Model\Tickets3Section', 'id' => (int)$section->get('id'));
 
-$ticket = $modx->newObject('tickets\Model\Ticket');
+$ticket = $modx->newObject('tickets3\Model\Ticket');
 $ticket->fromArray(array(
     'pagetitle' => 'G3xSyncTicket' . bin2hex(random_bytes(3)),
     'alias' => 'g3x-sync-ticket-' . bin2hex(random_bytes(4)),
@@ -141,12 +141,12 @@ if (!$ticket->save()) {
     $fail('ticket fixture save failed');
 }
 $ticketId = (int)$ticket->get('id');
-$created['ticket'] = array('class' => 'tickets\Model\Ticket', 'id' => $ticketId);
+$created['ticket'] = array('class' => 'tickets3\Model\Ticket', 'id' => $ticketId);
 
 $makeFile = function (array $fields) use ($modx, $ticketId, $sourceId, $now) {
-    $file = $modx->newObject('tickets\Model\TicketFile');
+    $file = $modx->newObject('tickets3\Model\TicketFile');
     $file->fromArray(array_merge(array(
-        'class' => 'tickets\Model\Ticket',
+        'class' => 'tickets3\Model\Ticket',
         'parent' => $ticketId,
         'path' => $ticketId . '/',
         'url' => '',
@@ -185,19 +185,19 @@ if (!$image || !$doc) {
     $cleanup();
     $fail('file fixture save failed');
 }
-$created['image'] = array('class' => 'tickets\Model\TicketFile', 'id' => (int)$image->get('id'));
-$created['doc'] = array('class' => 'tickets\Model\TicketFile', 'id' => (int)$doc->get('id'));
+$created['image'] = array('class' => 'tickets3\Model\TicketFile', 'id' => (int)$image->get('id'));
+$created['doc'] = array('class' => 'tickets3\Model\TicketFile', 'id' => (int)$doc->get('id'));
 
 $errorLog = MODX_CORE_PATH . 'cache/logs/error.log';
 $errorBefore = is_file($errorLog) ? (string)file_get_contents($errorLog) : '';
 
-$modx->config['tickets.gallery3x_sync'] = true;
+$modx->config['tickets3.gallery3x_sync'] = true;
 Gallery3xSync::syncFile($modx, $image);
 $errorAfterMissing = is_file($errorLog) ? (string)file_get_contents($errorLog) : '';
 $check($errorAfterMissing === $errorBefore, 'sync without Gallery3x tables writes no error.log');
 $check(!Gallery3xSync::isReady($modx), 'sync stays idle when Gallery3x tables are absent');
 
-$missingTicket = $modx->newObject('tickets\Model\Ticket');
+$missingTicket = $modx->newObject('tickets3\Model\Ticket');
 $missingTicket->fromArray(array(
     'pagetitle' => 'G3xMissingTicket' . bin2hex(random_bytes(3)),
     'alias' => 'g3x-missing-ticket-' . bin2hex(random_bytes(4)),
@@ -216,7 +216,7 @@ if (!$missingTicket->save()) {
     $cleanup();
     $fail('missing-tables ticket fixture save failed');
 }
-$created['missing'] = array('class' => 'tickets\Model\Ticket', 'id' => (int)$missingTicket->get('id'));
+$created['missing'] = array('class' => 'tickets3\Model\Ticket', 'id' => (int)$missingTicket->get('id'));
 $missingFile = $makeFile(array(
     'parent' => (int)$missingTicket->get('id'),
     'path' => (int)$missingTicket->get('id') . '/',
@@ -295,10 +295,10 @@ $modx->query(
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
 );
 
-$modx->config['tickets.gallery3x_sync'] = false;
+$modx->config['tickets3.gallery3x_sync'] = false;
 TicketFile::attachFilesToObject(
     $modx,
-    'tickets\Model\Ticket',
+    'tickets3\Model\Ticket',
     array('parent' => $ticketId, 'createdby' => 1),
     $ticketId,
     $ticket,
@@ -308,10 +308,10 @@ $countStmt = $modx->query('SELECT COUNT(*) FROM `' . $filesTable . '`');
 $countOff = $countStmt ? (int)$countStmt->fetchColumn() : -1;
 $check($countOff === 0, 'disabled setting writes no Gallery3x rows');
 
-$modx->config['tickets.gallery3x_sync'] = true;
+$modx->config['tickets3.gallery3x_sync'] = true;
 TicketFile::attachFilesToObject(
     $modx,
-    'tickets\Model\Ticket',
+    'tickets3\Model\Ticket',
     array('parent' => $ticketId, 'createdby' => 1),
     $ticketId,
     $ticket,
@@ -323,9 +323,9 @@ $docMarker = Gallery3xSync::markerForFile((int)$doc->get('id'));
 $imageRow = $fetchRow($filesTable, $imageMarker);
 $check(is_array($imageRow), 'ticket image synced into gallery3x_files');
 $check(is_array($imageRow) && (int)$imageRow['resource_id'] === $ticketId, 'image resource_id is the ticket id');
-$check(is_array($imageRow) && (int)$imageRow['source_id'] === $sourceId, 'image keeps the Tickets media source');
+$check(is_array($imageRow) && (int)$imageRow['source_id'] === $sourceId, 'image keeps the Tickets3 media source');
 $check(is_array($imageRow) && (int)$imageRow['active'] === 1, 'synced image is active');
-$check(is_array($imageRow) && $imageRow['file'] === 'g3x-sync.jpg', 'synced image keeps the Tickets filename');
+$check(is_array($imageRow) && $imageRow['file'] === 'g3x-sync.jpg', 'synced image keeps the Tickets3 filename');
 $check(
     is_array($imageRow) && $imageRow['hash'] === md5(sha1('g3x-sync-image')),
     'missing local file falls back to md5 of stored hash'
@@ -373,12 +373,12 @@ if ($imageRemoved) {
 }
 $check($activeByMarker($filesTable, $imageMarker) === 0, 'hard remove deactivates Gallery3x image');
 
-$activeTicketsRows = function (int $resourceId) use ($modx, $filesTable, $attachTable) {
+$activeTickets3Rows = function (int $resourceId) use ($modx, $filesTable, $attachTable) {
     $count = 0;
     foreach (array($filesTable, $attachTable) as $table) {
         $stmt = $modx->query(
             'SELECT COUNT(*) FROM `' . $table . '` WHERE `resource_id` = ' . (int)$resourceId
-            . ' AND `extra_text2` LIKE ' . $modx->quote('tickets-file:%')
+            . ' AND `extra_text2` LIKE ' . $modx->quote('tickets3-file:%')
             . ' AND `active` = 1'
         );
         $count += $stmt ? (int)$stmt->fetchColumn() : 0;
@@ -386,7 +386,7 @@ $activeTicketsRows = function (int $resourceId) use ($modx, $filesTable, $attach
 
     return $count;
 };
-$trashTicket = $modx->newObject('tickets\Model\Ticket');
+$trashTicket = $modx->newObject('tickets3\Model\Ticket');
 $trashTicket->fromArray(array(
     'pagetitle' => 'G3xTrashTicket' . bin2hex(random_bytes(3)),
     'alias' => 'g3x-trash-ticket-' . bin2hex(random_bytes(4)),
@@ -406,7 +406,7 @@ if (!$trashTicket->save()) {
     $fail('trash ticket fixture save failed');
 }
 $trashTicketId = (int)$trashTicket->get('id');
-$created['trash'] = array('class' => 'tickets\Model\Ticket', 'id' => $trashTicketId);
+$created['trash'] = array('class' => 'tickets3\Model\Ticket', 'id' => $trashTicketId);
 $trashFile = $makeFile(array(
     'parent' => $trashTicketId,
     'path' => $trashTicketId . '/',
@@ -426,17 +426,17 @@ $trashMarker = Gallery3xSync::markerForFile((int)$trashFile->get('id'));
 $check($activeByMarker($filesTable, $trashMarker) === 1, 'trash fixture image synced into Gallery3x');
 $modx->invokeEvent('OnEmptyTrash', array('ids' => array($trashTicketId)));
 $check($activeByMarker($filesTable, $trashMarker) === 0, 'OnEmptyTrash deactivates Gallery3x image');
-$check($activeTicketsRows($trashTicketId) === 0, 'OnEmptyTrash leaves no active Gallery3x rows for the ticket');
+$check($activeTickets3Rows($trashTicketId) === 0, 'OnEmptyTrash leaves no active Gallery3x rows for the ticket');
 $trashTicket->remove();
 $created['trash'] = null;
 
 $check((bool)$ticket->remove(), 'Ticket::remove() succeeds after Gallery3x sync');
 $created['ticket'] = null;
 $created['doc'] = null;
-$check($activeTicketsRows($ticketId) === 0, 'Ticket::remove() leaves no active Gallery3x rows for the ticket');
+$check($activeTickets3Rows($ticketId) === 0, 'Ticket::remove() leaves no active Gallery3x rows for the ticket');
 
-$modx->config['tickets.gallery3x_sync'] = false;
-$quietTicket = $modx->newObject('tickets\Model\Ticket');
+$modx->config['tickets3.gallery3x_sync'] = false;
+$quietTicket = $modx->newObject('tickets3\Model\Ticket');
 $quietTicket->fromArray(array(
     'pagetitle' => 'G3xQuietTicket' . bin2hex(random_bytes(3)),
     'alias' => 'g3x-quiet-ticket-' . bin2hex(random_bytes(4)),
@@ -455,7 +455,7 @@ if (!$quietTicket->save()) {
     $cleanup();
     $fail('quiet ticket fixture save failed');
 }
-$created['quiet'] = array('class' => 'tickets\Model\Ticket', 'id' => (int)$quietTicket->get('id'));
+$created['quiet'] = array('class' => 'tickets3\Model\Ticket', 'id' => (int)$quietTicket->get('id'));
 $quietFile = $makeFile(array(
     'parent' => (int)$quietTicket->get('id'),
     'path' => (int)$quietTicket->get('id') . '/',

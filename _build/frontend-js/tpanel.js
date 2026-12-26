@@ -1,4 +1,4 @@
-Tickets.tpanel = {
+Tickets3.tpanel = {
     wrapper: '[data-tpanel]',
     refresh: '[data-action="tpanel-refresh"]',
     new_comments: '[data-action="tpanel-new"]',
@@ -21,45 +21,45 @@ Tickets.tpanel = {
             const root = document.querySelector(thread_id);
             return root ? [root] : [];
         }
-        return Tickets.findAll('[data-thread]');
+        return Tickets3.findAll('[data-thread]');
     },
 
 /**
      * Binds the tpanel refresh/new-comments controls once.
      */
     initialize: function () {
-        if (TicketsConfig.tpanel) {
-            Tickets.findAll(this.wrapper).forEach(function (element) {
+        if (Tickets3Config.tpanel) {
+            Tickets3.findAll(this.wrapper).forEach(function (element) {
                 element.style.display = 'block';
             });
             this.stop('');
         }
 
         document.addEventListener('click', function (event) {
-            const refreshEl = event.target.closest ? event.target.closest(Tickets.tpanel.refresh) : null;
+            const refreshEl = event.target.closest ? event.target.closest(Tickets3.tpanel.refresh) : null;
             if (!refreshEl) {
                 return;
             }
-            let thread_id = Tickets.threadId(refreshEl);
-            Tickets.findAll('.' + Tickets.tpanel.class_new, Tickets.tpanel.root(thread_id)).forEach(function (element) {
-                element.classList.remove(Tickets.tpanel.class_new);
+            let thread_id = Tickets3.threadId(refreshEl);
+            Tickets3.findAll('.' + Tickets3.tpanel.class_new, Tickets3.tpanel.root(thread_id)).forEach(function (element) {
+                element.classList.remove(Tickets3.tpanel.class_new);
             });
-            Tickets.comment.getlist(thread_id);
+            Tickets3.comment.getlist(thread_id);
         });
 
         document.addEventListener('click', function (event) {
-            const newEl = event.target.closest ? event.target.closest(Tickets.tpanel.new_comments) : null;
+            const newEl = event.target.closest ? event.target.closest(Tickets3.tpanel.new_comments) : null;
             if (!newEl) {
                 return;
             }
-            let thread_id = Tickets.threadId(newEl);
-            let elem = Tickets.tpanel.root(thread_id).querySelector('.' + Tickets.tpanel.class_new);
+            let thread_id = Tickets3.threadId(newEl);
+            let elem = Tickets3.tpanel.root(thread_id).querySelector('.' + Tickets3.tpanel.class_new);
             if (!elem) {
                 return;
             }
             elem.scrollIntoView({behavior: 'smooth', block: 'start'});
             setTimeout(function () {
-                elem.classList.remove(Tickets.tpanel.class_new);
+                elem.classList.remove(Tickets3.tpanel.class_new);
             }, 1000);
 
             const count = parseInt(newEl.textContent, 10);
@@ -76,7 +76,7 @@ Tickets.tpanel = {
     start: function (thread_id) {
         thread_id = thread_id || '';
         this._roots(thread_id).forEach(function (root) {
-            const refresh = root.querySelector(Tickets.tpanel.refresh);
+            const refresh = root.querySelector(Tickets3.tpanel.refresh);
             if (refresh) {
                 refresh.classList.add('tpanel__refresh--loading');
             }

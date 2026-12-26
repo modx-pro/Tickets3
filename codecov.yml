@@ -4,8 +4,8 @@ comment:
 # Test files are outside the coverage source roots; ignoring them
 # keeps test-only PRs from counting as uncovered patch lines.
 ignore:
-  - "core/components/tickets/tests/**"
-  - "core/components/tickets/coverage/**"
+  - "core/components/tickets3/tests/**"
+  - "core/components/tickets3/coverage/**"
 
 coverage:
   status:

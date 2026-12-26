@@ -5,7 +5,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 NETWORK=modx3tkt-net
 MYSQL_CTR=modx3tkt-mysql
-IMAGE=tickets-local-ci-php:8.2
+IMAGE=tickets3-local-ci-php:8.2
 
 cd "${REPO}"
 
@@ -15,9 +15,9 @@ cd "${REPO}"
 
 echo "== PHP lint + unit tests (host) =="
 # Lint must fail the step on syntax errors (no masking).
-find core/components/tickets -name '*.php' -not -path '*/vendor/*' -not -path '*/tests/tmp/*' -print0 \
+find core/components/tickets3 -name '*.php' -not -path '*/vendor/*' -not -path '*/tests/tmp/*' -print0 \
     | xargs -0 -n1 php -l >/dev/null
-(cd core/components/tickets && composer install --no-interaction --prefer-dist && composer test)
+(cd core/components/tickets3 && composer install --no-interaction --prefer-dist && composer test)
 php _build/concat-frontend-js.php --check
 
 echo "== Docker image ${IMAGE} =="

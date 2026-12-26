@@ -1,11 +1,11 @@
-Tickets.forms = {
+Tickets3.forms = {
 /**
          * Opens the comment form as a reply to the given comment.
          * @param {number|string} comment_id
          * @returns {boolean}
          */
         reply: function (comment_id) {
-            let thread_id = Tickets.threadId('#comment-' + comment_id);
+            let thread_id = Tickets3.threadId('#comment-' + comment_id);
             const newLink = document.querySelector(thread_id + ' [data-comment-create-link]');
             if (newLink) {
                 newLink.style.display = '';
@@ -15,12 +15,12 @@ Tickets.forms = {
             if (!form) {
                 return false;
             }
-            clearInterval(form._ticketsTimer);
+            clearInterval(form._tickets3Timer);
             let time = form.querySelector('[data-comment-time]');
             if (time) {
                 time.textContent = '';
             }
-            Tickets.findAll(thread_id + ' [data-comment-actions] a, ' + thread_id + ' [data-comment-actions] button').forEach(function (link) {
+            Tickets3.findAll(thread_id + ' [data-comment-actions] a, ' + thread_id + ' [data-comment-actions] button').forEach(function (link) {
                 link.style.display = '';
             });
 
@@ -32,7 +32,7 @@ Tickets.forms = {
             const replyIdInput = form.querySelector('input[name="id"]');
             if (replyParentInput) replyParentInput.value = comment_id;
             if (replyIdInput) replyIdInput.value = 0;
-            if (!TicketsConfig.thread_tree && !TicketsConfig.enable_editor) {
+            if (!Tickets3Config.thread_tree && !Tickets3Config.enable_editor) {
                 const bodyEl = document.querySelector(thread_id + ' #comment-' + comment_id + ' [data-comment-body]');
                 const parentText = bodyEl ? bodyEl.textContent.trim() : '';
                 if (parentText) {
@@ -43,14 +43,14 @@ Tickets.forms = {
                     editor.value = quote + editor.value;
                 }
             }
-            if (typeof Tickets.StartPlupload != 'undefined') {
-                Tickets.findAll(thread_id + ' [data-upload-list] [data-file-id]').forEach(function (element) {
+            if (typeof Tickets3.StartPlupload != 'undefined') {
+                Tickets3.findAll(thread_id + ' [data-upload-list] [data-file-id]').forEach(function (element) {
                     element.remove();
                 });
-                if (Tickets.StopPlupload) {
-                    Tickets.StopPlupload(form);
+                if (Tickets3.StopPlupload) {
+                    Tickets3.StopPlupload(form);
                 }
-                Tickets.StartPlupload(0, form);
+                Tickets3.StartPlupload(0, form);
             }
 
             const reply = document.querySelector(thread_id + ' #comment-' + comment_id + ' [data-comment-actions]');
@@ -59,7 +59,7 @@ Tickets.forms = {
             }
             form.style.display = '';
             if (reply) {
-                Tickets.findAll('a, button', reply).forEach(function (link) {
+                Tickets3.findAll('a, button', reply).forEach(function (link) {
                     link.style.display = 'none';
                 });
             }
@@ -74,7 +74,7 @@ Tickets.forms = {
             const commentEditor = form.querySelector('[data-comment-editor]');
             if (commentEditor) {
                 commentEditor.value = '';
-                Tickets._clearExternalEditor(commentEditor);
+                Tickets3._clearExternalEditor(commentEditor);
                 commentEditor.focus();
             }
             return false;
@@ -104,12 +104,12 @@ Tickets.forms = {
             if (!form) {
                 return false;
             }
-            clearInterval(form._ticketsTimer);
+            clearInterval(form._tickets3Timer);
             let time = form.querySelector('[data-comment-time]');
             if (time) {
                 time.textContent = '';
             }
-            Tickets.findAll(thread_id + ' [data-comment-actions] a, ' + thread_id + ' [data-comment-actions] button').forEach(function (link) {
+            Tickets3.findAll(thread_id + ' [data-comment-actions] a, ' + thread_id + ' [data-comment-actions] button').forEach(function (link) {
                 link.style.display = '';
             });
 
@@ -121,14 +121,14 @@ Tickets.forms = {
             const idInput = form.querySelector('input[name="id"]');
             if (parentInput) parentInput.value = 0;
             if (idInput) idInput.value = 0;
-            if (typeof Tickets.StartPlupload != 'undefined') {
-                Tickets.findAll(thread_id + ' [data-upload-list] [data-file-id]').forEach(function (element) {
+            if (typeof Tickets3.StartPlupload != 'undefined') {
+                Tickets3.findAll(thread_id + ' [data-upload-list] [data-file-id]').forEach(function (element) {
                     element.remove();
                 });
-                if (Tickets.StopPlupload) {
-                    Tickets.StopPlupload(form);
+                if (Tickets3.StopPlupload) {
+                    Tickets3.StopPlupload(form);
                 }
-                Tickets.StartPlupload(0, form);
+                Tickets3.StartPlupload(0, form);
             }
             const formPlaceholder = document.querySelector(thread_id + ' [data-comment-form-placeholder]');
             if (formPlaceholder && formPlaceholder.parentNode) {
@@ -139,7 +139,7 @@ Tickets.forms = {
             const commentEditor = form.querySelector('[data-comment-editor]');
             if (commentEditor) {
                 commentEditor.value = '';
-                Tickets._clearExternalEditor(commentEditor);
+                Tickets3._clearExternalEditor(commentEditor);
                 if (focus) {
                     commentEditor.focus();
                 }
@@ -153,7 +153,7 @@ Tickets.forms = {
          * @returns {boolean}
          */
         edit: function (comment_id) {
-            let thread_id = Tickets.threadId('#comment-' + comment_id);
+            let thread_id = Tickets3.threadId('#comment-' + comment_id);
             const newLink = document.querySelector(thread_id + ' [data-comment-create-link]');
             if (newLink) {
                 newLink.style.display = '';
@@ -163,16 +163,16 @@ Tickets.forms = {
             const formKeyInput = document.querySelector(thread_id + ' [data-comment-form] [name="form_key"]');
             const thread = threadInput ? threadInput.value : '';
             const form_key = formKeyInput ? formKeyInput.value : '';
-            Tickets.post({action: 'comment/get', id: comment_id, thread: thread, form_key: form_key}, function (response) {
+            Tickets3.post({action: 'comment/get', id: comment_id, thread: thread, form_key: form_key}, function (response) {
                 if (!response.success) {
-                    Tickets.Message.error(response.message);
+                    Tickets3.Message.error(response.message);
                 } else {
                     const form = document.querySelector(thread_id + ' [data-comment-form]');
                     if (!form) {
                         return;
                     }
-                    clearInterval(form._ticketsTimer);
-                    Tickets.findAll(thread_id + ' [data-comment-actions] a, ' + thread_id + ' [data-comment-actions] button').forEach(function (link) {
+                    clearInterval(form._tickets3Timer);
+                    Tickets3.findAll(thread_id + ' [data-comment-actions] a, ' + thread_id + ' [data-comment-actions] button').forEach(function (link) {
                         link.style.display = '';
                     });
                     const placeholder = document.querySelector(thread_id + ' [data-preview-placeholder="comment"]');
@@ -183,15 +183,15 @@ Tickets.forms = {
                     const editIdInput = form.querySelector('input[name="id"]');
                     if (editParentInput) editParentInput.value = 0;
                     if (editIdInput) editIdInput.value = comment_id;
-                    if (typeof Tickets.StartPlupload != 'undefined') {
+                    if (typeof Tickets3.StartPlupload != 'undefined') {
                         const filesBox = document.querySelector(thread_id + ' [data-comment-files]');
                         if (filesBox && response.data.files) {
                             filesBox.innerHTML = response.data.files;
                         }
-                        if (Tickets.StopPlupload) {
-                            Tickets.StopPlupload(form);
+                        if (Tickets3.StopPlupload) {
+                            Tickets3.StopPlupload(form);
                         }
-                        Tickets.StartPlupload(comment_id, form);
+                        Tickets3.StartPlupload(comment_id, form);
                     }
 
                     const reply = document.querySelector(thread_id + ' #comment-' + comment_id + ' [data-comment-actions]');
@@ -205,7 +205,7 @@ Tickets.forms = {
                     }
                     form.style.display = '';
                     if (reply) {
-                        Tickets.findAll('a, button', reply).forEach(function (link) {
+                        Tickets3.findAll('a, button', reply).forEach(function (link) {
                             link.style.display = 'none';
                         });
                     }
@@ -225,14 +225,14 @@ Tickets.forms = {
                     }
 
                     let time = response.data.time;
-                    form._ticketsTimer = setInterval(function () {
+                    form._tickets3Timer = setInterval(function () {
                         if (time > 0) {
                             time -= 1;
                             if (timeLeft) {
-                                timeLeft.textContent = Tickets.utils.timer(time);
+                                timeLeft.textContent = Tickets3.utils.timer(time);
                             }
                         } else {
-                            clearInterval(form._ticketsTimer);
+                            clearInterval(form._tickets3Timer);
                             if (timeLeft) {
                                 timeLeft.textContent = '';
                             }

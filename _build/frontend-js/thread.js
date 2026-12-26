@@ -3,7 +3,7 @@
  * @param {Element|string} element
  * @returns {string} selector for the thread holder, or an empty string
  */
-Tickets.threadId = function (element) {
+Tickets3.threadId = function (element) {
     if (typeof element === 'string') {
         element = document.querySelector(element);
     }

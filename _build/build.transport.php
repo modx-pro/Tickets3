@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Tickets build script (MODX 3)
+ * Tickets3 build script (MODX 3)
  *
- * @package tickets
+ * @package tickets3
  * @subpackage build
  */
 

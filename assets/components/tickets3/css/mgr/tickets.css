@@ -1,0 +1,162 @@
+.tickets3-row-unpublished div,
+.tickets3-row-unpublished a {
+	font-style: italic;
+	color: #AAA !important;
+}
+.tickets3-row-deleted div,
+.tickets3-row-deleted a {
+	color: brown !important;
+	text-decoration: line-through !important;
+}
+
+.tickets3-list-item .parents {display:block; font-size: .8em;}
+
+a.link, a.tickets3-link {color: #005580;}
+.x-grid3-col-pagetitle {font-weight: bold;}
+
+/* Grid header icons (authors rating/stars columns): the
+   outline Regular glyphs are barely visible at 12px; use the
+   Solid set for header icons too. */
+.x-grid3-hd-inner .icon:before {
+	font-weight: 900;
+}
+
+/* Keep the sort arrow off the header icon glyph (Ext puts the
+   sort <img> inside the <i>, right after the :before glyph). */
+.x-grid3-hd-inner .icon .x-grid3-sort-icon {
+	margin-left: 6px;
+	vertical-align: baseline;
+}
+
+/* Row actions */
+.tickets3 .x-grid3-col-actions {
+	padding: 3px 0 3px 5px;
+}
+
+ul.tickets3-row-actions {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+ul.tickets3-row-actions li {
+	float: left;
+}
+
+ul.tickets3-row-actions .btn {
+	display: inline-block;
+	margin-bottom: 0;
+	font-weight: normal;
+	text-align: center;
+	vertical-align: middle;
+	cursor: pointer;
+	background-image: none;
+	border: 1px solid #ccc;
+	background-color: #fff;
+	color: #333;
+	white-space: nowrap;
+	padding: 0;
+	margin-right: 2px;
+	width: 26px;
+	height: 26px;
+	font-size: inherit;
+	line-height: 26px;
+	border-radius: 4px;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+}
+
+ul.tickets3-row-actions .btn:hover,
+ul.tickets3-row-actions .btn:focus {
+	color: #333;
+	background-color: #ebebeb;
+	border-color: #adadad;
+	text-decoration: none;
+}
+
+ul.tickets3-row-actions .btn:active {
+	outline: 0;
+	background-image: none;
+	-webkit-box-shadow: inset 0 3px 5px rgba(0, 0, 0, .125);
+	box-shadow: inset 0 3px 5px rgba(0, 0, 0, .125);
+}
+
+/* Some action icons (reply, power-off) exist only in the Solid
+   Font Awesome 5 Free set; buttons inherit weight 400, which made
+   those glyphs render as empty boxes. */
+ul.tickets3-row-actions .btn:before,
+.x-menu-item-text .icon:before {
+	font-weight: 900;
+}
+
+.tickets3-grid-row-disabled {
+	font-style: italic;
+	opacity: .6;
+	color: #555;
+}
+
+.action-red {color: darkred !important;}
+.x-btn-over .action-red {color: white !important;}
+
+.action-green {color: darkgreen !important;}
+.x-btn-over .action-green {color: white !important;}
+
+.action-blue {color: cadetblue !important;}
+.x-btn-over .action-blue {color: white !important;}
+
+.action-yellow {color: goldenrod !important;}
+.x-btn-over .action-yellow {color: white !important;}
+
+.action-gray {color: dimgray !important;}
+.x-btn-over .action-gray {color: white !important;}
+
+a.x-menu-item .x-menu-item-text, a.x-menu-item .x-menu-item-text .icon {
+	cursor: pointer;
+}
+
+a.x-menu-item .x-menu-item-text .icon {
+	line-height: 16px;
+	top: auto;
+}
+
+.x-menu-list .icon {
+	min-width: 1em;
+	text-align: center;
+}
+
+.x-menu-list-item:hover .icon {
+	color: inherit !important;
+}
+
+.btn.actions-menu {width: 26px;}
+
+/* Search field */
+.x-field-search-clear,
+.x-field-search-go {border-left: 1px solid #e4e4e4 !important;}
+.x-field-search-clear:hover,
+.x-field-search-go:hover {border-left-color: transparent !important;}
+
+.x-field-search-clear:before {content: '\f00d' !important;}
+
+.x-field-search-go {right: 31px !important; border-radius: 0 !important;}
+.x-field-search-go:before {content: '\f002' !important;}
+
+/* Windows */
+.tickets3-window.tickets3 .x-form-label-top .x-form-item:first-of-type label.x-form-item-label,
+.tickets3-section-settings.tickets3 .x-form-label-top .x-form-item:first-of-type label.x-form-item-label,
+#modx-resource-settings.tickets3 .x-form-label-top .x-form-item:first-of-type label.x-form-item-label {
+	padding: 15px 0 4px !important;
+}
+
+/* Section settings sit in the same padded white panel as the
+   comments, subscriptions and resource-group tabs. The first
+   fieldset already has the wrapper inset, so drop its extra
+   top margin. */
+#modx-page-settings .main-wrapper .tickets3-section-settings > .x-fieldset:first-child {
+	margin-top: 0;
+}
+.tickets3-window .x-form-display-field {padding: 7px 0;}
+.tickets3-window.tickets3 .right-column {margin-right: 4px;}
+.tickets3-window.tickets3 .reply_to {opacity: .9}

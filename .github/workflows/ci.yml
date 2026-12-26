@@ -43,7 +43,7 @@ jobs:
           coverage: none
           tools: composer
       - name: Install package deps
-        working-directory: core/components/tickets
+        working-directory: core/components/tickets3
         run: composer install --no-interaction --prefer-dist
       - name: Load CI defaults
         run: |
@@ -127,10 +127,10 @@ jobs:
           MODX_TEST_BASE: ${{ github.workspace }}/modx/
         run: php _build/ci-verify-modx3-install.php
       - name: Schema parity check
-        if: ${{ hashFiles('modx/core/components/tickets/model/tickets/mysql/*.map.inc.php') != '' }}
+        if: ${{ hashFiles('modx/core/components/tickets3/model/tickets3/mysql/*.map.inc.php') != '' }}
         env:
           MODX_TEST_BASE: ${{ github.workspace }}/modx/
-        run: php _build/ci-check-schema-parity.php ${{ github.workspace }}/modx/core/components/tickets/model/tickets/mysql ${{ github.workspace }} ${{ github.workspace }}/modx/core/vendor/autoload.php
+        run: php _build/ci-check-schema-parity.php ${{ github.workspace }}/modx/core/components/tickets3/model/tickets3/mysql ${{ github.workspace }} ${{ github.workspace }}/modx/core/vendor/autoload.php
       - name: Comments HTTP smoke (MODX 3)
         env:
           MODX_TEST_BASE: ${{ github.workspace }}/modx/
@@ -149,9 +149,9 @@ jobs:
         run: php _build/ci-smoke-modx3-mgr-ui.php
       - name: Cron scripts (MODX 3)
         run: |
-          php modx/core/components/tickets/cron/mail_queue.php
-          php modx/core/components/tickets/cron/rebuild_rating.php
-          php modx/core/components/tickets/cron/remove_votes.php
+          php modx/core/components/tickets3/cron/mail_queue.php
+          php modx/core/components/tickets3/cron/rebuild_rating.php
+          php modx/core/components/tickets3/cron/remove_votes.php
       - name: Frontend ticket HTTP smoke (MODX 3)
         env:
           MODX_TEST_BASE: ${{ github.workspace }}/modx/

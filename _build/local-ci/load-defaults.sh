@@ -5,17 +5,17 @@ if [ ! -f "${_TICKETS_DEFAULTS}" ]; then
     return 1 2>/dev/null || exit 1
 fi
 
-while IFS= read -r _tickets_line || [ -n "${_tickets_line}" ]; do
-    case "${_tickets_line}" in
+while IFS= read -r _tickets3_line || [ -n "${_tickets3_line}" ]; do
+    case "${_tickets3_line}" in
         ''|\#*) continue ;;
     esac
-    _tickets_key="${_tickets_line%%=*}"
-    _tickets_val="${_tickets_line#*=}"
-    if [ -z "${_tickets_key}" ] || [ "${_tickets_key}" = "${_tickets_line}" ]; then
+    _tickets3_key="${_tickets3_line%%=*}"
+    _tickets3_val="${_tickets3_line#*=}"
+    if [ -z "${_tickets3_key}" ] || [ "${_tickets3_key}" = "${_tickets3_line}" ]; then
         continue
     fi
-    if [ -z "${!_tickets_key+x}" ]; then
-        export "${_tickets_key}=${_tickets_val}"
+    if [ -z "${!_tickets3_key+x}" ]; then
+        export "${_tickets3_key}=${_tickets3_val}"
     fi
 done < "${_TICKETS_DEFAULTS}"
 

@@ -1,4 +1,4 @@
-Tickets.Message = {
+Tickets3.Message = {
     _container: null,
     /**
      * Lazily creates the aria-live toast container.
@@ -7,7 +7,7 @@ Tickets.Message = {
     _ensure: function () {
         if (!this._container) {
             const container = document.createElement('div');
-            container.id = 'tickets-messages';
+            container.id = 'tickets3-messages';
             container.className = 'messages';
             container.setAttribute('aria-live', 'polite');
             container.setAttribute('role', 'status');
@@ -38,10 +38,10 @@ Tickets.Message = {
         close.className = 'messages__close';
         close.setAttribute('data-action', 'message-close');
         close.textContent = '×';
-        close.setAttribute('aria-label', TicketsConfig.close_all_message || 'Close');
+        close.setAttribute('aria-label', Tickets3Config.close_all_message || 'Close');
         close.addEventListener('click', function () {
             element.remove();
-            Tickets.Message._syncCloser();
+            Tickets3.Message._syncCloser();
         });
         element.appendChild(close);
         box.appendChild(element);
@@ -49,7 +49,7 @@ Tickets.Message = {
             if (element.parentNode) {
                 element.remove();
             }
-            Tickets.Message._syncCloser();
+            Tickets3.Message._syncCloser();
         }, 6000);
         this._syncCloser();
     },
@@ -65,7 +65,7 @@ Tickets.Message = {
             closer.type = 'button';
             closer.className = 'messages__close-all';
             closer.setAttribute('data-messages-close-all', '');
-            closer.textContent = TicketsConfig.close_all_message || 'Close all';
+            closer.textContent = Tickets3Config.close_all_message || 'Close all';
             const self = this;
             closer.addEventListener('click', function () {
                 self.close();
