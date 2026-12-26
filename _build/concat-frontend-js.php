@@ -26,6 +26,7 @@ function tickets3_frontend_js_modules()
         'star.js',
         'thread.js',
         'tpanel.js',
+        'mentions.js',
         'boot.js',
     );
 }

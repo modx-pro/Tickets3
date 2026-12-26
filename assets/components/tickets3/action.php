@@ -83,7 +83,13 @@ if ($modx->error->hasError() || !($Tickets3 instanceof \Tickets3\Tickets3)) {
 // the per-session token issued via Tickets3Config.csrfToken. The
 // legacy form_key is a deterministic snippet-config hash and is
 // not accepted as a substitute. Read-only actions are exempt.
-$readOnlyActions = array('comment/preview', 'ticket/preview', 'comment/get', 'comment/getlist');
+$readOnlyActions = array(
+    'comment/preview',
+    'ticket/preview',
+    'comment/get',
+    'comment/getlist',
+    'Tickets3\\Processors\\Web\\User\\Search',
+);
 if (!in_array($action, $readOnlyActions, true)) {
     if (empty($_SESSION['Tickets3CsrfToken'])) {
         $_SESSION['Tickets3CsrfToken'] = bin2hex(random_bytes(32));
@@ -157,6 +163,13 @@ switch ($action) {
         break;
     case 'author/subscribe':
         $response = $Tickets3->subscribeAuthor((int)($_POST['author'] ?? 0));
+        break;
+
+    case 'Tickets3\\Processors\\Web\\User\\Search':
+        $processorResponse = $Tickets3->runProcessor('Tickets3\\Processors\\Web\\User\\Search', $_POST);
+        $response = $processorResponse instanceof \MODX\Revolution\Processors\ProcessorResponse
+            ? $processorResponse->getResponse()
+            : $processorResponse;
         break;
 
     case 'ticket/file/upload':

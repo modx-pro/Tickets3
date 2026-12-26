@@ -263,8 +263,9 @@ class Tickets3
         // an actual HTTP request (CSRF via GET, #241). Internal/CLI
         // calls without REQUEST_METHOD are unaffected.
         $readOnlyWebActions = array('Tickets3\\Processors\\Web\\Comment\\Get', 'Tickets3\\Processors\\Web\\Thread\\Get',
-            'Tickets3\\Processors\\Web\\Section\\GetList', 'Tickets3\\Processors\\Web\\Ticket\\GetList', 'web/thread/get',
-                'web/section/getlist', 'web/ticket/getlist');
+            'Tickets3\\Processors\\Web\\Section\\GetList', 'Tickets3\\Processors\\Web\\Ticket\\GetList',
+            'Tickets3\\Processors\\Web\\User\\Search', 'web/thread/get', 'web/section/getlist', 'web/ticket/getlist',
+                'web/user/search');
         if (
             (strpos($action, 'web/') === 0 || strpos($action, 'Tickets3\\Processors\\Web\\') === 0) && !in_array(
                 $action,
