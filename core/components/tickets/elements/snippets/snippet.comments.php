@@ -76,7 +76,12 @@ $threadSnapshot = array($thread->get('resource'), $thread->get('properties'), $t
 if (!is_array($thread->get('subscribers'))) {
     $thread->set('subscribers', array($modx->resource->get('createdby')));
 }
-$thread->set('resource', $modx->resource->get('id'));
+// A named thread can be rendered on a page other than its owner.
+// Keep the stored resource so manager grids and mail links stay
+// attached to the original ticket. New threads still bind here.
+if ($thread->isNew() || (int)$thread->get('resource') < 1) {
+    $thread->set('resource', $modx->resource->get('id'));
+}
 $thread->set('properties', $scriptProperties);
 // Persist only on change: this snippet runs on every ticket page
 // view and used to UPDATE the thread row each time (#256).

@@ -25,6 +25,14 @@
 .comment__date {display:inline-block;font-size: 0.8em;color: #555555;margin-left: 10px;}
 .comment__edited {display:inline-block;font-size: 0.8em;color: #555555;margin-left: 10px;font-style:italic;}
 .comment__link {display:inline-block; margin-left: 15px;}
+.comment__link a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 24px;
+	min-height: 24px;
+	box-sizing: border-box;
+}
 
 .comment__header {position: relative;}
 .comment:hover > .comment__body > .comment__header > .comment__dot-wrapper {display:block;}
@@ -35,7 +43,7 @@
 .comment__reply-link a {font-size: 0.8em; text-decoration: none; border-bottom: 1px dashed;}
 .comment__down {display: none;}
 /* Guest comment */
-.comment--guest .comment__author {color: #AAA;}
+.comment--guest .comment__author {color: #595959;}
 /* Deleted comment body */
 .comment__body--deleted {background: #fcf8e3; color: #8a6d3b; padding: 15px;}
 /* Bad comments*/
@@ -82,7 +90,7 @@
 .vote--inactive .vote__button--minus.vote__button--voted,
 .vote__value--negative {color: red;}
 
-.vote--inactive {color: #AAA;}
+.vote--inactive {color: #595959;}
 
 .vote--active .vote__button--refrain:hover {opacity: .7;}
 .vote--inactive .vote__button--refrain {display: none;}
@@ -169,8 +177,8 @@
 }
 .ticket-form .btn-danger, .comment-form .btn-danger, .comments .btn-danger {
 	color: #fff;
-	background-color: #d9534f;
-	border-color: #d43f3a;
+	background-color: #b02a37;
+	border-color: #9a2430;
 }
 .ticket-form .btn-xs, .comment-form .btn-xs, .comments .btn-xs {
 	padding: 1px 5px;
@@ -192,8 +200,8 @@
 .ticket-form .btn-danger:hover, .comment-form .btn-danger:hover, .comments .btn-danger:hover,
 .ticket-form .btn-danger:focus, .comment-form .btn-danger:focus, .comments .btn-danger:focus {
 	color: #fff;
-	background-color: #c9302c;
-	border-color: #ac2925;
+	background-color: #9a2430;
+	border-color: #842029;
 }
 .ticket-form .btn:active, .comment-form .btn:active, .comments .btn:active {
 	outline: 0;
@@ -276,7 +284,19 @@
 .messages__close-all {display: block; margin: 4px 0 0 auto; text-decoration: underline;}
 
 /* Semantic vote/star buttons (a11y, #260) */
-button.vote__button, button.star__button {background: none; border: 0; padding: 0; font: inherit; color: inherit;}
+button.vote__button, button.star__button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 24px;
+	min-height: 24px;
+	box-sizing: border-box;
+	background: none;
+	border: 0;
+	padding: 0;
+	font: inherit;
+	color: inherit;
+}
 
 /* Inline icons replace Bootstrap glyphicon in default chunks (#17). */
 .tickets-icon {display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em; fill: currentColor;}

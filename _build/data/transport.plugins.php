@@ -7,6 +7,7 @@ $tmp = array(
         'file' => 'tickets',
         'description' => '',
         'events' => array(
+            'OnBeforeDocFormSave',
             'OnDocFormSave',
             'OnSiteRefresh',
             'OnWebPagePrerender',
@@ -41,7 +42,9 @@ foreach ($tmp as $k => $v) {
             $event = $modx->newObject('MODX\Revolution\modPluginEvent');
             $event->fromArray(array(
                 'event' => $v2,
-                'priority' => 0,
+                // Run before JevixFilter (priority 0) so section snippet
+                // tags are protected before that plugin encodes brackets.
+                'priority' => $v2 === 'OnBeforeDocFormSave' ? -10 : 0,
                 'propertyset' => 0,
             ), '', true, true);
             $events[] = $event;
