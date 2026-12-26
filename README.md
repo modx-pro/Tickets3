@@ -161,6 +161,10 @@ _build/local-ci/run.sh          # MODX 3.2.4 release zip
 _build/local-ci/run-modx33.sh    # MODX 3.x branch, built from source
 ```
 
+Nightly CI (`.github/workflows/nightly.yml`) runs the same HTTP smokes on a
+schedule (03:00 UTC) and adds a MODX 3.3-dev job. Run locally with the same
+`_build/local-ci/` stand before pushing.
+
 Both reuse the cached image/composer vendor and take a few minutes. Run them
 before pushing: GitHub then only sees green commits.
 
