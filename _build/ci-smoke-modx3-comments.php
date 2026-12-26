@@ -57,12 +57,12 @@ if (!$admin) {
 require_once __DIR__ . '/includes/ci-bootstrap.php';
 ciAuthenticateAdmin($modx, $admin);
 
-$modx->addPackage('tickets\\Model', MODX_CORE_PATH . 'components/tickets/model/', null);
+$modx->addPackage('tickets3\\Model', MODX_CORE_PATH . 'components/tickets3/model/', null);
 
 // Minimal MODX-tag template (the stock MODX 3 Fenom template does
 // not re-parse MODX-style tags inside {$content} either); the
 // snippet tag lives in the template itself and the head/body tags
-// let modResponse inject the TicketsConfig startup script carrying
+// let modResponse inject the Tickets3Config startup script carrying
 // the CSRF token the smoke scrapes below.
 $smokeTemplate = $modx->newObject('MODX\\Revolution\\modTemplate');
 $smokeTemplate->fromArray(array(
@@ -119,17 +119,17 @@ $cleanup = function () use (
     }
     $smokeFixtures = array();
     if ($authorExisted === false) {
-        if ($author = $modx->getObject('tickets\\Model\\TicketAuthor', 1)) {
+        if ($author = $modx->getObject('tickets3\\Model\\TicketAuthor', 1)) {
             $author->remove();
         }
         $authorExisted = null;
     }
     foreach (array($markerSeed, $markerPosted) as $marker) {
-        if ($comment = $modx->getObject('tickets\\Model\\TicketComment', array('raw' => $marker))) {
+        if ($comment = $modx->getObject('tickets3\\Model\\TicketComment', array('raw' => $marker))) {
             $comment->remove();
         }
     }
-    if ($thread = $modx->getObject('tickets\\Model\\TicketThread', array('name' => $threadName))) {
+    if ($thread = $modx->getObject('tickets3\\Model\\TicketThread', array('name' => $threadName))) {
         $thread->remove();
     }
     if ($page = $modx->getObject('modResource', $pageId)) {
@@ -142,7 +142,7 @@ $cleanup = function () use (
 };
 
 // Seed thread + published comment directly through the model.
-$thread = $modx->newObject('tickets\\Model\\TicketThread');
+$thread = $modx->newObject('tickets3\\Model\\TicketThread');
 $thread->fromArray(array(
     'name' => $threadName,
     'resource' => $pageId,
@@ -154,7 +154,7 @@ if (!$thread->save()) {
     $cleanup();
     $fail('seed thread save failed');
 }
-$comment = $modx->newObject('tickets\\Model\\TicketComment');
+$comment = $modx->newObject('tickets3\\Model\\TicketComment');
 $comment->fromArray(array(
     'thread' => (int)$thread->get('id'),
     'parent' => 0,
@@ -173,7 +173,7 @@ if (!$comment->save()) {
     $fail('seed comment save failed');
 }
 $modx->cacheManager->refresh();
-$reloaded = $modx->getObject('tickets\\Model\\TicketComment', array('raw' => $markerSeed));
+$reloaded = $modx->getObject('tickets3\\Model\\TicketComment', array('raw' => $markerSeed));
 if (!$reloaded || (int)$reloaded->get('published') !== 1 || (int)$reloaded->get('thread') !== (int)$thread->get('id')) {
     $cleanup();
     $fail('seed comment not readable from DB');
@@ -225,7 +225,7 @@ register_shutdown_function(function () use (&$server, &$router, &$jar) {
 
 $root = "http://127.0.0.1:{$port}";
 $pageUrl = $root . "/index.php?id={$pageId}";
-$actionUrl = $root . '/assets/components/tickets/action.php';
+$actionUrl = $root . '/assets/components/tickets3/action.php';
 
 $http = function ($method, $url, $post = null) use ($jar) {
     $ch = curl_init($url);
@@ -306,7 +306,7 @@ if (empty($decoded['success'])) {
     ), 0, 400));
 }
 $modx->cacheManager->refresh();
-$posted = $modx->getObject('tickets\\Model\\TicketComment', array('raw' => $markerPosted));
+$posted = $modx->getObject('tickets3\\Model\\TicketComment', array('raw' => $markerPosted));
 if (!$posted) {
     $cleanup();
     $fail('posted comment row not found in DB');
@@ -325,10 +325,10 @@ echo "SMOKE3 guest comment posted and persisted\n";
 // values stored by the vote/star processors, so the current user's
 // state renders in the comment chunk. fromArray() skips primary
 // keys by default and these tables have composite PKs.
-$smokeVote = $modx->newObject('tickets\\Model\\TicketVote');
+$smokeVote = $modx->newObject('tickets3\\Model\\TicketVote');
 $smokeVote->fromArray(array(
     'id' => $seedCommentId,
-    'class' => 'tickets\\Model\\TicketComment',
+    'class' => 'tickets3\\Model\\TicketComment',
     'owner' => 0,
     'value' => 1,
     'createdon' => date('Y-m-d H:i:s'),
@@ -340,10 +340,10 @@ if (!$smokeVote->save()) {
     $fail('seed comment vote save failed');
 }
 $smokeFixtures[] = $smokeVote;
-$smokeStar = $modx->newObject('tickets\\Model\\TicketStar');
+$smokeStar = $modx->newObject('tickets3\\Model\\TicketStar');
 $smokeStar->fromArray(array(
     'id' => $seedCommentId,
-    'class' => 'tickets\\Model\\TicketComment',
+    'class' => 'tickets3\\Model\\TicketComment',
     'owner' => 0,
     'createdon' => date('Y-m-d H:i:s'),
     'createdby' => 1,
@@ -355,7 +355,7 @@ if (!$smokeStar->save()) {
 $smokeFixtures[] = $smokeStar;
 
 // Web-context login so the snippet renders the authenticated chunk.
-$authorExisted = (bool)$modx->getObject('tickets\\Model\\TicketAuthor', 1);
+$authorExisted = (bool)$modx->getObject('tickets3\\Model\\TicketAuthor', 1);
 list($code, $body) = $http('POST', $root . '/connectors/index.php', array(
     'action' => 'Security/Login',
     'username' => 'admin',
@@ -398,10 +398,10 @@ foreach ($smokeFixtures as $i => $fixture) {
     $fixture->remove();
     unset($smokeFixtures[$i]);
 }
-$otherVote = $modx->newObject('tickets\\Model\\TicketVote');
+$otherVote = $modx->newObject('tickets3\\Model\\TicketVote');
 $otherVote->fromArray(array(
     'id' => $seedCommentId,
-    'class' => 'tickets\\Model\\TicketComment',
+    'class' => 'tickets3\\Model\\TicketComment',
     'owner' => 0,
     'value' => -1,
     'createdon' => date('Y-m-d H:i:s'),
@@ -413,10 +413,10 @@ if (!$otherVote->save()) {
     $fail('other user vote save failed');
 }
 $smokeFixtures[] = $otherVote;
-$otherStar = $modx->newObject('tickets\\Model\\TicketStar');
+$otherStar = $modx->newObject('tickets3\\Model\\TicketStar');
 $otherStar->fromArray(array(
     'id' => $seedCommentId,
-    'class' => 'tickets\\Model\\TicketComment',
+    'class' => 'tickets3\\Model\\TicketComment',
     'owner' => 0,
     'createdon' => date('Y-m-d H:i:s'),
     'createdby' => 2,

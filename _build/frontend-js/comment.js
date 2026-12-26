@@ -1,4 +1,4 @@
-Tickets.comment = {
+Tickets3.comment = {
 /**
          * Renders a comment preview via comment/preview.
          * @param {HTMLFormElement} form
@@ -6,13 +6,13 @@ Tickets.comment = {
          * @param {string} [thread_id] - CSS selector of the thread container
          */
         preview: function (form, button, thread_id) {
-            thread_id = thread_id || Tickets.threadId(form) || '';
-            Tickets._trigger('tickets_before_comment_preview', [form, button]);
-            Tickets.submitForm(form, {action: 'comment/preview'}, function () {
+            thread_id = thread_id || Tickets3.threadId(form) || '';
+            Tickets3._trigger('tickets3_before_comment_preview', [form, button]);
+            Tickets3.submitForm(form, {action: 'comment/preview'}, function () {
                 if (button) button.disabled = true;
                 return true;
             }, function (response) {
-                Tickets._trigger('tickets_comment_preview', [response]);
+                Tickets3._trigger('tickets3_comment_preview', [response]);
                 if (button) button.disabled = false;
                 const placeholder = document.querySelector(thread_id + ' [data-preview-placeholder="comment"]');
                 if (response.success) {
@@ -20,9 +20,9 @@ Tickets.comment = {
                         placeholder.innerHTML = response.data.preview;
                         placeholder.style.display = '';
                     }
-                    Tickets._prettyPrint();
+                    Tickets3._prettyPrint();
                 } else {
-                    Tickets.Message.error(response.message);
+                    Tickets3.Message.error(response.message);
                 }
             });
             return false;
@@ -35,20 +35,20 @@ Tickets.comment = {
          * @param {string} [thread_id] - CSS selector of the thread container
          */
         save: function (form, button, thread_id) {
-            thread_id = thread_id || Tickets.threadId(form) || '';
-            Tickets._trigger('tickets_before_comment_save', [form, button]);
-            Tickets.submitForm(form, {action: 'comment/save'}, function () {
-                clearInterval(form._ticketsTimer);
-                Tickets.findAll('[data-error]', form).forEach(function (element) {
+            thread_id = thread_id || Tickets3.threadId(form) || '';
+            Tickets3._trigger('tickets3_before_comment_save', [form, button]);
+            Tickets3.submitForm(form, {action: 'comment/save'}, function () {
+                clearInterval(form._tickets3Timer);
+                Tickets3.findAll('[data-error]', form).forEach(function (element) {
                     element.textContent = '';
                 });
                 if (button) button.disabled = true;
                 return true;
             }, function (response) {
                 if (button) button.disabled = false;
-                Tickets._trigger('tickets_comment_save', [response]);
+                Tickets3._trigger('tickets3_comment_save', [response]);
                 if (response.success) {
-                    Tickets.forms.comment(thread_id, false);
+                    Tickets3.forms.comment(thread_id, false);
                     const placeholder = document.querySelector(thread_id + ' [data-preview-placeholder="comment"]');
                     if (placeholder) {
                         placeholder.innerHTML = '';
@@ -57,27 +57,27 @@ Tickets.comment = {
                     const editor = form.querySelector('[data-comment-editor]');
                     if (editor) {
                         editor.value = '';
-                        Tickets._clearExternalEditor(editor);
+                        Tickets3._clearExternalEditor(editor);
                     }
-                    Tickets.findAll(thread_id + ' [data-comment-actions] a, ' + thread_id + ' [data-comment-actions] button').forEach(function (link) {
+                    Tickets3.findAll(thread_id + ' [data-comment-actions] a, ' + thread_id + ' [data-comment-actions] button').forEach(function (link) {
                         link.style.display = '';
                     });
 
                     // autoPublish = 0
                     if (response.data && !response.data.length && !response.data.comment && response.message) {
-                        Tickets.Message.info(response.message);
+                        Tickets3.Message.info(response.message);
                     } else if (response.data && response.data.comment) {
-                        Tickets.comment.insert(thread_id, response.data.comment);
+                        Tickets3.comment.insert(thread_id, response.data.comment);
                         const holder = document.createElement('div');
                         holder.innerHTML = response.data.comment;
                         const inserted = holder.querySelector('[id]');
-                        Tickets.utils.goto(inserted ? inserted.id : '');
+                        Tickets3.utils.goto(inserted ? inserted.id : '');
                     }
 
-                    Tickets.comment.getlist(thread_id);
-                    Tickets._prettyPrint();
+                    Tickets3.comment.getlist(thread_id);
+                    Tickets3._prettyPrint();
                 } else {
-                    Tickets.Message.error(response.message);
+                    Tickets3.Message.error(response.message);
                     if (response.data) {
                         const errors = [];
                         for (let index in response.data) {
@@ -97,7 +97,7 @@ Tickets.comment = {
                             }
                         }
                         if (errors.length) {
-                            Tickets.Message.error(errors.join('<br/>'));
+                            Tickets3.Message.error(errors.join('<br/>'));
                         }
                     }
                 }
@@ -149,7 +149,7 @@ Tickets.comment = {
                 if (!silent) {
                     return;
                 }
-                const root = Tickets.tpanel.root(thread_id);
+                const root = Tickets3.tpanel.root(thread_id);
                 if (!root) {
                     return;
                 }
@@ -200,7 +200,7 @@ Tickets.comment = {
                     );
                     if (actions && actions.parentNode) {
                         actions.parentNode.insertBefore(form, actions.nextSibling);
-                        Tickets.findAll('a, button', actions).forEach(function (link) {
+                        Tickets3.findAll('a, button', actions).forEach(function (link) {
                             link.style.display = 'none';
                         });
                     }
@@ -214,7 +214,7 @@ Tickets.comment = {
                 }
             };
             if (!silent) {
-                Tickets.tpanel.start(thread_id);
+                Tickets3.tpanel.start(thread_id);
             }
             const finish = function () {
                 if (anchor && anchor.kind === 'form' && form && document.body.contains(form)) {
@@ -237,11 +237,11 @@ Tickets.comment = {
                         active.focus({preventScroll: true});
                     }
                 }
-                Tickets.tpanel.stop(thread_id);
+                Tickets3.tpanel.stop(thread_id);
                 done();
             };
             const fetchBatch = function () {
-                Tickets.post({action: 'comment/getlist', thread: thread.value}, function (response) {
+                Tickets3.post({action: 'comment/getlist', thread: thread.value}, function (response) {
                     const comments = (response.data && response.data.comments) || {};
                     if (Object.keys(comments).length > 0) {
                         captureAnchor();
@@ -251,13 +251,13 @@ Tickets.comment = {
                         if (!Object.prototype.hasOwnProperty.call(comments, key)) {
                             continue;
                         }
-                        Tickets.comment.insert(thread_id, comments[key], true);
+                        Tickets3.comment.insert(thread_id, comments[key], true);
                     }
                     restoreForm(parked);
-                    const root = Tickets.tpanel.root(thread_id);
+                    const root = Tickets3.tpanel.root(thread_id);
                     if (root) {
                         const count = root.querySelectorAll('[data-comment-id]').length;
-                        Tickets.findAll('[data-comment-total]', root).forEach(function (element) {
+                        Tickets3.findAll('[data-comment-total]', root).forEach(function (element) {
                             element.textContent = count;
                         });
                     }
@@ -276,13 +276,13 @@ Tickets.comment = {
         },
 
         /**
-         * Starts optional thread polling from TicketsConfig.commentPoll.
+         * Starts optional thread polling from Tickets3Config.commentPoll.
          * Interval is in seconds. Hidden tabs pause the timer.
          */
         poll: function () {
-            const map = TicketsConfig.commentPoll || {};
+            const map = Tickets3Config.commentPoll || {};
             const selectors = Object.keys(map);
-            if (!selectors.length || !TicketsConfig.tpanel) {
+            if (!selectors.length || !Tickets3Config.tpanel) {
                 return;
             }
             const busy = {};
@@ -292,7 +292,7 @@ Tickets.comment = {
                     return;
                 }
                 busy[selector] = true;
-                Tickets.comment.getlist(selector, {
+                Tickets3.comment.getlist(selector, {
                     silent: true,
                     done: function () {
                         busy[selector] = false;
@@ -374,13 +374,13 @@ Tickets.comment = {
             if (!commentsRoot) {
                 return;
             }
-            if (!TicketsConfig.thread_tree) {
-                if (TicketsConfig.formBefore) {
+            if (!Tickets3Config.thread_tree) {
+                if (Tickets3Config.formBefore) {
                     commentsRoot.insertBefore(comment, commentsRoot.firstChild);
                 } else {
                     commentsRoot.appendChild(comment);
                 }
-            } else if (parent == 0 && TicketsConfig.formBefore) {
+            } else if (parent == 0 && Tickets3Config.formBefore) {
                 commentsRoot.insertBefore(comment, commentsRoot.firstChild);
             } else if (parent == 0) {
                 commentsRoot.appendChild(comment);
@@ -392,7 +392,7 @@ Tickets.comment = {
                     if (pcomm.dataset.parent != pcomm.dataset.newparent) {
                         parent = pcomm.dataset.newparent;
                         comment.setAttribute('data-newparent', parent);
-                    } else if (TicketsConfig.thread_depth) {
+                    } else if (Tickets3Config.thread_depth) {
                         let level = 0;
                         let ancestor = pcomm.parentElement;
                         while (ancestor) {
@@ -401,7 +401,7 @@ Tickets.comment = {
                             }
                             ancestor = ancestor.parentElement;
                         }
-                        if (level > 0 && level >= (TicketsConfig.thread_depth - 1)) {
+                        if (level > 0 && level >= (Tickets3Config.thread_depth - 1)) {
                             parent = pcomm.dataset.parent;
                             comment.setAttribute('data-newparent', parent);
                         }
@@ -431,11 +431,11 @@ Tickets.comment = {
          */
         subscribe: function (thread) {
             if (thread) {
-                Tickets.post({action: 'comment/subscribe', thread: thread.value}, function (response) {
+                Tickets3.post({action: 'comment/subscribe', thread: thread.value}, function (response) {
                     if (response.success) {
-                        Tickets.Message.success(response.message);
+                        Tickets3.Message.success(response.message);
                     } else {
-                        Tickets.Message.error(response.message);
+                        Tickets3.Message.error(response.message);
                     }
                 });
             }

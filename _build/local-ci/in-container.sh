@@ -11,7 +11,7 @@ DB_HOST="${DB_HOST:-modx3tkt-mysql}"
 export MODX_DB_PASSWORD MODX_CMS_PASSWORD MODX_VERSION
 export MODX_TEST_BASE="${WORKSPACE}/modx/"
 
-cd "${WORKSPACE}/core/components/tickets"
+cd "${WORKSPACE}/core/components/tickets3"
 if [ ! -d vendor ]; then
     composer install --no-interaction --prefer-dist
 fi
@@ -113,7 +113,7 @@ if [ ! -d "${WORKSPACE}/jevix-src" ]; then
 fi
 php -r '$_SERVER["MODX_BASE_PATH"] = "/work/modx/"; require "/work/jevix-src/_build/build.transport.php";'
 
-echo "== Build and install Tickets =="
+echo "== Build and install Tickets3 =="
 php _build/ci-install-package.php
 
 echo "== Verify install artifacts =="
@@ -132,9 +132,9 @@ echo "== Mgr UI HTTP smoke =="
 php _build/ci-smoke-modx3-mgr-ui.php
 
 echo "== Cron scripts (installed copies) =="
-php "${WORKSPACE}/modx/core/components/tickets/cron/mail_queue.php"
-php "${WORKSPACE}/modx/core/components/tickets/cron/rebuild_rating.php"
-php "${WORKSPACE}/modx/core/components/tickets/cron/remove_votes.php"
+php "${WORKSPACE}/modx/core/components/tickets3/cron/mail_queue.php"
+php "${WORKSPACE}/modx/core/components/tickets3/cron/rebuild_rating.php"
+php "${WORKSPACE}/modx/core/components/tickets3/cron/remove_votes.php"
 
 echo "== Frontend ticket HTTP smoke =="
 php _build/ci-smoke-modx3-frontend-ticket.php

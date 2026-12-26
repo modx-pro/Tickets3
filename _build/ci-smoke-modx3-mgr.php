@@ -4,7 +4,7 @@
  * In-process smoke for the MODX 3 mgr increment (#262 Phase A
  * increment 6): runs the ported mgr processors by FQCN as the
  * admin user in the mgr context, asserting DB state transitions.
- * Seeds fixtures through the tickets\Model classes where a
+ * Seeds fixtures through the tickets3\Model classes where a
  * processor test needs a pre-existing object.
  */
 
@@ -55,7 +55,7 @@ if (!$admin) {
 require_once __DIR__ . '/includes/ci-bootstrap.php';
 ciAuthenticateAdmin($modx, $admin);
 
-$modx->addPackage('tickets\Model', MODX_CORE_PATH . 'components/tickets/model/', null);
+$modx->addPackage('tickets3\Model', MODX_CORE_PATH . 'components/tickets3/model/', null);
 
 $run = function ($fqcn, $props = array()) use ($modx) {
     if (!empty($modx->error)) {
@@ -63,7 +63,7 @@ $run = function ($fqcn, $props = array()) use ($modx) {
     }
 
     return $modx->runProcessor($fqcn, $props, array(
-        'processors_path' => MODX_CORE_PATH . 'components/tickets/processors/',
+        'processors_path' => MODX_CORE_PATH . 'components/tickets3/processors/',
     ));
 };
 $runOk = function ($fqcn, $props, $label) use ($run, $check, $excerpt) {
@@ -82,7 +82,7 @@ $ticketMarker = 'Modx3MgrTicket' . bin2hex(random_bytes(3));
 $commentMarker = 'Modx3MgrComment' . bin2hex(random_bytes(3));
 
 // --- Seed section/ticket/thread/comment/author via model ---
-$section = $modx->newObject('tickets\Model\TicketsSection');
+$section = $modx->newObject('tickets3\Model\Tickets3Section');
 $section->fromArray(array(
     'pagetitle' => $sectionMarker,
     'alias' => 'modx3-mgr-section-' . bin2hex(random_bytes(4)),
@@ -103,7 +103,7 @@ if (!$section->save()) {
 }
 $sectionId = (int)$section->get('id');
 
-$ticket = $modx->newObject('tickets\Model\Ticket');
+$ticket = $modx->newObject('tickets3\Model\Ticket');
 $ticket->fromArray(array(
     'pagetitle' => $ticketMarker,
     'alias' => 'modx3-mgr-ticket-' . bin2hex(random_bytes(4)),
@@ -123,7 +123,7 @@ if (!$ticket->save()) {
 }
 $ticketId = (int)$ticket->get('id');
 
-$thread = $modx->newObject('tickets\Model\TicketThread');
+$thread = $modx->newObject('tickets3\Model\TicketThread');
 $thread->fromArray(array(
     'name' => 'resource-' . $ticketId,
     'resource' => $ticketId,
@@ -137,7 +137,7 @@ if (!$thread->save()) {
 }
 $threadId = (int)$thread->get('id');
 
-$comment = $modx->newObject('tickets\Model\TicketComment');
+$comment = $modx->newObject('tickets3\Model\TicketComment');
 $comment->fromArray(array(
     'thread' => $threadId,
     'parent' => 0,
@@ -159,7 +159,7 @@ $thread->updateLastComment();
 
 // #31: a second thread on the same ticket must not duplicate the ticket
 // in the mgr grid and must not skew the comments counter.
-$threadAlt = $modx->newObject('tickets\Model\TicketThread');
+$threadAlt = $modx->newObject('tickets3\Model\TicketThread');
 $threadAlt->fromArray(array(
     'name' => 'custom-' . $ticketId,
     'resource' => $ticketId,
@@ -171,7 +171,7 @@ $threadAlt->fromArray(array(
 if (!$threadAlt->save()) {
     $fail('alt thread fixture save failed');
 }
-$commentAlt = $modx->newObject('tickets\Model\TicketComment');
+$commentAlt = $modx->newObject('tickets3\Model\TicketComment');
 $commentAlt->fromArray(array(
     'thread' => (int)$threadAlt->get('id'),
     'parent' => 0,
@@ -189,7 +189,7 @@ if (!$commentAlt->save()) {
     $fail('alt comment fixture save failed');
 }
 // Unpublished comment must not be counted in the mgr grid.
-$commentAltHidden = $modx->newObject('tickets\Model\TicketComment');
+$commentAltHidden = $modx->newObject('tickets3\Model\TicketComment');
 $commentAltHidden->fromArray(array(
     'thread' => (int)$threadAlt->get('id'),
     'parent' => 0,
@@ -208,7 +208,7 @@ if (!$commentAltHidden->save()) {
 }
 $threadAlt->updateLastComment();
 
-$author = $modx->newObject('tickets\Model\TicketAuthor');
+$author = $modx->newObject('tickets3\Model\TicketAuthor');
 $author->fromArray(array('id' => 1, 'rating' => 5), '', true);
 if (!$author->save()) {
     $fail('author fixture save failed');
@@ -217,51 +217,51 @@ if (!$author->save()) {
 $modx->cacheManager->refresh();
 
 // --- Section processors ---
-$response = $runOk('Tickets\Processors\Mgr\Section\Create', array(
+$response = $runOk('Tickets3\Processors\Mgr\Section\Create', array(
     'pagetitle' => $sectionMarker . 'Created',
     'parent' => 0,
     'context_key' => 'web',
     'published' => 1,
     'template' => 0,
 ), 'Section Create');
-$createdSection = $modx->getObject('tickets\Model\TicketsSection', array('pagetitle' => $sectionMarker . 'Created'));
+$createdSection = $modx->getObject('tickets3\Model\Tickets3Section', array('pagetitle' => $sectionMarker . 'Created'));
 $check($createdSection !== null, 'Section Create persisted section');
-$check($createdSection && $createdSection->get('class_key') === 'tickets\Model\TicketsSection', 'Section Create stored '
+$check($createdSection && $createdSection->get('class_key') === 'tickets3\Model\Tickets3Section', 'Section Create stored '
     . 'FQCN class_key');
 $createdSectionId = $createdSection ? (int)$createdSection->get('id') : 0;
 
 if ($createdSectionId) {
-    $response = $runOk('Tickets\Processors\Mgr\Section\Update', array(
-        'class_key' => 'tickets\Model\TicketsSection',
+    $response = $runOk('Tickets3\Processors\Mgr\Section\Update', array(
+        'class_key' => 'tickets3\Model\Tickets3Section',
         'id' => $createdSectionId,
         'pagetitle' => $sectionMarker . 'Updated',
         'parent' => 0,
         'context_key' => 'web',
     ), 'Section Update');
-    $reloaded = $modx->getObject('tickets\Model\TicketsSection', $createdSectionId);
+    $reloaded = $modx->getObject('tickets3\Model\Tickets3Section', $createdSectionId);
     $check(
         $reloaded && $reloaded->get('pagetitle') === $sectionMarker . 'Updated',
         'Section Update persisted pagetitle'
     );
 
-    $subscribed = $modx->getObject('tickets\\Model\\TicketsSection', $createdSectionId);
+    $subscribed = $modx->getObject('tickets3\\Model\\Tickets3Section', $createdSectionId);
     if ($subscribed) {
         $subscribed->setProperties(array(1), 'subscribers', false);
         $subscribed->save();
     }
     $managerSave = $modx->runProcessor('MODX\\Revolution\\Processors\\Resource\\Update', array(
-        'class_key' => 'tickets\\Model\\TicketsSection',
+        'class_key' => 'tickets3\\Model\\Tickets3Section',
         'id' => $createdSectionId,
         'pagetitle' => $sectionMarker . 'Updated',
         'parent' => 0,
         'context_key' => 'web',
         'properties' => array(
-            'tickets' => $subscribed ? $subscribed->getProperties('tickets') : array(),
+            'tickets3' => $subscribed ? $subscribed->getProperties('tickets3') : array(),
             'ratings' => $subscribed ? $subscribed->getProperties('ratings') : array(),
         ),
         'syncsite' => 0,
     ));
-    $afterManagerSave = $modx->getObject('tickets\\Model\\TicketsSection', $createdSectionId);
+    $afterManagerSave = $modx->getObject('tickets3\\Model\\Tickets3Section', $createdSectionId);
     $check(
         !$managerSave->isError()
             && $afterManagerSave
@@ -270,13 +270,13 @@ if ($createdSectionId) {
     );
 }
 
-$response = $runOk('Tickets\Processors\Mgr\Section\GetList', array(
+$response = $runOk('Tickets3\Processors\Mgr\Section\GetList', array(
     'query' => $sectionMarker, 'limit' => 0,
 ), 'Section GetList');
 $check(strpos($response->getResponse(), $sectionMarker) !== false, 'Section GetList returns seeded section');
 
 // --- Ticket processors ---
-$response = $runOk('Tickets\Processors\Mgr\Ticket\Create', array(
+$response = $runOk('Tickets3\Processors\Mgr\Ticket\Create', array(
     'parent' => $sectionId,
     'pagetitle' => $ticketMarker . 'Created',
     'content' => $ticketMarker . ' created content',
@@ -284,54 +284,54 @@ $response = $runOk('Tickets\Processors\Mgr\Ticket\Create', array(
     'published' => 0,
     'template' => 0,
 ), 'Ticket Create');
-$createdTicket = $modx->getObject('tickets\Model\Ticket', array('pagetitle' => $ticketMarker . 'Created'));
+$createdTicket = $modx->getObject('tickets3\Model\Ticket', array('pagetitle' => $ticketMarker . 'Created'));
 $check($createdTicket !== null, 'Ticket Create persisted ticket');
-$check($createdTicket && $createdTicket->get('class_key') === 'tickets\Model\Ticket', 'Ticket Create stored FQCN '
+$check($createdTicket && $createdTicket->get('class_key') === 'tickets3\Model\Ticket', 'Ticket Create stored FQCN '
     . 'class_key');
 $createdTicketId = $createdTicket ? (int)$createdTicket->get('id') : 0;
 
 if ($createdTicketId) {
-    $response = $runOk('Tickets\Processors\Mgr\Ticket\Update', array(
-        'class_key' => 'tickets\Model\Ticket',
+    $response = $runOk('Tickets3\Processors\Mgr\Ticket\Update', array(
+        'class_key' => 'tickets3\Model\Ticket',
         'id' => $createdTicketId,
         'parent' => $sectionId,
         'pagetitle' => $ticketMarker . 'Updated',
         'content' => $ticketMarker . ' updated content',
         'context_key' => 'web',
     ), 'Ticket Update');
-    $reloaded = $modx->getObject('tickets\Model\Ticket', $createdTicketId);
+    $reloaded = $modx->getObject('tickets3\Model\Ticket', $createdTicketId);
     $check($reloaded && $reloaded->get('pagetitle') === $ticketMarker . 'Updated', 'Ticket Update persisted pagetitle');
 
-    $runOk('Tickets\Processors\Mgr\Ticket\Publish', array('id' => $createdTicketId), 'Ticket Publish');
+    $runOk('Tickets3\Processors\Mgr\Ticket\Publish', array('id' => $createdTicketId), 'Ticket Publish');
     $check(
-        (int)$modx->getObject('tickets\Model\Ticket', $createdTicketId)->get('published') === 1,
+        (int)$modx->getObject('tickets3\Model\Ticket', $createdTicketId)->get('published') === 1,
         'Ticket Publish set published=1'
     );
 
-    $runOk('Tickets\Processors\Mgr\Ticket\Unpublish', array('id' => $createdTicketId), 'Ticket Unpublish');
-    $check((int)$modx->getObject('tickets\Model\Ticket', $createdTicketId)->get('published') === 0, 'Ticket Unpublish '
+    $runOk('Tickets3\Processors\Mgr\Ticket\Unpublish', array('id' => $createdTicketId), 'Ticket Unpublish');
+    $check((int)$modx->getObject('tickets3\Model\Ticket', $createdTicketId)->get('published') === 0, 'Ticket Unpublish '
         . 'set published=0');
 
-    $runOk('Tickets\Processors\Mgr\Ticket\Multiple', array(
+    $runOk('Tickets3\Processors\Mgr\Ticket\Multiple', array(
         'method' => 'publish', 'ids' => json_encode(array($createdTicketId)),
     ), 'Ticket Multiple publish');
-    $check((int)$modx->getObject('tickets\Model\Ticket', $createdTicketId)->get('published') === 1, 'Ticket Multiple '
+    $check((int)$modx->getObject('tickets3\Model\Ticket', $createdTicketId)->get('published') === 1, 'Ticket Multiple '
         . 'published');
 
-    $runOk('Tickets\Processors\Mgr\Ticket\Delete', array('id' => $createdTicketId), 'Ticket Delete');
+    $runOk('Tickets3\Processors\Mgr\Ticket\Delete', array('id' => $createdTicketId), 'Ticket Delete');
     $check(
         (int)$modx->getObject('MODX\Revolution\modResource', $createdTicketId)->get('deleted') === 1,
         'Ticket Delete soft-deleted'
     );
 
-    $runOk('Tickets\Processors\Mgr\Ticket\Undelete', array('id' => $createdTicketId), 'Ticket Undelete');
+    $runOk('Tickets3\Processors\Mgr\Ticket\Undelete', array('id' => $createdTicketId), 'Ticket Undelete');
     $check(
         (int)$modx->getObject('MODX\Revolution\modResource', $createdTicketId)->get('deleted') === 0,
         'Ticket Undelete restored'
     );
 }
 
-$response = $runOk('Tickets\Processors\Mgr\Ticket\GetList', array(
+$response = $runOk('Tickets3\Processors\Mgr\Ticket\GetList', array(
     'parent' => $sectionId, 'limit' => 0,
 ), 'Ticket GetList');
 $list = json_decode($response->getResponse(), true);
@@ -346,7 +346,7 @@ $check(
     'Ticket GetList comments column counts published comments across threads'
 );
 
-$guestComment = $modx->newObject('tickets\\Model\\TicketComment');
+$guestComment = $modx->newObject('tickets3\\Model\\TicketComment');
 $guestComment->fromArray(array(
     'thread' => $threadId,
     'parent' => 0,
@@ -361,11 +361,11 @@ $guestComment->fromArray(array(
     'deleted' => 0,
 ));
 $check((bool)$guestComment->save(), 'guest comment fixture saved');
-$guestTotal = $modx->getObject('tickets\\Model\\TicketTotal', array(
+$guestTotal = $modx->getObject('tickets3\\Model\\TicketTotal', array(
     'id' => $ticketId,
-    'class' => 'tickets\\Model\\Ticket',
+    'class' => 'tickets3\\Model\\Ticket',
 ));
-$ticketForCount = $modx->getObject('tickets\\Model\\Ticket', $ticketId);
+$ticketForCount = $modx->getObject('tickets3\\Model\\Ticket', $ticketId);
 $check(
     $guestTotal && $ticketForCount
         && (int)$guestTotal->get('comments') === (int)$ticketForCount->getCommentsCount()
@@ -378,13 +378,13 @@ if ($guestTotal) {
     $guestTotal->set('stars', 0);
     $guestTotal->save();
 }
-$rebuildAuthor = $modx->getObject('tickets\\Model\\TicketAuthor', 1);
+$rebuildAuthor = $modx->getObject('tickets3\\Model\\TicketAuthor', 1);
 if ($rebuildAuthor) {
     $rebuildAuthor->refreshActions(false, true);
 }
-$repairedTotal = $modx->getObject('tickets\\Model\\TicketTotal', array(
+$repairedTotal = $modx->getObject('tickets3\\Model\\TicketTotal', array(
     'id' => $ticketId,
-    'class' => 'tickets\\Model\\Ticket',
+    'class' => 'tickets3\\Model\\Ticket',
 ));
 $check(
     $repairedTotal && $ticketForCount
@@ -392,11 +392,11 @@ $check(
     'author refreshActions repairs stored ticket totals'
 );
 
-$moveThread = $modx->getObject('tickets\\Model\\TicketThread', array(
+$moveThread = $modx->getObject('tickets3\\Model\\TicketThread', array(
     'name' => 'resource-' . $createdTicketId,
 ));
 if (!$moveThread && $createdTicketId) {
-    $moveThread = $modx->newObject('tickets\\Model\\TicketThread');
+    $moveThread = $modx->newObject('tickets3\\Model\\TicketThread');
     $moveThread->fromArray(array(
         'name' => 'resource-' . $createdTicketId,
         'resource' => $createdTicketId,
@@ -412,136 +412,136 @@ $check(
     $moveThread && $guestComment->changeThread($threadId, (int)$moveThread->get('id')),
     'guest comment moved to another ticket thread'
 );
-$sourceTicket = $modx->getObject('tickets\\Model\\Ticket', $ticketId);
-$destTicket = $modx->getObject('tickets\\Model\\Ticket', $createdTicketId);
-$sourceTotal = $modx->getObject('tickets\\Model\\TicketTotal', array(
+$sourceTicket = $modx->getObject('tickets3\\Model\\Ticket', $ticketId);
+$destTicket = $modx->getObject('tickets3\\Model\\Ticket', $createdTicketId);
+$sourceTotal = $modx->getObject('tickets3\\Model\\TicketTotal', array(
     'id' => $ticketId,
-    'class' => 'tickets\\Model\\Ticket',
+    'class' => 'tickets3\\Model\\Ticket',
 ));
-$destTotal = $modx->getObject('tickets\\Model\\TicketTotal', array(
+$destTotal = $modx->getObject('tickets3\\Model\\TicketTotal', array(
     'id' => $createdTicketId,
-    'class' => 'tickets\\Model\\Ticket',
+    'class' => 'tickets3\\Model\\Ticket',
 ));
 $check(
     $sourceTicket && $destTicket && $sourceTotal && $destTotal
         && (int)$sourceTotal->get('comments') === (int)$sourceTicket->getCommentsCount()
         && (int)$destTotal->get('comments') === (int)$destTicket->getCommentsCount()
         && (int)$destTicket->getCommentsCount() >= 1,
-    'moving a guest comment refreshes totals on both tickets'
+    'moving a guest comment refreshes totals on both tickets3'
 );
-$guestComment = $modx->getObject('tickets\\Model\\TicketComment', $guestCommentId);
+$guestComment = $modx->getObject('tickets3\\Model\\TicketComment', $guestCommentId);
 
 // --- Comment processors ---
-$emptyComment = $run('Tickets\Processors\Mgr\Comment\Create', array(
+$emptyComment = $run('Tickets3\Processors\Mgr\Comment\Create', array(
     'thread' => $threadId, 'parent' => 0,
 ));
 $check($emptyComment->isError(), 'Comment Create without text is rejected');
 
-$response = $runOk('Tickets\Processors\Mgr\Comment\Create', array(
+$response = $runOk('Tickets3\Processors\Mgr\Comment\Create', array(
     'thread' => $threadId, 'parent' => 0, 'text' => $commentMarker . 'Created',
 ), 'Comment Create');
-$createdComment = $modx->getObject('tickets\Model\TicketComment', array('raw' => $commentMarker . 'Created'));
+$createdComment = $modx->getObject('tickets3\Model\TicketComment', array('raw' => $commentMarker . 'Created'));
 $check($createdComment !== null, 'Comment Create persisted comment');
 $createdCommentId = $createdComment ? (int)$createdComment->get('id') : 0;
 
-$response = $runOk('Tickets\Processors\Mgr\Comment\Get', array('id' => $createdCommentId), 'Comment Get');
+$response = $runOk('Tickets3\Processors\Mgr\Comment\Get', array('id' => $createdCommentId), 'Comment Get');
 $check(!empty($response->getObject()['id']), 'Comment Get returned comment');
 
 if ($createdCommentId) {
-    $emptyUpdate = $run('Tickets\Processors\Mgr\Comment\Update', array(
+    $emptyUpdate = $run('Tickets3\Processors\Mgr\Comment\Update', array(
         'id' => $createdCommentId,
         'name' => 'Mgr Admin', 'email' => 'admin@example.com',
     ));
     $check($emptyUpdate->isError(), 'Comment Update without text is rejected');
 
-    $runOk('Tickets\Processors\Mgr\Comment\Update', array(
+    $runOk('Tickets3\Processors\Mgr\Comment\Update', array(
         'id' => $createdCommentId, 'text' => $commentMarker . 'Updated',
         'name' => 'Mgr Admin', 'email' => 'admin@example.com',
     ), 'Comment Update');
-    $reloaded = $modx->getObject('tickets\Model\TicketComment', $createdCommentId);
+    $reloaded = $modx->getObject('tickets3\Model\TicketComment', $createdCommentId);
     $check($reloaded && $reloaded->get('raw') === $commentMarker . 'Updated', 'Comment Update persisted raw text');
 
-    $runOk('Tickets\Processors\Mgr\Comment\Multiple', array(
+    $runOk('Tickets3\Processors\Mgr\Comment\Multiple', array(
         'method' => 'unpublish', 'ids' => json_encode(array($createdCommentId)),
     ), 'Comment Multiple unpublish');
-    $check((int)$modx->getObject('tickets\Model\TicketComment', $createdCommentId)->get('published') === 0, 'Comment '
+    $check((int)$modx->getObject('tickets3\Model\TicketComment', $createdCommentId)->get('published') === 0, 'Comment '
         . 'Multiple unpublished');
 }
 
-$runOk('Tickets\Processors\Mgr\Comment\Unpublish', array('id' => $commentId), 'Comment Unpublish');
+$runOk('Tickets3\Processors\Mgr\Comment\Unpublish', array('id' => $commentId), 'Comment Unpublish');
 $check(
-    (int)$modx->getObject('tickets\Model\TicketComment', $commentId)->get('published') === 0,
+    (int)$modx->getObject('tickets3\Model\TicketComment', $commentId)->get('published') === 0,
     'Comment Unpublish set published=0'
 );
 
 $response = $runOk(
-    'Tickets\Processors\Mgr\Comment\GetUnpublishedCount',
+    'Tickets3\Processors\Mgr\Comment\GetUnpublishedCount',
     array('parents' => $ticketId),
     'Comment GetUnpublishedCount'
 );
 $check(!empty($response->getObject()['count']), 'Comment GetUnpublishedCount counted unpublished');
 
-$runOk('Tickets\Processors\Mgr\Comment\Publish', array('id' => $commentId), 'Comment Publish');
-$check((int)$modx->getObject('tickets\Model\TicketComment', $commentId)->get('published') === 1, 'Comment Publish set '
+$runOk('Tickets3\Processors\Mgr\Comment\Publish', array('id' => $commentId), 'Comment Publish');
+$check((int)$modx->getObject('tickets3\Model\TicketComment', $commentId)->get('published') === 1, 'Comment Publish set '
     . 'published=1');
 
-$response = $runOk('Tickets\Processors\Mgr\Comment\GetList', array(
+$response = $runOk('Tickets3\Processors\Mgr\Comment\GetList', array(
     'threads' => $threadId, 'limit' => 0,
 ), 'Comment GetList');
 $check(strpos($response->getResponse(), $commentMarker) !== false, 'Comment GetList returns seeded comment');
 
-$runOk('Tickets\Processors\Mgr\Comment\Delete', array('id' => $commentId), 'Comment Delete');
-$check((int)$modx->getObject('tickets\Model\TicketComment', $commentId)->get('deleted') === 1, 'Comment Delete set '
+$runOk('Tickets3\Processors\Mgr\Comment\Delete', array('id' => $commentId), 'Comment Delete');
+$check((int)$modx->getObject('tickets3\Model\TicketComment', $commentId)->get('deleted') === 1, 'Comment Delete set '
     . 'deleted=1');
 
-$runOk('Tickets\Processors\Mgr\Comment\Undelete', array('id' => $commentId), 'Comment Undelete');
-$check((int)$modx->getObject('tickets\Model\TicketComment', $commentId)->get('deleted') === 0, 'Comment Undelete '
+$runOk('Tickets3\Processors\Mgr\Comment\Undelete', array('id' => $commentId), 'Comment Undelete');
+$check((int)$modx->getObject('tickets3\Model\TicketComment', $commentId)->get('deleted') === 0, 'Comment Undelete '
     . 'restored comment');
 
 if ($createdCommentId) {
-    $runOk('Tickets\Processors\Mgr\Comment\Remove', array('id' => $createdCommentId), 'Comment Remove');
-    $check(!$modx->getObject('tickets\Model\TicketComment', $createdCommentId), 'Comment Remove deleted the row');
+    $runOk('Tickets3\Processors\Mgr\Comment\Remove', array('id' => $createdCommentId), 'Comment Remove');
+    $check(!$modx->getObject('tickets3\Model\TicketComment', $createdCommentId), 'Comment Remove deleted the row');
 }
 
 // --- Thread processors ---
-$response = $runOk('Tickets\Processors\Mgr\Thread\Get', array('id' => $threadId), 'Thread Get');
+$response = $runOk('Tickets3\Processors\Mgr\Thread\Get', array('id' => $threadId), 'Thread Get');
 $check(!empty($response->getObject()['id']), 'Thread Get returned thread');
 
-$response = $runOk('Tickets\Processors\Mgr\Thread\GetList', array(
+$response = $runOk('Tickets3\Processors\Mgr\Thread\GetList', array(
     'query' => $ticketMarker, 'limit' => 0,
 ), 'Thread GetList');
 $check(strpos($response->getResponse(), 'resource-' . $ticketId) !== false, 'Thread GetList returns seeded thread');
 
-$runOk('Tickets\Processors\Mgr\Thread\Close', array('id' => $threadId), 'Thread Close');
+$runOk('Tickets3\Processors\Mgr\Thread\Close', array('id' => $threadId), 'Thread Close');
 $check(
-    (int)$modx->getObject('tickets\Model\TicketThread', $threadId)->get('closed') === 1,
+    (int)$modx->getObject('tickets3\Model\TicketThread', $threadId)->get('closed') === 1,
     'Thread Close set closed=1'
 );
 
-$runOk('Tickets\Processors\Mgr\Thread\Open', array('id' => $threadId), 'Thread Open');
-$check((int)$modx->getObject('tickets\Model\TicketThread', $threadId)->get('closed') === 0, 'Thread Open set closed=0');
+$runOk('Tickets3\Processors\Mgr\Thread\Open', array('id' => $threadId), 'Thread Open');
+$check((int)$modx->getObject('tickets3\Model\TicketThread', $threadId)->get('closed') === 0, 'Thread Open set closed=0');
 
-$runOk('Tickets\Processors\Mgr\Thread\Multiple', array(
+$runOk('Tickets3\Processors\Mgr\Thread\Multiple', array(
     'method' => 'close', 'ids' => json_encode(array($threadId)),
 ), 'Thread Multiple close');
-$check((int)$modx->getObject('tickets\Model\TicketThread', $threadId)->get('closed') === 1, 'Thread Multiple closed');
+$check((int)$modx->getObject('tickets3\Model\TicketThread', $threadId)->get('closed') === 1, 'Thread Multiple closed');
 
-$runOk('Tickets\Processors\Mgr\Thread\Delete', array('id' => $threadId), 'Thread Delete');
-$check((int)$modx->getObject('tickets\Model\TicketThread', $threadId)->get('deleted') === 1, 'Thread Delete set '
+$runOk('Tickets3\Processors\Mgr\Thread\Delete', array('id' => $threadId), 'Thread Delete');
+$check((int)$modx->getObject('tickets3\Model\TicketThread', $threadId)->get('deleted') === 1, 'Thread Delete set '
     . 'deleted=1');
 
-$runOk('Tickets\Processors\Mgr\Thread\Undelete', array('id' => $threadId), 'Thread Undelete');
-$check((int)$modx->getObject('tickets\Model\TicketThread', $threadId)->get('deleted') === 0, 'Thread Undelete restored '
+$runOk('Tickets3\Processors\Mgr\Thread\Undelete', array('id' => $threadId), 'Thread Undelete');
+$check((int)$modx->getObject('tickets3\Model\TicketThread', $threadId)->get('deleted') === 0, 'Thread Undelete restored '
     . 'thread');
 
 // Thread remove cascades comments: separate fixture thread.
-$thread2 = $modx->newObject('tickets\Model\TicketThread');
+$thread2 = $modx->newObject('tickets3\Model\TicketThread');
 $thread2->fromArray(array(
     'name' => 'resource-' . $ticketId . '-remove', 'resource' => $ticketId,
     'createdby' => 1, 'createdon' => $now, 'deleted' => 0, 'closed' => 0,
 ));
 $thread2->save();
-$comment2 = $modx->newObject('tickets\Model\TicketComment');
+$comment2 = $modx->newObject('tickets3\Model\TicketComment');
 $comment2->fromArray(array(
     'thread' => (int)$thread2->get('id'), 'parent' => 0,
     'text' => $commentMarker . 'Cascade', 'raw' => $commentMarker . 'Cascade',
@@ -549,45 +549,45 @@ $comment2->fromArray(array(
     'createdby' => 1, 'createdon' => $now, 'published' => 1, 'deleted' => 0,
 ));
 $comment2->save();
-$runOk('Tickets\Processors\Mgr\Thread\Remove', array('id' => (int)$thread2->get('id')), 'Thread Remove');
-$check(!$modx->getObject('tickets\Model\TicketThread', (int)$thread2->get('id')), 'Thread Remove deleted the thread');
+$runOk('Tickets3\Processors\Mgr\Thread\Remove', array('id' => (int)$thread2->get('id')), 'Thread Remove');
+$check(!$modx->getObject('tickets3\Model\TicketThread', (int)$thread2->get('id')), 'Thread Remove deleted the thread');
 $check(
-    !$modx->getObject('tickets\Model\TicketComment', (int)$comment2->get('id')),
+    !$modx->getObject('tickets3\Model\TicketComment', (int)$comment2->get('id')),
     'Thread Remove cascaded to comments'
 );
 
 // --- Author processors ---
-$response = $runOk('Tickets\Processors\Mgr\Author\GetList', array(
+$response = $runOk('Tickets3\Processors\Mgr\Author\GetList', array(
     'query' => 'admin', 'limit' => 0,
 ), 'Author GetList');
 $check(strpos($response->getResponse(), 'admin') !== false, 'Author GetList returns seeded author');
 
-$response = $runOk('Tickets\Processors\Mgr\Author\Rebuild', array('start' => 0), 'Author Rebuild');
+$response = $runOk('Tickets3\Processors\Mgr\Author\Rebuild', array('start' => 0), 'Author Rebuild');
 $check(!empty($response->getObject()['processed']), 'Author Rebuild processed users');
 
 // --- Subscribe processors ---
-$response = $runOk('Tickets\Processors\Mgr\Subscribe\GetList', array(
+$response = $runOk('Tickets3\Processors\Mgr\Subscribe\GetList', array(
     'parents' => $sectionId, 'limit' => 0,
 ), 'Subscribe GetList');
 $check(strpos($response->getResponse(), 'admin') !== false, 'Subscribe GetList returns subscriber');
 
-$runOk('Tickets\Processors\Mgr\Subscribe\Unsubscribe', array(
+$runOk('Tickets3\Processors\Mgr\Subscribe\Unsubscribe', array(
     'ids' => array(1), 'parents' => $sectionId,
 ), 'Subscribe Unsubscribe');
-$props = $modx->getObject('tickets\Model\TicketsSection', $sectionId)->get('properties');
+$props = $modx->getObject('tickets3\Model\Tickets3Section', $sectionId)->get('properties');
 $check(empty($props['subscribers']), 'Subscribe Unsubscribe removed subscriber');
 
-$sectionRow = $modx->getObject('tickets\Model\TicketsSection', $sectionId);
+$sectionRow = $modx->getObject('tickets3\Model\Tickets3Section', $sectionId);
 $sectionRow->set('properties', array('subscribers' => array(1)));
 $sectionRow->save();
-$runOk('Tickets\Processors\Mgr\Subscribe\Multiple', array(
+$runOk('Tickets3\Processors\Mgr\Subscribe\Multiple', array(
     'method' => 'unsubscribe', 'ids' => json_encode(array(1)), 'parents' => $sectionId,
 ), 'Subscribe Multiple unsubscribe');
-$props = $modx->getObject('tickets\Model\TicketsSection', $sectionId)->get('properties');
+$props = $modx->getObject('tickets3\Model\Tickets3Section', $sectionId)->get('properties');
 $check(empty($props['subscribers']), 'Subscribe Multiple removed subscriber');
 
 // #33: quoted values must not break SQL in URI/actions updates.
-$uriSection = $modx->newObject('tickets\Model\TicketsSection');
+$uriSection = $modx->newObject('tickets3\Model\Tickets3Section');
 $uriSection->fromArray(array(
     'pagetitle' => 'UriSection' . bin2hex(random_bytes(3)),
     'alias' => 'sec-quote',
@@ -606,7 +606,7 @@ $uriSection->fromArray(array(
 if (!$uriSection->save()) {
     $fail('uri section fixture save failed');
 }
-$uriTicket = $modx->newObject('tickets\Model\Ticket');
+$uriTicket = $modx->newObject('tickets3\Model\Ticket');
 $uriTicket->fromArray(array(
     'pagetitle' => 'UriTicket' . bin2hex(random_bytes(3)),
     'alias' => 'child',
@@ -626,23 +626,23 @@ if (!$uriTicket->save()) {
     $fail('uri ticket fixture save failed');
 }
 // Force quoted URIs in DB to make the smoke independent of MODX uri normalization.
-$modx->exec("UPDATE " . $modx->getTableName('tickets\Model\TicketsSection')
+$modx->exec("UPDATE " . $modx->getTableName('tickets3\Model\Tickets3Section')
     . " SET uri = " . $modx->quote("sec'quote/") . " WHERE id = " . (int)$uriSection->get('id'));
-$modx->exec("UPDATE " . $modx->getTableName('tickets\Model\Ticket')
+$modx->exec("UPDATE " . $modx->getTableName('tickets3\Model\Ticket')
     . " SET uri = " . $modx->quote("sec'quote/child.html") . " WHERE id = " . (int)$uriTicket->get('id'));
-$uriSection = $modx->getObject('tickets\Model\TicketsSection', (int)$uriSection->get('id'), false);
-$uriTicket = $modx->getObject('tickets\Model\Ticket', (int)$uriTicket->get('id'), false);
+$uriSection = $modx->getObject('tickets3\Model\Tickets3Section', (int)$uriSection->get('id'), false);
+$uriTicket = $modx->getObject('tickets3\Model\Ticket', (int)$uriTicket->get('id'), false);
 $uriSection->set('uri', "sec\"mix'quote/");
 $count = $uriSection->updateChildrenURIs();
 $check((int)$count >= 1, 'updateChildrenURIs updates child with quoted uri (count=' . (int)$count . ')');
-$uriTicketReloaded = $modx->getObject('tickets\Model\Ticket', (int)$uriTicket->get('id'), false);
+$uriTicketReloaded = $modx->getObject('tickets3\Model\Ticket', (int)$uriTicket->get('id'), false);
 $check(
     $uriTicketReloaded && $uriTicketReloaded->get('uri') === "sec\"mix'quote/child.html",
     'updateChildrenURIs rewrites quoted uri safely (got='
         . ($uriTicketReloaded ? $uriTicketReloaded->get('uri') : 'null') . ')'
 );
 
-$qaSection = $modx->newObject('tickets\Model\TicketsSection');
+$qaSection = $modx->newObject('tickets3\Model\Tickets3Section');
 $qaSection->fromArray(array(
     'pagetitle' => 'QaSection' . bin2hex(random_bytes(3)),
     'alias' => 'qa-section-' . bin2hex(random_bytes(3)),
@@ -661,7 +661,7 @@ $qaSection->fromArray(array(
 if (!$qaSection->save()) {
     $fail('quoted action section fixture save failed');
 }
-$qaTicket = $modx->newObject('tickets\Model\Ticket');
+$qaTicket = $modx->newObject('tickets3\Model\Ticket');
 $qaTicket->fromArray(array(
     'pagetitle' => 'QaTicket' . bin2hex(random_bytes(3)),
     'alias' => 'qa-ticket-' . bin2hex(random_bytes(3)),
@@ -679,7 +679,7 @@ $qaTicket->fromArray(array(
 if (!$qaTicket->save()) {
     $fail('quoted action ticket fixture save failed');
 }
-$qaAction = $modx->newObject('tickets\Model\TicketAuthorAction');
+$qaAction = $modx->newObject('tickets3\Model\TicketAuthorAction');
 $qaAction->fromArray(array(
     'id' => (int)$qaTicket->get('id'),
     'action' => "vote'quote",
@@ -698,7 +698,7 @@ if (!$qaAction->save()) {
     $fail('quoted action fixture save failed');
 }
 $qaSection->updateAuthorsActions();
-$qaActionReloaded = $modx->getObject('tickets\Model\TicketAuthorAction', array(
+$qaActionReloaded = $modx->getObject('tickets3\Model\TicketAuthorAction', array(
     'id' => (int)$qaTicket->get('id'),
     'action' => "vote'quote",
     'owner' => 1,
@@ -706,10 +706,10 @@ $qaActionReloaded = $modx->getObject('tickets\Model\TicketAuthorAction', array(
 ));
 $check($qaActionReloaded && (float)$qaActionReloaded->get('rating') === 2.0, 'updateAuthorsActions handles quoted '
     . 'action name');
-$qaTicketObj = $modx->getObject('tickets\Model\Ticket', (int)$qaTicket->get('id'));
+$qaTicketObj = $modx->getObject('tickets3\Model\Ticket', (int)$qaTicket->get('id'));
 if ($qaTicketObj) {
     $qaTicketObj->updateAuthorsActions();
-    $qaActionReloaded2 = $modx->getObject('tickets\Model\TicketAuthorAction', array(
+    $qaActionReloaded2 = $modx->getObject('tickets3\Model\TicketAuthorAction', array(
         'id' => (int)$qaTicket->get('id'),
         'action' => "vote'quote",
         'owner' => 1,
@@ -720,10 +720,10 @@ if ($qaTicketObj) {
 }
 
 // #35: Ticket::remove() must clean threads/files/votes/stars/views/actions/totals.
-$sectionTotalBefore = $modx->getObject('tickets\Model\TicketTotal', array('id' => $sectionId, 'class' => 'tickets\Model'
-    . '\TicketsSection'));
+$sectionTotalBefore = $modx->getObject('tickets3\Model\TicketTotal', array('id' => $sectionId, 'class' => 'tickets3\Model'
+    . '\Tickets3Section'));
 $childrenBefore = $sectionTotalBefore ? (int)$sectionTotalBefore->get('children') : 0;
-$cleanupTicket = $modx->newObject('tickets\Model\Ticket');
+$cleanupTicket = $modx->newObject('tickets3\Model\Ticket');
 $cleanupTicket->fromArray(array(
     'pagetitle' => 'CleanupTicket' . bin2hex(random_bytes(3)),
     'alias' => 'cleanup-ticket-' . bin2hex(random_bytes(3)),
@@ -742,33 +742,33 @@ if (!$cleanupTicket->save()) {
     $fail('cleanup ticket fixture save failed');
 }
 $cleanupTicketId = (int)$cleanupTicket->get('id');
-$customThread = $modx->newObject('tickets\Model\TicketThread');
+$customThread = $modx->newObject('tickets3\Model\TicketThread');
 $customThread->fromArray(array('name' => 'my-custom-thread-' . $cleanupTicketId, 'resource' => $cleanupTicketId,
     'createdby' => 1, 'createdon' => $now, 'deleted' => 0, 'closed' => 0));
 if (!$customThread->save()) {
     $fail('custom thread fixture save failed');
 }
-$vote = $modx->newObject('tickets\Model\TicketVote');
-$vote->fromArray(array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket', 'owner' => 1, 'value' => 1,
+$vote = $modx->newObject('tickets3\Model\TicketVote');
+$vote->fromArray(array('id' => $cleanupTicketId, 'class' => 'tickets3\Model\Ticket', 'owner' => 1, 'value' => 1,
     'createdon' => $now, 'createdby' => 2, 'ip' => '127.0.0.1'), '', true);
 $check((bool)$vote->save(), 'cleanup vote fixture saved');
-$star = $modx->newObject('tickets\Model\TicketStar');
-$star->fromArray(array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket', 'owner' => 1, 'createdon' => $now,
+$star = $modx->newObject('tickets3\Model\TicketStar');
+$star->fromArray(array('id' => $cleanupTicketId, 'class' => 'tickets3\Model\Ticket', 'owner' => 1, 'createdon' => $now,
     'createdby' => 2), '', true);
 $check((bool)$star->save(), 'cleanup star fixture saved');
-$view = $modx->newObject('tickets\Model\TicketView');
+$view = $modx->newObject('tickets3\Model\TicketView');
 $view->fromArray(
     array('parent' => $cleanupTicketId, 'uid' => 2, 'guest_key' => '', 'timestamp' => date('Y-m-d H:i:s')),
     '',
     true
 );
 $check((bool)$view->save(), 'cleanup view fixture saved');
-$cleanupFile = $modx->newObject('tickets\Model\TicketFile');
-$cleanupFile->fromArray(array('class' => 'tickets\Model\Ticket', 'parent' => $cleanupTicketId, 'source' => 0,
+$cleanupFile = $modx->newObject('tickets3\Model\TicketFile');
+$cleanupFile->fromArray(array('class' => 'tickets3\Model\Ticket', 'parent' => $cleanupTicketId, 'source' => 0,
     'path' => '', 'file' => 'orphan.txt', 'name' => 'orphan.txt', 'createdon' => $now, 'createdby' => 1, 'deleted' => 0,
         'rank' => 0, 'size' => 0, 'thumb' => '', 'type' => 'file', 'hash' => '', 'properties' => array(), 'url' => ''));
 $check((bool)$cleanupFile->save(), 'cleanup file fixture saved');
-$cleanupComment = $modx->newObject('tickets\Model\TicketComment');
+$cleanupComment = $modx->newObject('tickets3\Model\TicketComment');
 $cleanupComment->fromArray(array(
     'thread' => (int)$customThread->get('id'),
     'parent' => 0,
@@ -786,28 +786,28 @@ if (!$cleanupComment->save()) {
     $fail('cleanup comment fixture save failed');
 }
 $cleanupCommentId = (int)$cleanupComment->get('id');
-$ticketsSource = $modx->getObject('MODX\Revolution\Sources\modMediaSource', array('name' => 'Tickets Files'));
-if (!$ticketsSource) {
-    $fail('Tickets Files media source missing');
+$tickets3Source = $modx->getObject('MODX\Revolution\Sources\modMediaSource', array('name' => 'Tickets3 Files'));
+if (!$tickets3Source) {
+    $fail('Tickets3 Files media source missing');
 }
-$ticketsSourceId = (int)$ticketsSource->get('id');
-$ticketsSource->set('ctx', 'web');
-if (!$ticketsSource->initialize()) {
-    $fail('Tickets Files media source initialize failed');
+$tickets3SourceId = (int)$tickets3Source->get('id');
+$tickets3Source->set('ctx', 'web');
+if (!$tickets3Source->initialize()) {
+    $fail('Tickets3 Files media source initialize failed');
 }
 $commentFileName = 'comment-orphan.txt';
 $commentFilePath = $cleanupCommentId . '/';
-$ticketsSource->createContainer($commentFilePath, '/');
-$check((bool)$ticketsSource->createObject($commentFilePath, $commentFileName, 'comment-file'), 'cleanup comment file '
+$tickets3Source->createContainer($commentFilePath, '/');
+$check((bool)$tickets3Source->createObject($commentFilePath, $commentFileName, 'comment-file'), 'cleanup comment file '
     . 'written to media source');
-$commentDiskPath = rtrim($modx->getOption('assets_path'), '/') . '/images/tickets/' . $commentFilePath
+$commentDiskPath = rtrim($modx->getOption('assets_path'), '/') . '/images/tickets3/' . $commentFilePath
     . $commentFileName;
 $check(is_file($commentDiskPath), 'cleanup comment file exists on disk before remove');
-$cleanupCommentFile = $modx->newObject('tickets\Model\TicketFile');
+$cleanupCommentFile = $modx->newObject('tickets3\Model\TicketFile');
 $cleanupCommentFile->fromArray(array(
-    'class' => 'tickets\Model\TicketComment',
+    'class' => 'tickets3\Model\TicketComment',
     'parent' => $cleanupCommentId,
-    'source' => $ticketsSourceId,
+    'source' => $tickets3SourceId,
     'path' => $commentFilePath,
     'file' => $commentFileName,
     'name' => $commentFileName,
@@ -824,7 +824,7 @@ $cleanupCommentFile->fromArray(array(
 ));
 $check((bool)$cleanupCommentFile->save(), 'cleanup comment file fixture saved');
 $cleanupCommentFileId = (int)$cleanupCommentFile->get('id');
-$cleanupReply = $modx->newObject('tickets\Model\TicketComment');
+$cleanupReply = $modx->newObject('tickets3\Model\TicketComment');
 $cleanupReply->fromArray(array(
     'thread' => (int)$customThread->get('id'),
     'parent' => $cleanupCommentId,
@@ -844,15 +844,15 @@ if (!$cleanupReply->save()) {
 $cleanupReplyId = (int)$cleanupReply->get('id');
 $replyFileName = 'comment-reply-orphan.txt';
 $replyFilePath = $cleanupReplyId . '/';
-$ticketsSource->createContainer($replyFilePath, '/');
-$check((bool)$ticketsSource->createObject($replyFilePath, $replyFileName, 'comment-reply-file'), 'cleanup reply file '
+$tickets3Source->createContainer($replyFilePath, '/');
+$check((bool)$tickets3Source->createObject($replyFilePath, $replyFileName, 'comment-reply-file'), 'cleanup reply file '
     . 'written to media source');
-$replyDiskPath = rtrim($modx->getOption('assets_path'), '/') . '/images/tickets/' . $replyFilePath . $replyFileName;
-$cleanupReplyFile = $modx->newObject('tickets\Model\TicketFile');
+$replyDiskPath = rtrim($modx->getOption('assets_path'), '/') . '/images/tickets3/' . $replyFilePath . $replyFileName;
+$cleanupReplyFile = $modx->newObject('tickets3\Model\TicketFile');
 $cleanupReplyFile->fromArray(array(
-    'class' => 'tickets\Model\TicketComment',
+    'class' => 'tickets3\Model\TicketComment',
     'parent' => $cleanupReplyId,
-    'source' => $ticketsSourceId,
+    'source' => $tickets3SourceId,
     'path' => $replyFilePath,
     'file' => $replyFileName,
     'name' => $replyFileName,
@@ -869,24 +869,24 @@ $cleanupReplyFile->fromArray(array(
 ));
 $check((bool)$cleanupReplyFile->save(), 'cleanup reply file fixture saved');
 $cleanupReplyFileId = (int)$cleanupReplyFile->get('id');
-$cleanupTotal = $modx->getObject('tickets\Model\TicketTotal', array('id' => $cleanupTicketId,
-    'class' => 'tickets\Model\Ticket'));
+$cleanupTotal = $modx->getObject('tickets3\Model\TicketTotal', array('id' => $cleanupTicketId,
+    'class' => 'tickets3\Model\Ticket'));
 if (!$cleanupTotal) {
-    $cleanupTotal = $modx->newObject('tickets\Model\TicketTotal');
-    $cleanupTotal->fromArray(array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket', 'tickets' => 0,
+    $cleanupTotal = $modx->newObject('tickets3\Model\TicketTotal');
+    $cleanupTotal->fromArray(array('id' => $cleanupTicketId, 'class' => 'tickets3\Model\Ticket', 'tickets3' => 0,
         'comments' => 0, 'views' => 0, 'stars' => 0, 'rating' => 0, 'rating_plus' => 0, 'rating_minus' => 0), '', true);
     $check((bool)$cleanupTotal->save(), 'cleanup total fixture saved');
 } else {
     $check(true, 'cleanup total fixture exists');
 }
-$voteAction = $modx->getObject('tickets\Model\TicketAuthorAction', array(
+$voteAction = $modx->getObject('tickets3\Model\TicketAuthorAction', array(
     'id' => $cleanupTicketId,
     'action' => 'vote_ticket',
     'owner' => 1,
     'createdby' => 2,
 ));
 if (!$voteAction) {
-    $voteAction = $modx->newObject('tickets\Model\TicketAuthorAction');
+    $voteAction = $modx->newObject('tickets3\Model\TicketAuthorAction');
     $voteAction->fromArray(array(
         'id' => $cleanupTicketId,
         'action' => 'vote_ticket',
@@ -906,42 +906,42 @@ if (!$voteAction) {
     $check(true, 'cleanup vote action fixture exists');
 }
 
-$cleanupTicket = $modx->getObject('tickets\Model\Ticket', $cleanupTicketId);
-$sectionTotalBeforeRemove = $modx->getObject('tickets\Model\TicketTotal', array('id' => $sectionId, 'class' => 'tickets'
-    . '\Model\TicketsSection'));
+$cleanupTicket = $modx->getObject('tickets3\Model\Ticket', $cleanupTicketId);
+$sectionTotalBeforeRemove = $modx->getObject('tickets3\Model\TicketTotal', array('id' => $sectionId, 'class' => 'tickets3'
+    . '\Model\Tickets3Section'));
 $childrenBeforeRemove = $sectionTotalBeforeRemove ? (int)$sectionTotalBeforeRemove->get('children') : 0;
 $check((bool)$cleanupTicket->remove(), 'Ticket::remove() succeeds for cleanup fixture');
-$check(!$modx->getCount('tickets\Model\TicketThread', array('resource' => $cleanupTicketId)), 'Ticket remove deletes '
+$check(!$modx->getCount('tickets3\Model\TicketThread', array('resource' => $cleanupTicketId)), 'Ticket remove deletes '
     . 'custom thread');
 $check(
-    !$modx->getCount('tickets\Model\TicketVote', array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket')),
+    !$modx->getCount('tickets3\Model\TicketVote', array('id' => $cleanupTicketId, 'class' => 'tickets3\Model\Ticket')),
     'Ticket remove deletes votes'
 );
 $check(
-    !$modx->getCount('tickets\Model\TicketStar', array('id' => $cleanupTicketId, 'class' => 'tickets\Model\Ticket')),
+    !$modx->getCount('tickets3\Model\TicketStar', array('id' => $cleanupTicketId, 'class' => 'tickets3\Model\Ticket')),
     'Ticket remove deletes stars'
 );
 $check(
-    !$modx->getCount('tickets\Model\TicketView', array('parent' => $cleanupTicketId)),
+    !$modx->getCount('tickets3\Model\TicketView', array('parent' => $cleanupTicketId)),
     'Ticket remove deletes views'
 );
-$check(!$modx->getCount('tickets\Model\TicketFile', array('class' => 'tickets\Model\Ticket',
+$check(!$modx->getCount('tickets3\Model\TicketFile', array('class' => 'tickets3\Model\Ticket',
     'parent' => $cleanupTicketId)), 'Ticket remove deletes file rows');
-$check(!$modx->getObject('tickets\Model\TicketComment', $cleanupCommentId), 'Ticket remove deletes cleanup comment');
-$check(!$modx->getObject('tickets\Model\TicketFile', $cleanupCommentFileId), 'Ticket remove deletes comment file rows');
+$check(!$modx->getObject('tickets3\Model\TicketComment', $cleanupCommentId), 'Ticket remove deletes cleanup comment');
+$check(!$modx->getObject('tickets3\Model\TicketFile', $cleanupCommentFileId), 'Ticket remove deletes comment file rows');
 $check(!is_file($commentDiskPath), 'Ticket remove deletes comment file from media source');
-$check(!$modx->getObject('tickets\Model\TicketComment', $cleanupReplyId), 'Ticket remove deletes nested reply');
+$check(!$modx->getObject('tickets3\Model\TicketComment', $cleanupReplyId), 'Ticket remove deletes nested reply');
 $check(
-    !$modx->getObject('tickets\Model\TicketFile', $cleanupReplyFileId),
+    !$modx->getObject('tickets3\Model\TicketFile', $cleanupReplyFileId),
     'Ticket remove deletes nested reply file rows'
 );
 $check(!is_file($replyDiskPath), 'Ticket remove deletes nested reply file from media source');
-$check(!$modx->getCount('tickets\Model\TicketAuthorAction', array('ticket' => $cleanupTicketId)), 'Ticket remove '
+$check(!$modx->getCount('tickets3\Model\TicketAuthorAction', array('ticket' => $cleanupTicketId)), 'Ticket remove '
     . 'deletes author actions');
-$check(!$modx->getObject('tickets\Model\TicketTotal', array('id' => $cleanupTicketId,
-    'class' => 'tickets\Model\Ticket')), 'Ticket remove deletes ticket total');
-$sectionTotalAfter = $modx->getObject('tickets\Model\TicketTotal', array('id' => $sectionId,
-    'class' => 'tickets\Model\TicketsSection'));
+$check(!$modx->getObject('tickets3\Model\TicketTotal', array('id' => $cleanupTicketId,
+    'class' => 'tickets3\Model\Ticket')), 'Ticket remove deletes ticket total');
+$sectionTotalAfter = $modx->getObject('tickets3\Model\TicketTotal', array('id' => $sectionId,
+    'class' => 'tickets3\Model\Tickets3Section'));
 $childrenAfter = $sectionTotalAfter ? (int)$sectionTotalAfter->get('children') : 0;
 $check($childrenAfter === max(0, $childrenBeforeRemove - 1), 'Ticket remove decrements section children without going '
     . 'below zero');
@@ -966,7 +966,7 @@ if (!$plainResource->save()) {
     $fail('plain resource fixture save failed');
 }
 $plainResourceId = (int)$plainResource->get('id');
-$plainThread = $modx->newObject('tickets\Model\TicketThread');
+$plainThread = $modx->newObject('tickets3\Model\TicketThread');
 $plainThread->fromArray(array(
     'name' => 'resource-' . $plainResourceId,
     'resource' => $plainResourceId,
@@ -978,7 +978,7 @@ $plainThread->fromArray(array(
 if (!$plainThread->save()) {
     $fail('plain thread fixture save failed');
 }
-$plainComment = $modx->newObject('tickets\Model\TicketComment');
+$plainComment = $modx->newObject('tickets3\Model\TicketComment');
 $plainComment->fromArray(array(
     'thread' => (int)$plainThread->get('id'),
     'parent' => 0,
@@ -998,15 +998,15 @@ if (!$plainComment->save()) {
 $plainCommentId = (int)$plainComment->get('id');
 $plainFileName = 'plain-comment-orphan.txt';
 $plainFilePath = $plainCommentId . '/';
-$ticketsSource->createContainer($plainFilePath, '/');
-$check((bool)$ticketsSource->createObject($plainFilePath, $plainFileName, 'plain-comment-file'), 'plain comment file '
+$tickets3Source->createContainer($plainFilePath, '/');
+$check((bool)$tickets3Source->createObject($plainFilePath, $plainFileName, 'plain-comment-file'), 'plain comment file '
     . 'written to media source');
-$plainDiskPath = rtrim($modx->getOption('assets_path'), '/') . '/images/tickets/' . $plainFilePath . $plainFileName;
-$plainCommentFile = $modx->newObject('tickets\Model\TicketFile');
+$plainDiskPath = rtrim($modx->getOption('assets_path'), '/') . '/images/tickets3/' . $plainFilePath . $plainFileName;
+$plainCommentFile = $modx->newObject('tickets3\Model\TicketFile');
 $plainCommentFile->fromArray(array(
-    'class' => 'tickets\Model\TicketComment',
+    'class' => 'tickets3\Model\TicketComment',
     'parent' => $plainCommentId,
-    'source' => $ticketsSourceId,
+    'source' => $tickets3SourceId,
     'path' => $plainFilePath,
     'file' => $plainFileName,
     'name' => $plainFileName,
@@ -1024,11 +1024,11 @@ $plainCommentFile->fromArray(array(
 $check((bool)$plainCommentFile->save(), 'plain comment file fixture saved');
 $plainCommentFileId = (int)$plainCommentFile->get('id');
 $modx->invokeEvent('OnEmptyTrash', array('ids' => array($plainResourceId)));
-$check(!$modx->getObject('tickets\Model\TicketThread', (int)$plainThread->get('id')), 'OnEmptyTrash deletes thread on '
+$check(!$modx->getObject('tickets3\Model\TicketThread', (int)$plainThread->get('id')), 'OnEmptyTrash deletes thread on '
     . 'plain resource');
-$check(!$modx->getObject('tickets\Model\TicketComment', $plainCommentId), 'OnEmptyTrash deletes comment on plain '
+$check(!$modx->getObject('tickets3\Model\TicketComment', $plainCommentId), 'OnEmptyTrash deletes comment on plain '
     . 'resource');
-$check(!$modx->getObject('tickets\Model\TicketFile', $plainCommentFileId), 'OnEmptyTrash deletes comment file rows');
+$check(!$modx->getObject('tickets3\Model\TicketFile', $plainCommentFileId), 'OnEmptyTrash deletes comment file rows');
 $check(!is_file($plainDiskPath), 'OnEmptyTrash deletes comment file from media source');
 $plainResource->remove();
 
@@ -1042,13 +1042,13 @@ $smokeUser->addOne($smokeUserProfile);
 $check((bool)$smokeUser->save(), 'OnUserSave smoke user created');
 $smokeUserId = (int)$smokeUser->get('id');
 $check($smokeUserId > 0, 'OnUserSave smoke user has id');
-$check((bool)$modx->getObject('tickets\Model\TicketAuthor', $smokeUserId), 'OnUserSave creates TicketAuthor for a new '
+$check((bool)$modx->getObject('tickets3\Model\TicketAuthor', $smokeUserId), 'OnUserSave creates TicketAuthor for a new '
     . 'user');
 $smokeUser->set('username', $smokeUserName . 'u');
 $check((bool)$smokeUser->save(), 'OnUserSave smoke user updated');
-$check((int)$modx->getCount('tickets\Model\TicketAuthor', array('id' => $smokeUserId)) === 1, 'OnUserSave update does '
+$check((int)$modx->getCount('tickets3\Model\TicketAuthor', array('id' => $smokeUserId)) === 1, 'OnUserSave update does '
     . 'not duplicate TicketAuthor');
-if ($smokeAuthor = $modx->getObject('tickets\Model\TicketAuthor', $smokeUserId)) {
+if ($smokeAuthor = $modx->getObject('tickets3\Model\TicketAuthor', $smokeUserId)) {
     $smokeAuthor->remove();
 }
 $smokeUser->remove();
@@ -1066,12 +1066,12 @@ $seedTrash = function ($class, $suffix, $parent, $deleted) use ($modx, $check, $
     $check((bool)$row->save(), 'EmptyTrash ' . $suffix . ' fixture saved');
     return (int)$row->get('id');
 };
-$liveId = $seedTrash('tickets\Model\Ticket', 'Live', $sectionId, 0);
-$trashId = $seedTrash('tickets\Model\Ticket', 'Trash', $sectionId, 1);
+$liveId = $seedTrash('tickets3\Model\Ticket', 'Live', $sectionId, 0);
+$trashId = $seedTrash('tickets3\Model\Ticket', 'Trash', $sectionId, 1);
 $resId = $seedTrash('MODX\Revolution\modDocument', 'Resource', 0, 1);
-$runOk('Tickets\Processors\Mgr\Ticket\EmptyTrash', array(), 'Ticket EmptyTrash');
+$runOk('Tickets3\Processors\Mgr\Ticket\EmptyTrash', array(), 'Ticket EmptyTrash');
 $check(!$modx->getObject('MODX\Revolution\modResource', $trashId), 'EmptyTrash removed deleted ticket');
-$liveAfter = $modx->getObject('tickets\Model\Ticket', $liveId);
+$liveAfter = $modx->getObject('tickets3\Model\Ticket', $liveId);
 $check($liveAfter && !(int)$liveAfter->get('deleted'), 'EmptyTrash left the live ticket');
 $resAfter = $modx->getObject('MODX\Revolution\modResource', $resId);
 $check($resAfter && (int)$resAfter->get('deleted') === 1, 'EmptyTrash left the deleted site resource');

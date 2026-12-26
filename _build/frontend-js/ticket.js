@@ -1,26 +1,26 @@
-Tickets.ticket = {
+Tickets3.ticket = {
 /**
          * Renders a ticket preview via ticket/preview.
          * @param {HTMLFormElement} form
          * @param {HTMLElement} [button] - clicked button (may be null)
          */
         preview: function (form, button) {
-            Tickets._trigger('tickets_before_ticket_preview', [form, button]);
-            Tickets.submitForm(form, {action: 'ticket/preview'}, function () {
+            Tickets3._trigger('tickets3_before_ticket_preview', [form, button]);
+            Tickets3.submitForm(form, {action: 'ticket/preview'}, function () {
                 if (button) button.disabled = true;
                 return true;
             }, function (response) {
-                Tickets._trigger('tickets_ticket_preview', [response]);
+                Tickets3._trigger('tickets3_ticket_preview', [response]);
                 const element = form.querySelector('[data-preview-placeholder="ticket"]');
                 if (element) {
                     if (response.success) {
                         element.innerHTML = response.data.preview;
                         element.style.display = '';
-                        Tickets._prettyPrint();
+                        Tickets3._prettyPrint();
                     } else {
                         element.innerHTML = '';
                         element.style.display = 'none';
-                        Tickets.Message.error(response.message);
+                        Tickets3.Message.error(response.message);
                     }
                 }
                 if (button) button.disabled = false;
@@ -34,20 +34,20 @@ Tickets.ticket = {
          * @param {string} action - delete or undelete
          */
         delete: function (form, button, action) {
-            Tickets.submitForm(form, {action: 'ticket/' + action}, function () {
+            Tickets3.submitForm(form, {action: 'ticket/' + action}, function () {
                 if (button) button.disabled = true;
                 return true;
             }, function (response) {
-                Tickets._trigger('tickets_ticket_' + action, [response]);
+                Tickets3._trigger('tickets3_ticket_' + action, [response]);
                 if (response.success) {
                     if (response.message) {
-                        Tickets.Message.success(response.message);
+                        Tickets3.Message.success(response.message);
                     }
                     if (response.data.redirect) {
                         document.location.href = response.data.redirect;
                     }
                 } else {
-                    Tickets.Message.error(response.message);
+                    Tickets3.Message.error(response.message);
                 }
                 if (button) button.disabled = false;
             });
@@ -59,7 +59,7 @@ Tickets.ticket = {
          * @param {HTMLElement} [button] - clicked button (may be null)
          */
         save: function (form, button) {
-            Tickets._trigger('tickets_before_ticket_save', [form, button]);
+            Tickets3._trigger('tickets3_before_ticket_save', [form, button]);
             let action = 'ticket/';
             switch (button ? button.name : '') {
                 case 'draft':
@@ -74,25 +74,25 @@ Tickets.ticket = {
             }
 
             const setButtonsDisabled = function (disabled) {
-                Tickets.findAll('input[type="submit"], input[type="button"]', form).forEach(function (input) {
+                Tickets3.findAll('input[type="submit"], input[type="button"]', form).forEach(function (input) {
                     input.disabled = disabled;
                 });
             };
 
-            Tickets.submitForm(form, {action: action}, function () {
+            Tickets3.submitForm(form, {action: action}, function () {
                 setButtonsDisabled(true);
-                Tickets.findAll('[data-error]', form).forEach(function (element) {
+                Tickets3.findAll('[data-error]', form).forEach(function (element) {
                     element.textContent = '';
                 });
                 return true;
             }, function (response) {
-                Tickets._trigger('tickets_ticket_save', [response]);
+                Tickets3._trigger('tickets3_ticket_save', [response]);
                 if (response.success) {
                     if (form.dataset.mode === 'create') {
-                        Tickets.autosave.release(form);
+                        Tickets3.autosave.release(form);
                     }
                     if (response.message) {
-                        Tickets.Message.success(response.message);
+                        Tickets3.Message.success(response.message);
                     }
                     if (action == 'ticket/save') {
                         setButtonsDisabled(false);
@@ -102,7 +102,7 @@ Tickets.ticket = {
                                 editor.value = response.data['content'];
                             }
                         }
-                        Tickets.findAll('[data-upload-list] .file--deleted', form).forEach(function (element) {
+                        Tickets3.findAll('[data-upload-list] .file--deleted', form).forEach(function (element) {
                             element.remove();
                         });
                     } else if (response.data && response.data.redirect) {
@@ -110,7 +110,7 @@ Tickets.ticket = {
                     }
                 } else {
                     setButtonsDisabled(false);
-                    Tickets.Message.error(response.message);
+                    Tickets3.Message.error(response.message);
                     if (response.data) {
                         for (let index in response.data) {
                             if (!Object.prototype.hasOwnProperty.call(response.data, index)) {
@@ -137,11 +137,11 @@ Tickets.ticket = {
          */
         subscribe: function (section) {
             if (section) {
-                Tickets.post({action: 'section/subscribe', section: section}, function (response) {
+                Tickets3.post({action: 'section/subscribe', section: section}, function (response) {
                     if (response.success) {
-                        Tickets.Message.success(response.message);
+                        Tickets3.Message.success(response.message);
                     } else {
-                        Tickets.Message.error(response.message);
+                        Tickets3.Message.error(response.message);
                     }
                 });
             }

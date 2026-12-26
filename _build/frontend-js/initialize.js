@@ -2,24 +2,24 @@
  * Registers all delegated listeners and first-load DOM setup
  * (editor toolbars, timers, autosave, comment counts).
  */
-Tickets.initialize = function () {
+Tickets3.initialize = function () {
         // Optional syntax highlighting, loaded lazily (was $.getScript).
         if (typeof window['prettyPrint'] != 'function') {
             const script = document.createElement('script');
-            script.src = TicketsConfig.jsUrl + 'lib/prettify/prettify.js';
+            script.src = Tickets3Config.jsUrl + 'lib/prettify/prettify.js';
             script.onload = function () {
-                Tickets._prettyPrint();
+                Tickets3._prettyPrint();
             };
             document.head.appendChild(script);
             const link = document.createElement('link');
             link.rel = 'stylesheet';
             link.type = 'text/css';
-            link.href = TicketsConfig.jsUrl + 'lib/prettify/prettify.css';
+            link.href = Tickets3Config.jsUrl + 'lib/prettify/prettify.css';
             document.head.appendChild(link);
         }
 
         const delegate = function (types, selector, handler) {
-            Tickets._on(types, selector, handler);
+            Tickets3._on(types, selector, handler);
         };
 
         // Forms listeners
@@ -28,34 +28,34 @@ Tickets.initialize = function () {
             e.stopPropagation();
         });
         delegate('change', '[data-action="subscribe-thread"]', function () {
-            let thread_id = Tickets.threadId(this);
-            const threadInput = Tickets.findOne(thread_id + ' [name="thread"]');
-            Tickets.comment.subscribe(threadInput);
+            let thread_id = Tickets3.threadId(this);
+            const threadInput = Tickets3.findOne(thread_id + ' [name="thread"]');
+            Tickets3.comment.subscribe(threadInput);
         });
         delegate('change', '[data-action="subscribe-section"]', function () {
-            Tickets.ticket.subscribe(this.dataset.id);
+            Tickets3.ticket.subscribe(this.dataset.id);
         });
         delegate('change', '[data-action="subscribe-author"]', function () {
-            Tickets.author.subscribe(this.dataset.id);
+            Tickets3.author.subscribe(this.dataset.id);
         });
         delegate('submit', '[data-ticket-form]', function (e) {
             e.preventDefault();
             e.stopPropagation();
-            Tickets.ticket.save(this, this.querySelector('[type="submit"]'));
+            Tickets3.ticket.save(this, this.querySelector('[type="submit"]'));
         });
         delegate('submit', '[data-comment-form]', function (e) {
             e.preventDefault();
             e.stopPropagation();
-            Tickets.comment.save(this, this.querySelector('[type="submit"]'), Tickets.threadId(this));
+            Tickets3.comment.save(this, this.querySelector('[type="submit"]'), Tickets3.threadId(this));
         });
         // Preview and submit
         delegate('click', '[data-ticket-form] [data-action="ticket-preview"]', function (e) {
-            Tickets.ticket.preview(this.form, this);
+            Tickets3.ticket.preview(this.form, this);
             e.preventDefault();
             e.stopPropagation();
         });
         delegate('click', '[data-ticket-form] [data-action="ticket-save"]', function (e) {
-            Tickets.ticket.save(this.form, this);
+            Tickets3.ticket.save(this.form, this);
             e.preventDefault();
             e.stopPropagation();
         });
@@ -64,17 +64,17 @@ Tickets.initialize = function () {
             const confirm_text = this.getAttribute('data-confirm');
             const param = this.dataset.value;
             if (confirm(confirm_text)) {
-                Tickets.ticket.delete(this.form, this, param);
+                Tickets3.ticket.delete(this.form, this, param);
             }
             e.preventDefault();
             e.stopPropagation();
         });
         delegate('click', '[data-comment-form] [data-action="comment-preview"], [data-comment-form] [data-action="comment-save"]', function (e) {
-            let thread_id = Tickets.threadId(this);
+            let thread_id = Tickets3.threadId(this);
             if (this.dataset.action === 'comment-preview') {
-                Tickets.comment.preview(this.form, this, thread_id);
+                Tickets3.comment.preview(this.form, this, thread_id);
             } else {
-                Tickets.comment.save(this.form, this, thread_id);
+                Tickets3.comment.save(this.form, this, thread_id);
             }
             e.preventDefault();
             e.stopPropagation();
@@ -98,7 +98,7 @@ Tickets.initialize = function () {
         });
         // Show and hide forms
         delegate('click', '[data-action="comment-create"]', function (e) {
-            Tickets.forms.comment(Tickets.threadId(this));
+            Tickets3.forms.comment(Tickets3.threadId(this));
             e.preventDefault();
             e.stopPropagation();
         });
@@ -106,9 +106,9 @@ Tickets.initialize = function () {
             const commentEl = this.closest('[data-comment-id]');
             const id = commentEl ? commentEl.dataset.commentId : null;
             if (this.dataset.action === 'reply') {
-                Tickets.forms.reply(id);
+                Tickets3.forms.reply(id);
             } else if (this.dataset.action === 'edit') {
-                Tickets.forms.edit(id);
+                Tickets3.forms.edit(id);
             }
             e.preventDefault();
             e.stopPropagation();
@@ -120,8 +120,8 @@ Tickets.initialize = function () {
             const target = holder ? holder.dataset.voteTarget : '';
             const id = holder ? holder.dataset.id : null;
             const value = parseInt(this.dataset.value, 10) || 0;
-            if (target && Tickets.Vote[target]) {
-                Tickets.Vote[target].vote(this, holder, id, value);
+            if (target && Tickets3.Vote[target]) {
+                Tickets3.Vote[target].vote(this, holder, id, value);
             }
             e.preventDefault();
             e.stopPropagation();
@@ -131,35 +131,35 @@ Tickets.initialize = function () {
             const holder = this.closest('[data-star-target]');
             const target = holder ? holder.dataset.starTarget : '';
             const id = this.dataset.id;
-            if (target && Tickets.Star[target]) {
-                Tickets.Star[target].star(this, holder, id);
+            if (target && Tickets3.Star[target]) {
+                Tickets3.Star[target].star(this, holder, id);
             }
             e.preventDefault();
             e.stopPropagation();
         });
 
         const initEditor = function (textarea, settings) {
-            if (textarea && window.TicketsEditor) {
-                TicketsEditor.init(textarea, settings || {});
+            if (textarea && window.Tickets3Editor) {
+                Tickets3Editor.init(textarea, settings || {});
             }
         };
 
         const initDomReady = function () {
-            if (TicketsConfig.enable_editor == true) {
-                Tickets.findAll('[data-ticket-editor]').forEach(function (textarea) {
-                    initEditor(textarea, TicketsConfig.editor && TicketsConfig.editor.ticket);
+            if (Tickets3Config.enable_editor == true) {
+                Tickets3.findAll('[data-ticket-editor]').forEach(function (textarea) {
+                    initEditor(textarea, Tickets3Config.editor && Tickets3Config.editor.ticket);
                 });
-                Tickets.findAll('[data-thread]').forEach(function (thread) {
+                Tickets3.findAll('[data-thread]').forEach(function (thread) {
                     const textarea = thread.querySelector('[data-comment-form] textarea');
                     if (textarea) {
-                        initEditor(textarea, TicketsConfig.editor && TicketsConfig.editor.comment);
+                        initEditor(textarea, Tickets3Config.editor && Tickets3Config.editor.comment);
                     }
                 });
             }
 
-            Tickets.findAll('[data-thread]').forEach(function (thread) {
+            Tickets3.findAll('[data-thread]').forEach(function (thread) {
                 const count = thread.querySelectorAll('[data-comment-id]').length;
-                Tickets.findAll('[data-comment-total]', thread).forEach(function (element) {
+                Tickets3.findAll('[data-comment-total]', thread).forEach(function (element) {
                     element.textContent = count;
                 });
             });
@@ -173,18 +173,18 @@ Tickets.initialize = function () {
                     target = document.querySelector('[data-comments-list]');
                 }
                 if (target) {
-                    Tickets.utils.goto(target.id || 'comments');
+                    Tickets3.utils.goto(target.id || 'comments');
                 }
             }
 
-            Tickets.findAll('[data-ticket-form]').forEach(function (ticketForm) {
+            Tickets3.findAll('[data-ticket-form]').forEach(function (ticketForm) {
                 if (ticketForm.dataset.mode === 'create') {
-                    Tickets.autosave.init(ticketForm);
+                    Tickets3.autosave.init(ticketForm);
                 }
             });
 
             // Auto hide new comment button
-            Tickets.findAll('[data-thread]').forEach(function (thread) {
+            Tickets3.findAll('[data-thread]').forEach(function (thread) {
                 const form = thread.querySelector('[data-comment-form]');
                 const link = thread.querySelector('[data-comment-create-link]');
                 if (!form || !link) {
@@ -209,11 +209,11 @@ Tickets.initialize = function () {
 
         // Link to parent comment (scoped to current thread)
         delegate('click', '[data-action="goto-parent"]', function (e) {
-            let thread_id = Tickets.threadId(this);
+            let thread_id = Tickets3.threadId(this);
             const id = this.dataset.id;
             let parent = this.dataset.parent;
             if (parent && id) {
-                Tickets.utils.goto('comment-' + parent);
+                Tickets3.utils.goto('comment-' + parent);
                 const down = document.querySelector(thread_id + ' #comment-' + parent + ' [data-comment-down]');
                 if (down) {
                     down.style.display = '';
@@ -231,7 +231,7 @@ Tickets.initialize = function () {
         delegate('click', '[data-action="goto-child"]', function (e) {
             const child = this.dataset.child;
             if (child) {
-                Tickets.utils.goto('comment-' + child);
+                Tickets3.utils.goto('comment-' + child);
             }
             this.dataset.child = '';
             if (this.parentElement) {

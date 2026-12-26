@@ -3,7 +3,7 @@
 /**
  * Verifies the MODX 3 spike install gate (#262 Phase A increment 1):
  * namespace registered, snippets/settings/media source installed,
- * and tickets tables created by the tables resolver. Runtime
+ * and tickets3 tables created by the tables resolver. Runtime
  * features are ported in later increments; this script only proves
  * the package built and installed.
  */
@@ -46,11 +46,11 @@ $check(
     'pdoTools autoload does not register MODX classes'
 );
 
-$check((bool)$modx->getObject(modNamespace::class, array('name' => 'tickets')), 'namespace "tickets" registered');
-$menu = $modx->getObject(modMenu::class, array('text' => 'tickets', 'namespace' => 'tickets'));
+$check((bool)$modx->getObject(modNamespace::class, array('name' => 'tickets3')), 'namespace "tickets3" registered');
+$menu = $modx->getObject(modMenu::class, array('text' => 'tickets3', 'namespace' => 'tickets3'));
 $check(
     $menu && $menu->get('parent') === 'components' && $menu->get('action') === 'home',
-    'manager menu tickets installed under components'
+    'manager menu tickets3 installed under components'
 );
 $check(
     (bool)$modx->getObject(modSnippet::class, array('name' => 'TicketComments')),
@@ -58,36 +58,36 @@ $check(
 );
 $check(
     $modx->getCount(modSnippet::class, array('name:IN' => array(
-        'TicketComments', 'TicketForm', 'TicketMeta', 'getTickets', 'TicketLatest',
+        'TicketComments', 'TicketForm', 'TicketMeta', 'getTickets3', 'TicketLatest',
     ))) >= 5,
-    'core Tickets snippets installed'
+    'core Tickets3 snippets installed'
 );
 $check(
-    (bool)$modx->getObject(modSystemSetting::class, array('key' => 'tickets.frontend_js')),
-    'system setting tickets.frontend_js installed'
+    (bool)$modx->getObject(modSystemSetting::class, array('key' => 'tickets3.frontend_js')),
+    'system setting tickets3.frontend_js installed'
 );
-$gallery3xSync = $modx->getObject(modSystemSetting::class, array('key' => 'tickets.gallery3x_sync'));
+$gallery3xSync = $modx->getObject(modSystemSetting::class, array('key' => 'tickets3.gallery3x_sync'));
 $check(
     $gallery3xSync && empty($gallery3xSync->get('value')),
-    'system setting tickets.gallery3x_sync installed and off'
+    'system setting tickets3.gallery3x_sync installed and off'
 );
 $check(
-    (bool)$modx->getObject(modMediaSource::class, array('name' => 'Tickets Files')),
-    'media source "Tickets Files" installed'
+    (bool)$modx->getObject(modMediaSource::class, array('name' => 'Tickets3 Files')),
+    'media source "Tickets3 Files" installed'
 );
 
 $prefix = $modx->getOption('table_prefix', null, 'modx_');
-$stmt = $modx->query("SHOW TABLES LIKE '" . $prefix . "tickets_%'");
+$stmt = $modx->query("SHOW TABLES LIKE '" . $prefix . "tickets3_%'");
 $tables = $stmt ? $stmt->fetchAll(PDO::FETCH_COLUMN) : array();
 sort($tables);
 echo 'Tables: ' . implode(', ', $tables) . "\n";
-$check(count($tables) >= 10, 'tickets tables created (' . count($tables) . ')');
+$check(count($tables) >= 10, 'tickets3 tables created (' . count($tables) . ')');
 
-// CRUD smoke on the merged tickets\\Model classes (increment 2):
+// CRUD smoke on the merged tickets3\\Model classes (increment 2):
 // create + reload + remove a thread and a queue letter.
-$modx->addPackage('tickets\\Model', MODX_CORE_PATH . 'components/tickets/model/', null);
+$modx->addPackage('tickets3\\Model', MODX_CORE_PATH . 'components/tickets3/model/', null);
 
-$thread = $modx->newObject('tickets\\Model\\TicketThread');
+$thread = $modx->newObject('tickets3\\Model\\TicketThread');
 $thread->fromArray(array(
     'name' => 'spike-verify-thread',
     'resource' => 0,
@@ -95,7 +95,7 @@ $thread->fromArray(array(
 ));
 $threadSaved = $thread->save();
 $loadedThread = $threadSaved
-    ? $modx->getObject('tickets\\Model\\TicketThread', array('name' => 'spike-verify-thread'))
+    ? $modx->getObject('tickets3\\Model\\TicketThread', array('name' => 'spike-verify-thread'))
     : null;
 $check(
     $loadedThread !== null && (int)$loadedThread->get('id') === (int)$thread->get('id'),
@@ -105,7 +105,7 @@ if ($loadedThread) {
     $loadedThread->remove();
 }
 
-$letter = $modx->newObject('tickets\\Model\\TicketQueue');
+$letter = $modx->newObject('tickets3\\Model\\TicketQueue');
 $letter->fromArray(array(
     'uid' => 0,
     'subject' => 'spike-verify-letter',
@@ -114,7 +114,7 @@ $letter->fromArray(array(
 ));
 $letterSaved = $letter->save();
 $loadedLetter = $letterSaved
-    ? $modx->getObject('tickets\\Model\\TicketQueue', array('subject' => 'spike-verify-letter'))
+    ? $modx->getObject('tickets3\\Model\\TicketQueue', array('subject' => 'spike-verify-letter'))
     : null;
 $check(
     $loadedLetter !== null && (int)$loadedLetter->get('id') === (int)$letter->get('id'),
@@ -124,12 +124,12 @@ if ($loadedLetter) {
     $loadedLetter->remove();
 }
 
-// Service smoke (increment 3): instantiate the ported Tickets
+// Service smoke (increment 3): instantiate the ported Tickets3
 // service, initialize the web context and render a comment node
 // through templateNode + pdoTools3 getChunk.
 try {
-    $tickets = new \Tickets\Tickets($modx, array('allowGuest' => true, 'json_response' => false));
-    $tickets->initialize('web');
+    $tickets3 = new \Tickets3\Tickets3($modx, array('allowGuest' => true, 'json_response' => false));
+    $tickets3->initialize('web');
     $row = array(
         'id' => 999001,
         'thread' => 0,
@@ -153,13 +153,13 @@ try {
         'username' => '',
         'ratings' => array(),
     );
-    $html = $tickets->templateNode($row, 'tpl.Tickets.comment.one.guest');
-    $check(strpos($html, 'SpikeTemplateNodeMarker') !== false, 'Tickets::templateNode renders marker text');
+    $html = $tickets3->templateNode($row, 'tpl.Tickets3.comment.one.guest');
+    $check(strpos($html, 'SpikeTemplateNodeMarker') !== false, 'Tickets3::templateNode renders marker text');
     if (strpos($html, 'SpikeTemplateNodeMarker') === false) {
         echo 'templateNode output: ' . substr(preg_replace('/\s+/', ' ', strip_tags($html)), 0, 300) . "\n";
     }
 } catch (Throwable $throwable) {
-    $check(false, 'Tickets service smoke threw ' . get_class($throwable) . ': ' . $throwable->getMessage());
+    $check(false, 'Tickets3 service smoke threw ' . get_class($throwable) . ': ' . $throwable->getMessage());
 }
 
 if (!empty($failures)) {

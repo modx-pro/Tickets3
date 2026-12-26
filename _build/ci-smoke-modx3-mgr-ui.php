@@ -3,7 +3,7 @@
 /**
  * HTTP-level smoke for the MODX 3 mgr UI increment (#262 Phase A
  * increment 7): logs into the manager over HTTP, renders the
- * Tickets home controller and the derivative ticket/section
+ * Tickets3 home controller and the derivative ticket/section
  * create+update controllers, and dispatches two mgr processors
  * through the assets connector with the MODAUTH token.
  */
@@ -56,7 +56,7 @@ if (!$admin) {
 require_once __DIR__ . '/includes/ci-bootstrap.php';
 ciAuthenticateAdmin($modx, $admin);
 
-$modx->addPackage('tickets\Model', MODX_CORE_PATH . 'components/tickets/model/', null);
+$modx->addPackage('tickets3\Model', MODX_CORE_PATH . 'components/tickets3/model/', null);
 
 $sectionMarker = 'Modx3MgrUiSection' . bin2hex(random_bytes(3));
 $ticketMarker = 'Modx3MgrUiTicket' . bin2hex(random_bytes(3));
@@ -72,7 +72,7 @@ $cleanup = function () use ($modx, &$created) {
     $modx->cacheManager->refresh();
 };
 
-$section = $modx->newObject('tickets\Model\TicketsSection');
+$section = $modx->newObject('tickets3\Model\Tickets3Section');
 $section->fromArray(array(
     'pagetitle' => $sectionMarker,
     'alias' => 'modx3-mgrui-section-' . bin2hex(random_bytes(4)),
@@ -90,10 +90,10 @@ $section->fromArray(array(
 if (!$section->save()) {
     $fail('section fixture save failed');
 }
-$created['section'] = array('class' => 'tickets\Model\TicketsSection', 'id' => (int)$section->get('id'));
+$created['section'] = array('class' => 'tickets3\Model\Tickets3Section', 'id' => (int)$section->get('id'));
 $sectionId = (int)$section->get('id');
 
-$ticket = $modx->newObject('tickets\Model\Ticket');
+$ticket = $modx->newObject('tickets3\Model\Ticket');
 $ticket->fromArray(array(
     'pagetitle' => $ticketMarker,
     'alias' => 'modx3-mgrui-ticket-' . bin2hex(random_bytes(4)),
@@ -112,7 +112,7 @@ if (!$ticket->save()) {
     $cleanup();
     $fail('ticket fixture save failed');
 }
-$created['ticket'] = array('class' => 'tickets\Model\Ticket', 'id' => (int)$ticket->get('id'));
+$created['ticket'] = array('class' => 'tickets3\Model\Ticket', 'id' => (int)$ticket->get('id'));
 $ticketId = (int)$ticket->get('id');
 $modx->cacheManager->refresh();
 
@@ -213,11 +213,11 @@ if (empty($decoded['success'])) {
 }
 echo "SMOKE3MU manager login ok\n";
 
-// Tickets home controller renders with its ExtJS panel boot.
-list($code, $html) = $http('GET', $root . '/manager/index.php?a=home&namespace=tickets');
-if ($code !== 200 || strpos($html, 'tickets-page-home') === false) {
+// Tickets3 home controller renders with its ExtJS panel boot.
+list($code, $html) = $http('GET', $root . '/manager/index.php?a=home&namespace=tickets3');
+if ($code !== 200 || strpos($html, 'tickets3-page-home') === false) {
     $cleanup();
-    $fail('tickets home controller did not render (HTTP ' . $code . '): ' . substr(preg_replace(
+    $fail('tickets3 home controller did not render (HTTP ' . $code . '): ' . substr(preg_replace(
         '/\s+/',
         ' ',
         strip_tags((string)$html)
@@ -233,8 +233,8 @@ if (!preg_match('/HTTP_MODAUTH=([A-Za-z0-9_.\-]+)/', $html, $m)) {
 $token = $m[1];
 
 // Processor dispatch through the assets connector.
-list($code, $body) = $http('POST', $root . '/assets/components/tickets/connector.php', array(
-    'action' => 'Tickets\\Processors\\Mgr\\Comment\\GetUnpublishedCount',
+list($code, $body) = $http('POST', $root . '/assets/components/tickets3/connector.php', array(
+    'action' => 'Tickets3\\Processors\\Mgr\\Comment\\GetUnpublishedCount',
     'HTTP_MODAUTH' => $token,
 ), array(
     'HTTP_MODAUTH: ' . $token,
@@ -251,8 +251,8 @@ if (empty($decoded['success']) || !isset($decoded['object']['count'])) {
 }
 echo "SMOKE3MU connector dispatch ok\n";
 
-list($code, $body) = $http('POST', $root . '/assets/components/tickets/connector.php', array(
-    'action' => 'Tickets\\Processors\\Mgr\\Section\\GetList',
+list($code, $body) = $http('POST', $root . '/assets/components/tickets3/connector.php', array(
+    'action' => 'Tickets3\\Processors\\Mgr\\Section\\GetList',
     'query' => $sectionMarker,
     'limit' => 0,
     'HTTP_MODAUTH' => $token,
@@ -270,22 +270,22 @@ echo "SMOKE3MU connector section getlist ok\n";
 // Derivative resource controllers via core delegation.
 $pages = array(
     'ticket create' => array(
-        'url' => $root . '/manager/index.php?a=resource/create&class_key=' . urlencode('tickets\Model\Ticket')
+        'url' => $root . '/manager/index.php?a=resource/create&class_key=' . urlencode('tickets3\Model\Ticket')
             . '&parent=' . $sectionId . '&context_key=web',
-        'marker' => 'tickets-page-ticket-create',
+        'marker' => 'tickets3-page-ticket-create',
     ),
     'ticket update' => array(
         'url' => $root . '/manager/index.php?a=resource/update&id=' . $ticketId,
-        'marker' => 'tickets-page-ticket-update',
+        'marker' => 'tickets3-page-ticket-update',
     ),
     'section create' => array(
-        'url' => $root . '/manager/index.php?a=resource/create&class_key=' . urlencode('tickets\Model\TicketsSection')
+        'url' => $root . '/manager/index.php?a=resource/create&class_key=' . urlencode('tickets3\Model\Tickets3Section')
             . '&parent=0&context_key=web',
-        'marker' => 'tickets-page-section-create',
+        'marker' => 'tickets3-page-section-create',
     ),
     'section update' => array(
         'url' => $root . '/manager/index.php?a=resource/update&id=' . $sectionId,
-        'marker' => 'tickets-page-section-update',
+        'marker' => 'tickets3-page-section-update',
     ),
 );
 foreach ($pages as $label => $page) {

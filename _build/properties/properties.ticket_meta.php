@@ -5,13 +5,13 @@ $properties = array();
 $tmp = array(
     'tpl' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.meta',
-        'desc' => 'tickets_prop_meta_tpl',
+        'value' => 'tpl.Tickets3.meta',
+        'desc' => 'tickets3_prop_meta_tpl',
     ),
     'tplFile' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.meta.file',
-        'desc' => 'tickets_prop_meta_tplFile',
+        'value' => 'tpl.Tickets3.meta.file',
+        'desc' => 'tickets3_prop_meta_tplFile',
     ),
     /*
     'getSection' => array(
@@ -40,8 +40,8 @@ $tmp = array(
 foreach ($tmp as $k => $v) {
     $properties[$k] = array_merge(array(
         'name' => $k,
-        'desc' => 'tickets_prop_' . $k,
-        'lexicon' => 'tickets:properties',
+        'desc' => 'tickets3_prop_' . $k,
+        'lexicon' => 'tickets3:properties',
     ), $v);
 }
 

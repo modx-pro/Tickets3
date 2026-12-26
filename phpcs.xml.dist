@@ -2,9 +2,9 @@
 <ruleset name="Tickets3">
     <description>PSR-12 for Tickets3. Minimum PHP version is 8.2.</description>
 
-    <file>core/components/tickets</file>
+    <file>core/components/tickets3</file>
     <file>_build</file>
-    <file>assets/components/tickets</file>
+    <file>assets/components/tickets3</file>
 
     <arg name="extensions" value="php"/>
     <arg name="colors"/>
@@ -20,21 +20,21 @@
 
     <!-- MODX manager controllers are loaded by a global class name. -->
     <rule ref="PSR1.Classes.ClassDeclaration.MissingNamespace">
-        <exclude-pattern>core/components/tickets/controllers/*</exclude-pattern>
-        <exclude-pattern>core/components/tickets/tests/Stubs/*</exclude-pattern>
+        <exclude-pattern>core/components/tickets3/controllers/*</exclude-pattern>
+        <exclude-pattern>core/components/tickets3/tests/Stubs/*</exclude-pattern>
     </rule>
 
     <!-- Stubs keep the historical MODX and xPDO class names. -->
     <rule ref="Squiz.Classes.ValidClassName">
-        <exclude-pattern>core/components/tickets/tests/Stubs/*</exclude-pattern>
+        <exclude-pattern>core/components/tickets3/tests/Stubs/*</exclude-pattern>
         <exclude-pattern>_build/stubs/*</exclude-pattern>
     </rule>
 
     <!-- Test and build stubs declare several classes in one file. -->
     <rule ref="PSR1.Classes.ClassDeclaration.MultipleClasses">
-        <exclude-pattern>core/components/tickets/tests/Stubs/*</exclude-pattern>
-        <exclude-pattern>core/components/tickets/tests/Unit/CommentTrimNullTest.php</exclude-pattern>
-        <exclude-pattern>core/components/tickets/tests/Unit/CommentJevixContractTest.php</exclude-pattern>
+        <exclude-pattern>core/components/tickets3/tests/Stubs/*</exclude-pattern>
+        <exclude-pattern>core/components/tickets3/tests/Unit/CommentTrimNullTest.php</exclude-pattern>
+        <exclude-pattern>core/components/tickets3/tests/Unit/CommentJevixContractTest.php</exclude-pattern>
         <exclude-pattern>_build/stubs/*</exclude-pattern>
     </rule>
 </ruleset>

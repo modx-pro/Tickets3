@@ -13,7 +13,7 @@ if ($transport->xpdo) {
 
         case xPDOTransport::ACTION_UNINSTALL:
             $modx->removeCollection('MODX\Revolution\modSystemSetting', array(
-                'namespace' => 'tickets',
+                'namespace' => 'tickets3',
             ));
             break;
     }

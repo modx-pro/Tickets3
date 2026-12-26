@@ -1,13 +1,13 @@
 <?php
 
 /**
- * Single source of truth for Tickets package table names.
+ * Single source of truth for Tickets3 package table names.
  */
-function ciTicketsTables()
+function ciTickets3Tables()
 {
     return array(
-        'tickets_votes', 'tickets_stars', 'tickets_files', 'tickets_comments',
-        'tickets_threads', 'tickets_views', 'tickets_totals', 'tickets_authors',
-        'tickets_author_actions', 'tickets_mail_queues',
+        'tickets3_votes', 'tickets3_stars', 'tickets3_files', 'tickets3_comments',
+        'tickets3_threads', 'tickets3_views', 'tickets3_totals', 'tickets3_authors',
+        'tickets3_author_actions', 'tickets3_mail_queues',
     );
 }

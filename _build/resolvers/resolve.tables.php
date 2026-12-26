@@ -5,48 +5,48 @@
 /** @var modX $modx */
 if ($transport->xpdo) {
     $modx =& $transport->xpdo;
-    $modelPath = MODX_CORE_PATH . 'components/tickets/model/';
+    $modelPath = MODX_CORE_PATH . 'components/tickets3/model/';
 
     switch ($options[xPDOTransport::PACKAGE_ACTION]) {
         case xPDOTransport::ACTION_INSTALL:
         case xPDOTransport::ACTION_UPGRADE:
-            $modx->addPackage('tickets\\Model', $modelPath, null);
+            $modx->addPackage('tickets3\\Model', $modelPath, null);
             $manager = $modx->getManager();
 
             // Remove old tables (only when the legacy table exists;
             // on a fresh install prepare() of SHOW COLUMNS fails).
             try {
-                $authorTable = $modx->getTableName('tickets\Model\TicketAuthor');
+                $authorTable = $modx->getTableName('tickets3\Model\TicketAuthor');
                 $existsStmt = $modx->query("SHOW TABLES LIKE '{$authorTable}'");
                 if ($existsStmt && $existsStmt->fetch()) {
                     $c = $modx->prepare("SHOW COLUMNS IN {$authorTable}");
                     if ($c && $c->execute()) {
                         while ($tmp = $c->fetch(PDO::FETCH_ASSOC)) {
                             if ($tmp['Field'] == 'votes' || $tmp['Field'] == 'stars') {
-                                $manager->removeObjectContainer('tickets\Model\TicketAuthor');
-                                $manager->removeObjectContainer('tickets\Model\TicketAuthorAction');
+                                $manager->removeObjectContainer('tickets3\Model\TicketAuthor');
+                                $manager->removeObjectContainer('tickets3\Model\TicketAuthorAction');
                                 break;
                             }
                         }
                     }
                 }
             } catch (Throwable $throwable) {
-                $modx->log(\MODX\Revolution\modX::LOG_LEVEL_WARN, '[Tickets] Legacy TicketAuthor check skipped: '
+                $modx->log(\MODX\Revolution\modX::LOG_LEVEL_WARN, '[Tickets3] Legacy TicketAuthor check skipped: '
                     . $throwable->getMessage());
             }
 
             // Create or update new
             $tables = array(
-                'tickets\Model\TicketComment',
-                'tickets\Model\TicketThread',
-                'tickets\Model\TicketView',
-                'tickets\Model\TicketStar',
-                'tickets\Model\TicketQueue',
-                'tickets\Model\TicketFile',
-                'tickets\Model\TicketVote',
-                'tickets\Model\TicketAuthor',
-                'tickets\Model\TicketAuthorAction',
-                'tickets\Model\TicketTotal',
+                'tickets3\Model\TicketComment',
+                'tickets3\Model\TicketThread',
+                'tickets3\Model\TicketView',
+                'tickets3\Model\TicketStar',
+                'tickets3\Model\TicketQueue',
+                'tickets3\Model\TicketFile',
+                'tickets3\Model\TicketVote',
+                'tickets3\Model\TicketAuthor',
+                'tickets3\Model\TicketAuthorAction',
+                'tickets3\Model\TicketTotal',
             );
 
             foreach ($tables as $table) {
@@ -148,23 +148,23 @@ if ($transport->xpdo) {
                 $resourceTable = $modx->getTableName('MODX\Revolution\modResource');
                 $modx->exec(
                     "UPDATE {$resourceTable} SET class_key = 'MODX\Revolution\modDocument'"
-                    . " WHERE class_key IN ('tickets\Model\Ticket', 'tickets\Model\TicketsSection')"
+                    . " WHERE class_key IN ('tickets3\Model\Ticket', 'tickets3\Model\Tickets3Section')"
                 );
 
-                $modx->addPackage('tickets\\Model', $modelPath, null);
+                $modx->addPackage('tickets3\\Model', $modelPath, null);
                 $manager = $modx->getManager();
                 foreach (
                     array(
-                    'tickets\Model\TicketComment',
-                    'tickets\Model\TicketThread',
-                    'tickets\Model\TicketView',
-                    'tickets\Model\TicketStar',
-                    'tickets\Model\TicketQueue',
-                    'tickets\Model\TicketFile',
-                    'tickets\Model\TicketVote',
-                    'tickets\Model\TicketAuthor',
-                    'tickets\Model\TicketAuthorAction',
-                    'tickets\Model\TicketTotal',
+                    'tickets3\Model\TicketComment',
+                    'tickets3\Model\TicketThread',
+                    'tickets3\Model\TicketView',
+                    'tickets3\Model\TicketStar',
+                    'tickets3\Model\TicketQueue',
+                    'tickets3\Model\TicketFile',
+                    'tickets3\Model\TicketVote',
+                    'tickets3\Model\TicketAuthor',
+                    'tickets3\Model\TicketAuthorAction',
+                    'tickets3\Model\TicketTotal',
                     ) as $table
                 ) {
                     $manager->removeObjectContainer($table);
@@ -172,17 +172,17 @@ if ($transport->xpdo) {
 
                 // Menu/chunks may survive when UPDATE_OBJECT was false at install time
                 if (
-                    $menu = $modx->getObject('MODX\Revolution\modMenu', array('text' => 'tickets',
-                    'namespace' => 'tickets'))
+                    $menu = $modx->getObject('MODX\Revolution\modMenu', array('text' => 'tickets3',
+                    'namespace' => 'tickets3'))
                 ) {
                     $menu->remove();
                 }
 
-                if ($category = $modx->getObject('MODX\Revolution\modCategory', array('category' => 'Tickets'))) {
+                if ($category = $modx->getObject('MODX\Revolution\modCategory', array('category' => 'Tickets3'))) {
                     $categoryId = $category->get('id');
                     foreach (
                         $modx->getCollection('MODX\Revolution\modPlugin', array('category' => $categoryId,
-                        'name' => 'Tickets')) as $object
+                        'name' => 'Tickets3')) as $object
                     ) {
                         $object->remove();
                     }
@@ -192,7 +192,7 @@ if ($transport->xpdo) {
                             array('category' => $categoryId)
                         ) as $object
                     ) {
-                        if (strpos($object->get('name'), 'tickets\Model\Ticket') === 0) {
+                        if (strpos($object->get('name'), 'tickets3\Model\Ticket') === 0) {
                             $object->remove();
                         }
                     }
@@ -202,7 +202,7 @@ if ($transport->xpdo) {
                             array('category' => $categoryId)
                         ) as $object
                     ) {
-                        if (strpos($object->get('name'), 'tpl.Tickets.') === 0) {
+                        if (strpos($object->get('name'), 'tpl.Tickets3.') === 0) {
                             $object->remove();
                         }
                     }

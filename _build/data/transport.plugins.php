@@ -3,8 +3,8 @@
 $plugins = array();
 
 $tmp = array(
-    'Tickets' => array(
-        'file' => 'tickets',
+    'Tickets3' => array(
+        'file' => 'tickets3',
         'description' => '',
         'events' => array(
             'OnBeforeDocFormSave',

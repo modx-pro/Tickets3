@@ -36,12 +36,12 @@ $manager = $modx->getManager();
 /** @var \xPDO\Om\xPDOGenerator $generator */
 $generator = $manager->getGenerator();
 
-// The generated model is committed (tickets\Model\* under
-// model/tickets/Model/, hand-merged with the custom entity classes).
+// The generated model is committed (tickets3\Model\* under
+// model/tickets3/Model/, hand-merged with the custom entity classes).
 // Regeneration is explicit: a stale schema stamp fails the build instead
 // of silently packaging old model code.
-$metadataPath = $sources['model'] . 'tickets/Model/metadata.mysql.php';
-$schemaStampPath = $sources['model'] . 'tickets/Model/.schema.sha256';
+$metadataPath = $sources['model'] . 'tickets3/Model/metadata.mysql.php';
+$schemaStampPath = $sources['model'] . 'tickets3/Model/.schema.sha256';
 $schemaHash = is_file($sources['xml']) ? hash_file('sha256', $sources['xml']) : '';
 if (file_exists($metadataPath)) {
     $stamp = is_file($schemaStampPath) ? trim((string)file_get_contents($schemaStampPath)) : '';
@@ -60,7 +60,7 @@ if (file_exists($metadataPath)) {
 
 // Remove legacy generated model artifacts (pre-MODX 3 mysql/ stubs).
 rrmdir($sources['model'] . PKG_NAME_LOWER . '/mysql');
-rrmdir($sources['model'] . 'Tickets');
+rrmdir($sources['model'] . 'Tickets3');
 
 // Generate a new one. No modUser composite append: the MODX 3
 // metadata format differs and TicketAuthor is looked up by its id

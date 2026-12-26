@@ -7,7 +7,7 @@
  *   npm i puppeteer-core   (in a scratch dir, system Chrome used)
  *   BASE=http://127.0.0.1:18923 node browser-qa.js
  *
- * Covers: manager login, Tickets home controller panels/grids via
+ * Covers: manager login, Tickets3 home controller panels/grids via
  * the assets connector, derivative ticket create/update and section
  * update page renders, console/page errors, failed requests.
  */
@@ -76,12 +76,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     process.exit(2);
   }
 
-  // 2) Tickets home controller page (ExtJS panels + grids).
-  await page.goto(BASE + '/manager/index.php?a=home&namespace=tickets', { waitUntil: 'networkidle2', timeout: 60000 });
+  // 2) Tickets3 home controller page (ExtJS panels + grids).
+  await page.goto(BASE + '/manager/index.php?a=home&namespace=tickets3', { waitUntil: 'networkidle2', timeout: 60000 });
   await sleep(8000);
   result.steps.home = await page.evaluate(() => ({
-    hasHomePanel: !!document.querySelector('#tickets-panel-home-div'),
-    bodyHasTickets: document.body.innerText.toLowerCase().includes('ticket'),
+    hasHomePanel: !!document.querySelector('#tickets3-panel-home-div'),
+    bodyHasTickets3: document.body.innerText.toLowerCase().includes('ticket'),
     textSample: document.body.innerText.replace(/\s+/g, ' ').slice(0, 300),
   }));
   await page.screenshot({ path: '/tmp/tkt-browser-qa/home.png' });
@@ -89,8 +89,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // 3) Discover a section id via mgr connector (for derivative pages).
   const BC = String.fromCharCode(92);
   const ACTIONS = {
-    section: ['Tickets', 'Processors', 'Mgr', 'Section', 'GetList'].join(BC),
-    ticket: ['Tickets', 'Processors', 'Mgr', 'Ticket', 'GetList'].join(BC),
+    section: ['Tickets3', 'Processors', 'Mgr', 'Section', 'GetList'].join(BC),
+    ticket: ['Tickets3', 'Processors', 'Mgr', 'Ticket', 'GetList'].join(BC),
   };
   const ids = await page.evaluate(async (acts) => {
     const tokenMatch = document.documentElement.innerHTML.match(/HTTP_MODAUTH=([A-Za-z0-9_.\-]+)/);
@@ -104,15 +104,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       return res.json();
     };
     const sections = await call(acts.section, { query: 'Modx3MgrSection', limit: 5 });
-    const tickets = await call(acts.ticket, { limit: 5 });
-    return { sections, tickets, tokenFound: !!token };
+    const tickets3 = await call(acts.ticket, { limit: 5 });
+    return { sections, tickets3, tokenFound: !!token };
   }, ACTIONS);
   result.steps.ids = {
     tokenFound: ids.tokenFound,
     sectionId: ids.sections?.results?.[0]?.id || null,
-    ticketId: ids.tickets?.results?.[0]?.id || null,
+    ticketId: ids.tickets3?.results?.[0]?.id || null,
     sectionTotal: ids.sections?.total ?? null,
-    ticketTotal: ids.tickets?.total ?? null,
+    ticketTotal: ids.tickets3?.total ?? null,
   };
 
   // 4) Derivative create/update pages.
@@ -127,7 +127,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   };
 
   if (result.steps.ids.sectionId) {
-    await checkPage('ticket create', BASE + '/manager/index.php?a=resource/create&class_key=' + encodeURIComponent('tickets\\Model\\Ticket') + '&parent=' + result.steps.ids.sectionId + '&context_key=web');
+    await checkPage('ticket create', BASE + '/manager/index.php?a=resource/create&class_key=' + encodeURIComponent('tickets3\\Model\\Ticket') + '&parent=' + result.steps.ids.sectionId + '&context_key=web');
   }
   if (result.steps.ids.ticketId) {
     await checkPage('ticket update', BASE + '/manager/index.php?a=resource/update&id=' + result.steps.ids.ticketId);
@@ -141,7 +141,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   const badConnector = connectorResponses.filter((r) => r.status >= 400 || r.body.includes('"success":false'));
   const failures = [];
-  if (!result.steps.home?.hasHomePanel && !result.steps.home?.bodyHasTickets) failures.push('home panel missing');
+  if (!result.steps.home?.hasHomePanel && !result.steps.home?.bodyHasTickets3) failures.push('home panel missing');
   if (pageErrors.length) failures.push('pageerrors: ' + pageErrors.length);
   if (badConnector.length) failures.push('bad connector responses: ' + badConnector.length);
   if (failures.length) {

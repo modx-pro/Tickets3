@@ -1,4 +1,4 @@
-Tickets.utils = {
+Tickets3.utils = {
         timer: function (diff) {
             const totalDays = Math.floor(diff / (60 * 60 * 24));
             const totalHours = Math.floor(diff / (60 * 60));

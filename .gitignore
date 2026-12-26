@@ -1,12 +1,12 @@
 .idea
 .codegraph/
-/core/components/tickets/vendor/
-/core/components/tickets/.phpunit.cache
-/core/components/tickets/coverage/
-/core/components/tickets/tests/tmp/
-core/components/tickets/composer.lock
+/core/components/tickets3/vendor/
+/core/components/tickets3/.phpunit.cache
+/core/components/tickets3/coverage/
+/core/components/tickets3/tests/tmp/
+core/components/tickets3/composer.lock
 .phpunit.result.cache
-core/components/tickets/.phpunit.result.cache
+core/components/tickets3/.phpunit.result.cache
 *.transport.zip
 
 # local-ci stand artifacts

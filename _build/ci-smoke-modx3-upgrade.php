@@ -4,7 +4,7 @@
  * Data-upgrade smoke for the MODX 3 spike (#262 gate condition):
  * seeds legacy (MODX 2) class_key/class values, runs the
  * resolve.upgrade ACTION_UPGRADE migration, and verifies the
- * rows are visible through tickets\Model queries afterwards.
+ * rows are visible through tickets3\Model queries afterwards.
  */
 
 use MODX\Revolution\modX;
@@ -43,14 +43,14 @@ if (!$admin) {
 require_once __DIR__ . '/includes/ci-bootstrap.php';
 ciAuthenticateAdmin($modx, $admin);
 
-$modx->addPackage('tickets\Model', MODX_CORE_PATH . 'components/tickets/model/', null);
+$modx->addPackage('tickets3\Model', MODX_CORE_PATH . 'components/tickets3/model/', null);
 
 $ticketMarker = 'Modx3UpgradeTicket' . bin2hex(random_bytes(3));
 $now = date('Y-m-d H:i:s');
 
 // Seed FQCN objects, then downgrade stored class values to the
 // legacy MODX 2 spellings a 1.x database would contain.
-$section = $modx->newObject('tickets\Model\TicketsSection');
+$section = $modx->newObject('tickets3\Model\Tickets3Section');
 $section->fromArray(array(
     'pagetitle' => 'Modx3UpgradeSection',
     'alias' => 'modx3-upgrade-section-' . bin2hex(random_bytes(4)),
@@ -70,7 +70,7 @@ if (!$section->save()) {
 }
 $sectionId = (int)$section->get('id');
 
-$ticket = $modx->newObject('tickets\Model\Ticket');
+$ticket = $modx->newObject('tickets3\Model\Ticket');
 $ticket->fromArray(array(
     'pagetitle' => $ticketMarker,
     'alias' => 'modx3-upgrade-ticket-' . bin2hex(random_bytes(4)),
@@ -92,7 +92,7 @@ $ticketId = (int)$ticket->get('id');
 $legacyUri = 'modx3-upgrade/%id-legacy-ticket.html';
 $savedUri = 'modx3-upgrade/' . $ticketId . '-legacy-ticket.html';
 
-$control = $modx->newObject('tickets\Model\Ticket');
+$control = $modx->newObject('tickets3\Model\Ticket');
 $control->fromArray(array(
     'pagetitle' => $ticketMarker . 'Control',
     'alias' => 'modx3-upgrade-control-' . bin2hex(random_bytes(4)),
@@ -113,10 +113,10 @@ if (!$control->save()) {
 $controlId = (int)$control->get('id');
 $controlUri = 'modx3-upgrade/' . $controlId . '-control-ticket.html';
 
-$vote = $modx->newObject('tickets\Model\TicketVote');
+$vote = $modx->newObject('tickets3\Model\TicketVote');
 $vote->fromArray(array(
     'id' => $ticketId,
-    'class' => 'tickets\Model\Ticket',
+    'class' => 'tickets3\Model\Ticket',
     'value' => 1,
     'owner' => 1,
     'createdby' => 1,
@@ -135,12 +135,12 @@ $modx->query(
 $modx->query(
     "UPDATE {$prefix}site_content SET uri = " . $modx->quote($controlUri) . " WHERE id = {$controlId}"
 );
-$modx->query("UPDATE {$prefix}site_content SET class_key = 'TicketsSection' WHERE id = {$sectionId}");
-$modx->query("UPDATE {$prefix}tickets_votes SET class = 'Ticket' WHERE id = {$ticketId}");
+$modx->query("UPDATE {$prefix}site_content SET class_key = 'Tickets3Section' WHERE id = {$sectionId}");
+$modx->query("UPDATE {$prefix}tickets3_votes SET class = 'Ticket' WHERE id = {$ticketId}");
 $modx->cacheManager->refresh(array('resource' => array('contexts' => array('web', 'mgr'))));
 
 // Sanity: legacy rows are invisible to FQCN criteria before upgrade.
-$before = $modx->getCount('tickets\Model\Ticket', array('class_key' => 'tickets\Model\Ticket', 'id' => $ticketId));
+$before = $modx->getCount('tickets3\Model\Ticket', array('class_key' => 'tickets3\Model\Ticket', 'id' => $ticketId));
 if ($before !== 0) {
     $fail('pre-upgrade sanity failed: legacy ticket unexpectedly visible (count=' . $before . ')');
 }
@@ -160,7 +160,7 @@ echo "SMOKE3UP resolve.upgrade ACTION_UPGRADE ran\n";
 
 // Post-upgrade visibility through the MODX 3 model.
 $modx->cacheManager->refresh(array('resource' => array('contexts' => array('web', 'mgr'))));
-$migratedTicket = $modx->getObject('tickets\Model\Ticket', array('class_key' => 'tickets\Model\Ticket',
+$migratedTicket = $modx->getObject('tickets3\Model\Ticket', array('class_key' => 'tickets3\Model\Ticket',
     'id' => $ticketId));
 if (!$migratedTicket || $migratedTicket->get('pagetitle') !== $ticketMarker) {
     $fail('legacy ticket not visible after upgrade');
@@ -169,36 +169,36 @@ $migratedUri = (string)$migratedTicket->get('uri');
 if ($migratedUri !== $savedUri || strpos($migratedUri, '%id') !== false) {
     $fail('legacy ticket uri was not rewritten: ' . $migratedUri);
 }
-$migratedControl = $modx->getObject('tickets\Model\Ticket', array(
-    'class_key' => 'tickets\Model\Ticket',
+$migratedControl = $modx->getObject('tickets3\Model\Ticket', array(
+    'class_key' => 'tickets3\Model\Ticket',
     'id' => $controlId,
 ));
 if (!$migratedControl || (string)$migratedControl->get('uri') !== $controlUri) {
     $fail('ticket uri without %id changed during upgrade');
 }
 echo "SMOKE3UP legacy ticket uri has numeric id\n";
-$migratedSection = $modx->getObject('tickets\Model\TicketsSection', array('class_key' => 'tickets\Model\TicketsSection',
+$migratedSection = $modx->getObject('tickets3\Model\Tickets3Section', array('class_key' => 'tickets3\Model\Tickets3Section',
     'id' => $sectionId));
 if (!$migratedSection) {
     $fail('legacy section not visible after upgrade');
 }
-$voteCount = $modx->getCount('tickets\Model\TicketVote', array('id' => $ticketId, 'class' => 'tickets\Model\Ticket'));
+$voteCount = $modx->getCount('tickets3\Model\TicketVote', array('id' => $ticketId, 'class' => 'tickets3\Model\Ticket'));
 if ($voteCount !== 1) {
     $fail('legacy vote class not migrated (count=' . $voteCount . ')');
 }
 echo "SMOKE3UP legacy rows migrated and visible\n";
 
 // Cleanup fixtures.
-if ($obj = $modx->getObject('tickets\Model\TicketVote', array('id' => $ticketId))) {
+if ($obj = $modx->getObject('tickets3\Model\TicketVote', array('id' => $ticketId))) {
     $obj->remove();
 }
-if ($obj = $modx->getObject('tickets\Model\Ticket', $ticketId)) {
+if ($obj = $modx->getObject('tickets3\Model\Ticket', $ticketId)) {
     $obj->remove();
 }
-if ($obj = $modx->getObject('tickets\Model\Ticket', $controlId)) {
+if ($obj = $modx->getObject('tickets3\Model\Ticket', $controlId)) {
     $obj->remove();
 }
-if ($obj = $modx->getObject('tickets\Model\TicketsSection', $sectionId)) {
+if ($obj = $modx->getObject('tickets3\Model\Tickets3Section', $sectionId)) {
     $obj->remove();
 }
 $modx->cacheManager->refresh();

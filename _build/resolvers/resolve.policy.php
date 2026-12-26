@@ -13,7 +13,7 @@ if ($transport->xpdo) {
                 if (
                     $template = $modx->getObject(
                         'MODX\Revolution\modAccessPolicyTemplate',
-                        array('name' => 'TicketsUserPolicyTemplate')
+                        array('name' => 'Tickets3UserPolicyTemplate')
                     )
                 ) {
                     $policy->set('template', $template->get('id'));
@@ -21,11 +21,11 @@ if ($transport->xpdo) {
                 } else {
                     $modx->log(
                         \MODX\Revolution\modX::LOG_LEVEL_ERROR,
-                        '[Tickets] Could not find TicketsUserPolicyTemplate Access Policy Template!'
+                        '[Tickets3] Could not find Tickets3UserPolicyTemplate Access Policy Template!'
                     );
                 }
             } else {
-                $modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not find TicketUserPolicy Access '
+                $modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets3] Could not find TicketUserPolicy Access '
                     . 'Policy!');
             }
 
@@ -33,7 +33,7 @@ if ($transport->xpdo) {
                 if (
                     $template = $modx->getObject(
                         'MODX\Revolution\modAccessPolicyTemplate',
-                        array('name' => 'TicketsUserPolicyTemplate')
+                        array('name' => 'Tickets3UserPolicyTemplate')
                     )
                 ) {
                     $policy->set('template', $template->get('id'));
@@ -41,11 +41,11 @@ if ($transport->xpdo) {
                 } else {
                     $modx->log(
                         \MODX\Revolution\modX::LOG_LEVEL_ERROR,
-                        '[Tickets] Could not find TicketsUserPolicyTemplate Access Policy Template!'
+                        '[Tickets3] Could not find Tickets3UserPolicyTemplate Access Policy Template!'
                     );
                 }
             } else {
-                $modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets] Could not find TicketVipPolicy Access '
+                $modx->log(\MODX\Revolution\modX::LOG_LEVEL_ERROR, '[Tickets3] Could not find TicketVipPolicy Access '
                     . 'Policy!');
             }
 
@@ -53,7 +53,7 @@ if ($transport->xpdo) {
                 if (
                     $template = $modx->getObject(
                         'MODX\Revolution\modAccessPolicyTemplate',
-                        array('name' => 'TicketsSectionPolicyTemplate')
+                        array('name' => 'Tickets3SectionPolicyTemplate')
                     )
                 ) {
                     $policy->set('template', $template->get('id'));
@@ -61,13 +61,13 @@ if ($transport->xpdo) {
                 } else {
                     $modx->log(
                         \MODX\Revolution\modX::LOG_LEVEL_ERROR,
-                        '[Tickets] Could not find TicketsSectionPolicyTemplate Access Policy Template!'
+                        '[Tickets3] Could not find Tickets3SectionPolicyTemplate Access Policy Template!'
                     );
                 }
             } else {
                 $modx->log(
                     \MODX\Revolution\modX::LOG_LEVEL_ERROR,
-                    '[Tickets] Could not find TicketSectionPolicy Access Policy!'
+                    '[Tickets3] Could not find TicketSectionPolicy Access Policy!'
                 );
             }
 
@@ -89,7 +89,7 @@ if ($transport->xpdo) {
                     if (!is_array($decoded)) {
                         $modx->log(
                             \MODX\Revolution\modX::LOG_LEVEL_ERROR,
-                            '[Tickets] Could not read ' . $policyName . ' data; ticket_file_sort was not added.'
+                            '[Tickets3] Could not read ' . $policyName . ' data; ticket_file_sort was not added.'
                         );
                         continue;
                     }
@@ -99,7 +99,7 @@ if ($transport->xpdo) {
                 } else {
                     $modx->log(
                         \MODX\Revolution\modX::LOG_LEVEL_ERROR,
-                        '[Tickets] Could not read ' . $policyName . ' data; ticket_file_sort was not added.'
+                        '[Tickets3] Could not read ' . $policyName . ' data; ticket_file_sort was not added.'
                     );
                     continue;
                 }
@@ -111,7 +111,7 @@ if ($transport->xpdo) {
                 if (!$existingPolicy->save()) {
                     $modx->log(
                         \MODX\Revolution\modX::LOG_LEVEL_ERROR,
-                        '[Tickets] Could not add ticket_file_sort to ' . $policyName . '!'
+                        '[Tickets3] Could not add ticket_file_sort to ' . $policyName . '!'
                     );
                 }
             }

@@ -5,7 +5,7 @@ $properties = array();
 $tmp = array(
     'tpl' => array(
         'type' => 'textfield',
-        'value' => 'tpl.Tickets.sections.row',
+        'value' => 'tpl.Tickets3.sections.row',
     ),
     'limit' => array(
         'type' => 'numberfield',
@@ -88,8 +88,8 @@ $tmp = array(
 foreach ($tmp as $k => $v) {
     $properties[$k] = array_merge(array(
         'name' => $k,
-        'desc' => 'tickets_prop_' . $k,
-        'lexicon' => 'tickets:properties',
+        'desc' => 'tickets3_prop_' . $k,
+        'lexicon' => 'tickets3:properties',
     ), $v);
 }
 

@@ -27,7 +27,7 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
       - name: Lint sources
-        run: find core/components/tickets -name '*.php' -not -path '*/vendor/*' -not -path '*/tests/tmp/*' -exec php -l {} +
+        run: find core/components/tickets3 -name '*.php' -not -path '*/vendor/*' -not -path '*/tests/tmp/*' -exec php -l {} +
 
   phpstan:
     name: PHPStan
@@ -40,10 +40,10 @@ jobs:
           coverage: none
           tools: composer
       - name: Install
-        working-directory: core/components/tickets
+        working-directory: core/components/tickets3
         run: composer install --no-interaction --prefer-dist
       - name: PHPStan
-        working-directory: core/components/tickets
+        working-directory: core/components/tickets3
         run: composer phpstan
 
   unit:
@@ -61,10 +61,10 @@ jobs:
           coverage: none
           tools: composer
       - name: Install
-        working-directory: core/components/tickets
+        working-directory: core/components/tickets3
         run: composer install --no-interaction --prefer-dist
       - name: Unit tests
-        working-directory: core/components/tickets
+        working-directory: core/components/tickets3
         run: composer test
 
   coverage:
@@ -78,22 +78,22 @@ jobs:
           coverage: pcov
           tools: composer
       - name: Install
-        working-directory: core/components/tickets
+        working-directory: core/components/tickets3
         run: composer install --no-interaction --prefer-dist
       - name: Unit coverage
-        working-directory: core/components/tickets
+        working-directory: core/components/tickets3
         run: composer test:coverage
       - name: Upload HTML report
         uses: actions/upload-artifact@v4
         with:
           name: coverage-html
-          path: core/components/tickets/coverage/html
+          path: core/components/tickets3/coverage/html
       - name: Upload to Codecov
         if: env.CODECOV_TOKEN != ''
         uses: codecov/codecov-action@v5
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
         with:
-          files: core/components/tickets/coverage/clover.xml
+          files: core/components/tickets3/coverage/clover.xml
           fail_ci_if_error: true
           token: ${{ secrets.CODECOV_TOKEN }}

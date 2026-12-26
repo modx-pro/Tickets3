@@ -27,14 +27,14 @@ if ($transport->xpdo) {
 
             // Data upgrade from 1.x (MODX 2 class names) to 2.0
             // (MODX 3 FQCNs): migrate stored class_key/class values
-            // so legacy tickets/sections and vote/star/file rows
-            // stay visible to tickets\\Model\\* queries. Table
+            // so legacy tickets3/sections and vote/star/file rows
+            // stay visible to tickets3\\Model\\* queries. Table
             // names are unchanged between the lines.
             $prefix = $modx->getOption('table_prefix', null, 'modx_');
             $contentTable = $modx->getTableName('MODX\\Revolution\\modResource');
             $classKeyMap = array(
-                'Ticket' => 'tickets\\Model\\Ticket',
-                'TicketsSection' => 'tickets\\Model\\TicketsSection',
+                'Ticket' => 'tickets3\\Model\\Ticket',
+                'Tickets3Section' => 'tickets3\\Model\\Tickets3Section',
             );
             foreach ($classKeyMap as $legacy => $fqcn) {
                 $modx->query(
@@ -44,10 +44,10 @@ if ($transport->xpdo) {
                 $modx->log(modX::LOG_LEVEL_INFO, 'Migrated class_key ' . $legacy . ' to ' . $fqcn);
             }
             $classMap = array(
-                'Ticket' => 'tickets\\Model\\Ticket',
-                'TicketComment' => 'tickets\\Model\\TicketComment',
+                'Ticket' => 'tickets3\\Model\\Ticket',
+                'TicketComment' => 'tickets3\\Model\\TicketComment',
             );
-            foreach (array('tickets_votes', 'tickets_stars', 'tickets_files') as $tableSuffix) {
+            foreach (array('tickets3_votes', 'tickets3_stars', 'tickets3_files') as $tableSuffix) {
                 foreach ($classMap as $legacy => $fqcn) {
                     $modx->query(
                         "UPDATE {$prefix}{$tableSuffix} SET class = " . $modx->quote($fqcn)
@@ -57,15 +57,15 @@ if ($transport->xpdo) {
                 $modx->log(modX::LOG_LEVEL_INFO, 'Migrated class values in ' . $tableSuffix);
             }
 
-            // Legacy Tickets 1.x stored the section URI template
-            // with a literal %id. New tickets replace it in
+            // Legacy Tickets3 1.x stored the section URI template
+            // with a literal %id. New tickets3 replace it in
             // Ticket::save() after insert. Existing rows keep the
             // stored URI, so substitute the resource id here.
             // Do not call setUri(): that rebuilds date tokens and
             // the section path from the current template.
             $ticketClasses = array(
                 $modx->quote('Ticket'),
-                $modx->quote('tickets\\Model\\Ticket'),
+                $modx->quote('tickets3\\Model\\Ticket'),
             );
             $uriStmt = $modx->query(
                 "SELECT id, uri FROM {$contentTable}"

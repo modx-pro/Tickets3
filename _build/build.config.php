@@ -1,9 +1,9 @@
 <?php
 
-const PKG_NAME = 'Tickets';
-const PKG_NAME_LOWER = 'tickets';
+const PKG_NAME = 'Tickets3';
+const PKG_NAME_LOWER = 'tickets3';
 
-const PKG_VERSION = '2.0.0';
+const PKG_VERSION = '1.0.0';
 const PKG_RELEASE = 'pl';
 const PKG_AUTO_INSTALL = true;
 

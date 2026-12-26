@@ -1,0 +1,54 @@
+<?php
+
+namespace Tickets3\Processors\Web\File;
+
+use tickets3\Model\Gallery3xSync;
+
+class Desc extends \MODX\Revolution\Processors\ModelProcessor
+{
+    public $objectType = 'TicketFile';
+    public $classKey = 'tickets3\Model\TicketFile';
+    public $permission = 'ticket_file_upload';
+
+
+    /**
+     * @return bool|null|string
+     */
+    public function initialize()
+    {
+        if (!$this->modx->hasPermission($this->permission)) {
+            return $this->modx->lexicon('access_denied');
+        }
+
+        return true;
+    }
+
+
+    /**
+     * @return array|string
+     */
+    public function process()
+    {
+        $id = (int)$this->getProperty('id');
+        $description = trim(strip_tags((string)$this->getProperty('description', '')));
+        $charset = $this->modx->getOption('modx_charset', null, 'UTF-8', true);
+        if (mb_strlen($description, $charset) > 500) {
+            $description = mb_substr($description, 0, 500, $charset);
+        }
+        /** @var \tickets3\Model\TicketFile|null $file */
+        $file = $this->modx->getObject($this->classKey, $id);
+        if (!$file) {
+            return $this->failure($this->modx->lexicon('ticket_err_file_ns'));
+        }
+        $Tickets3 = $this->modx->getService('tickets3');
+        if (!($Tickets3 instanceof \Tickets3\Tickets3) || !$Tickets3->canManageFile($file)) {
+            return $this->failure($this->modx->lexicon('ticket_err_file_owner'));
+        }
+
+        $file->set('description', $description);
+        $file->save();
+        Gallery3xSync::syncFile($this->modx, $file);
+
+        return $this->success('', array('description' => $description));
+    }
+}

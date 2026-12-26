@@ -1,4 +1,4 @@
-Tickets.Star = {
+Tickets3.Star = {
 
     comment: {
         /**
@@ -11,14 +11,14 @@ Tickets.Star = {
             if (id === undefined) {
                 id = holder;
             }
-            Tickets.post({action: 'comment/star', id: id}, function (response) {
+            Tickets3.post({action: 'comment/star', id: id}, function (response) {
                 if (response.success) {
                     const stared = link.dataset.state !== 'stared';
                     link.dataset.state = stared ? 'stared' : 'unstared';
                     link.classList.toggle('star__button--stared', stared);
                     link.classList.toggle('star__button--unstared', !stared);
                 } else {
-                    Tickets.Message.error(response.message);
+                    Tickets3.Message.error(response.message);
                 }
             });
 
@@ -38,7 +38,7 @@ Tickets.Star = {
                 holder = link.closest ? link.closest('[data-star-target]') : null;
             }
             const count = holder ? holder.querySelector('[data-star-count]') : null;
-            Tickets.post({action: 'ticket/star', id: id}, function (response) {
+            Tickets3.post({action: 'ticket/star', id: id}, function (response) {
                 if (response.success) {
                     const stared = link.dataset.state !== 'stared';
                     link.dataset.state = stared ? 'stared' : 'unstared';
@@ -48,7 +48,7 @@ Tickets.Star = {
                         count.textContent = response.data.stars;
                     }
                 } else {
-                    Tickets.Message.error(response.message);
+                    Tickets3.Message.error(response.message);
                 }
             });
 

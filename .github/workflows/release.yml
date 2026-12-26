@@ -120,9 +120,9 @@ jobs:
       - name: Collect transport package
         run: |
           mkdir -p _packages
-          find modx/core/packages -name 'tickets-*.transport.zip' -exec cp -t _packages {} +
+          find modx/core/packages -name 'tickets3-*.transport.zip' -exec cp -t _packages {} +
           ls -la _packages/
-          test -n "$(ls _packages/tickets-*.transport.zip 2>/dev/null)"
+          test -n "$(ls _packages/tickets3-*.transport.zip 2>/dev/null)"
 
       - name: Prepare release notes
         env:
@@ -135,7 +135,7 @@ jobs:
             $0 ~ "^## \\[" ver "(-pl)?\\]" {print; show=1; next}
             show && /^## \[/ {exit}
             show {print}
-          ' core/components/tickets/docs/changelog.txt > release-notes.md
+          ' core/components/tickets3/docs/changelog.txt > release-notes.md
           if ! grep -q . release-notes.md; then
             echo "WARN: no changelog section for ${VERSION}; using compare link fallback" >&2
             echo "**Full Changelog**: https://github.com/${REPOSITORY}/compare/${TAG_NAME}" > release-notes.md

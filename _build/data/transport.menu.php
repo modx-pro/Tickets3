@@ -3,7 +3,7 @@
 $menus = array();
 
 $tmp = array(
-    'tickets' => array(
+    'tickets3' => array(
         'description' => 'ticket_menu_desc',
         'action' => 'home',
         'icon' => '<i class="icon icon-large icon-comments"></i>',
