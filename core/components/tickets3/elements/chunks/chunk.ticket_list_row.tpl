@@ -1,6 +1,6 @@
 <div class="ticket-item">
     <h3 class="ticket-item__title"><a href="[[~{$id}]]">{$pagetitle}</a></h3>
-    <div class="ticket-item__content">
+    <div class="ticket-item__content" data-ticket-content>
         {$introtext}<br/>
         <a href="[[~{$id}]]#cut" class="btn btn-default ticket-item__read-more">[[%ticket_read_more]]</a>
     </div>

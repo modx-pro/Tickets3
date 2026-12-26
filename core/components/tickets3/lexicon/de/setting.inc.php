@@ -39,6 +39,8 @@ $_lang['setting_tickets3.enable_editor'] = 'Integrierter Editor (Tickets3Editor)
 $_lang['setting_tickets3.enable_editor_desc'] =
     'Diese Einstellung aktiviert den integrierten Vanilla-Editor im Frontend zur komfortablen Bearbeitung von Tickets3 '
         . 'und Kommentaren.';
+$_lang['setting_tickets3.mentions'] = '@Erwaehnungen';
+$_lang['setting_tickets3.mentions_desc'] = 'Aktiviert Benutzervorschlaege bei Eingabe von @ und Verlinkung von @username in Kommentaren und Tickets.';
 $_lang['setting_tickets3.editor_config.ticket'] = 'Einstellungen des Ticket-Editors';
 $_lang['setting_tickets3.editor_config.ticket_desc'] = 'JSON-kodiertes Array der Einstellungen für den integrierten '
     . 'Editor (markupSet-Teilmenge: openWith/closeWith, multiline, blockWith, replaceWith mit '

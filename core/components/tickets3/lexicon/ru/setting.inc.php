@@ -48,6 +48,8 @@ $_lang['setting_tickets3.enable_editor'] = 'Встроенный редакто�
 $_lang['setting_tickets3.enable_editor_desc'] = 'Эта настройка включает встроенный '
     . 'vanilla-редактор на фронтенде для удобной работы с тикетами и '
     . 'комментариями.';
+$_lang['setting_tickets3.mentions'] = 'Упоминания @username';
+$_lang['setting_tickets3.mentions_desc'] = 'Включает подсказки пользователей при вводе @ и линкификацию @username в комментариях и тикетах.';
 $_lang['setting_tickets3.editor_config.ticket'] = 'Настройки редактора тикетов';
 $_lang['setting_tickets3.editor_config.ticket_desc'] = 'Массив в JSON для встроенного '
     . 'редактора (подмножество markupSet: openWith/closeWith, multiline, blockWith, replaceWith '
