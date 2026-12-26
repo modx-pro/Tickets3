@@ -29,7 +29,8 @@ class Search extends Processor
             $query = mb_substr($query, 0, 50);
         }
 
-        // Escape LIKE wildcards to prevent enumeration.
+        // Strip backslashes (LIKE escape char) and escape wildcards.
+        $query = str_replace('\\', '', $query);
         $query = str_replace(array('%', '_'), array('\\%', '\\_'), $query);
 
         $limit = (int)$this->getProperty('limit', 10);
