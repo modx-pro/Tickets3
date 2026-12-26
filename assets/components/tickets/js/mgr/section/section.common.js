@@ -5,6 +5,7 @@ Tickets.panel.SectionSettings = function (config) {
         autoHeight: true,
         anchor: '100%',
         border: false,
+        cls: 'main-wrapper',
         layout: 'form',
         defaults: {
             layout: 'form',
@@ -23,7 +24,7 @@ Tickets.panel.SectionSettings = function (config) {
 // deferred resource tab, so the settings are a flat form with
 // fieldsets. The duplicate `ta` content field is dropped: the
 // main resource tab already carries the core content editor.
-Ext.extend(Tickets.panel.SectionSettings, Ext.Panel, {
+Ext.extend(Tickets.panel.SectionSettings, MODx.Panel, {
 
     getSections: function (config) {
         config.listeners = {
@@ -192,15 +193,15 @@ Ext.extend(Tickets.panel.SectionSettings, Ext.Panel, {
             items: [{
                 columnWidth: .33,
                 layout: 'form',
-                items: [this._getRatingField('ticket', config)]
+                items: this._getRatingField('ticket', config)
             }, {
                 columnWidth: .34,
                 layout: 'form',
-                items: [this._getRatingField('comment', config)]
+                items: this._getRatingField('comment', config)
             }, {
                 columnWidth: .33,
                 layout: 'form',
-                items: [this._getRatingField('view', config)]
+                items: this._getRatingField('view', config)
             }]
 
         }, {
@@ -211,16 +212,16 @@ Ext.extend(Tickets.panel.SectionSettings, Ext.Panel, {
                 columnWidth: .5,
                 layout: 'form',
                 items: [
-                    this._getRatingField('vote_ticket', config),
-                    this._getRatingField('star_ticket', config)
+                    ...this._getRatingField('vote_ticket', config),
+                    ...this._getRatingField('star_ticket', config)
 
                 ]
             }, {
                 columnWidth: .5,
                 layout: 'form',
                 items: [
-                    this._getRatingField('vote_comment', config),
-                    this._getRatingField('star_comment', config)
+                    ...this._getRatingField('vote_comment', config),
+                    ...this._getRatingField('star_comment', config)
                 ]
             }]
 
@@ -232,16 +233,16 @@ Ext.extend(Tickets.panel.SectionSettings, Ext.Panel, {
                 columnWidth: .5,
                 layout: 'form',
                 items: [
-                    this._getRatingField('min_ticket_create', config),
-                    this._getRatingField('days_ticket_vote', config)
+                    ...this._getRatingField('min_ticket_create', config),
+                    ...this._getRatingField('days_ticket_vote', config)
 
                 ]
             }, {
                 columnWidth: .5,
                 layout: 'form',
                 items: [
-                    this._getRatingField('min_comment_create', config),
-                    this._getRatingField('days_comment_vote', config)
+                    ...this._getRatingField('min_comment_create', config),
+                    ...this._getRatingField('days_comment_vote', config)
                 ]
             }]
         }];

@@ -149,6 +149,14 @@ a.x-menu-item .x-menu-item-text .icon {
 #modx-resource-settings.tickets .x-form-label-top .x-form-item:first-of-type label.x-form-item-label {
 	padding: 15px 0 4px !important;
 }
+
+/* Section settings sit in the same padded white panel as the
+   comments, subscriptions and resource-group tabs. The first
+   fieldset already has the wrapper inset, so drop its extra
+   top margin. */
+#modx-page-settings .main-wrapper .tickets-section-settings > .x-fieldset:first-child {
+	margin-top: 0;
+}
 .tickets-window .x-form-display-field {padding: 7px 0;}
 .tickets-window.tickets .right-column {margin-right: 4px;}
 .tickets-window.tickets .reply_to {opacity: .9}

@@ -49,6 +49,7 @@ Ext.extend(Tickets.panel.CreateTicketsSection, MODx.panel.Resource, {
                     else if (tab.id == 'modx-page-settings') {
                         tab.title = _('tickets_section_settings');
                         tab.items = this.getSectionSettings(config);
+                        tab.cls = 'modx-resource-tab';
                         tab.bodyCssClass = 'tab-panel-wrapper';
                         tab.labelAlign = 'top';
                     }
