@@ -145,6 +145,8 @@ Ext.extend(Tickets3.panel.Ticket, MODx.panel.Resource, {
                 xtype: 'fieldset',
                 title: _('ticket_publishing_information'),
                 id: 'tickets3-box-publishing-information',
+                border: false,
+                bodyStyle: 'background:transparent;padding:0;',
                 defaults: {
                     msgTarget: 'under'
                 },
