@@ -4,7 +4,7 @@ const PKG_NAME = 'Tickets3';
 const PKG_NAME_LOWER = 'tickets3';
 
 const PKG_VERSION = '1.0.0';
-const PKG_RELEASE = 'pl';
+const PKG_RELEASE = 'beta';
 const PKG_AUTO_INSTALL = true;
 
 /* define paths */
