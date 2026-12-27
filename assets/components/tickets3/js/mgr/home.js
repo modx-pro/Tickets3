@@ -47,7 +47,6 @@ Tickets3.panel.Home = function (config) {
                     bodyCssClass: 'panel-desc',
                 }, {
                     xtype: 'tickets3-panel-comments',
-                    preventRender: true,
                 }]
             }, {
                 title: _('threads'),
