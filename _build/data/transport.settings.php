@@ -77,7 +77,11 @@ openBlockWith:"<ol>\n", closeBlockWith:"\n</ol>"},
             {name:"Quote", className: "btn-quote", openWith:"<blockquote>", closeWith:"</blockquote>"},
             {name:"Code", className: "btn-code", openWith:"<code>", closeWith:"</code>"},
             {name:"Link", className: "btn-link", openWith:"<a href=\"[![Link:!:http://]!]\">", closeWith:"</a>" },
-            {name:"Picture", className: "btn-picture", replaceWith:"<img src=\"[![Source:!:http://]!]\" />" }
+            {name:"Picture", className: "btn-picture", replaceWith:"<img src=\"[![Source:!:http://]!]\" />" },
+            {name:"Colors", className: "btn-colors", dropMenu: [
+                {name:"Red", openWith:"<span style=\"color:red\">", closeWith:"</span>"},
+                {name:"Blue", openWith:"<span style=\"color:blue\">", closeWith:"</span>"}
+            ] }
         ]}',
         'area' => 'tickets3.comment',
     ),
