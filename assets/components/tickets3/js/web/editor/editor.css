@@ -99,20 +99,23 @@
     only screen and (-moz-min-device-pixel-ratio: 1.5),
     only screen and (-o-min-device-pixel-ratio: 3/2),
     only screen and (min-device-pixel-ratio: 1.5) {
-    .editor__toolbar button { background-image: url(editor2x.png); }
+    .editor__toolbar button {
+        background-image: url(editor2x.png);
+        background-size: 220px 20px;
+    }
 }
 
-.editor .btn-bold button { background-position: 0 0; }
-.editor .btn-italic button { background-position: -20px 0; }
-.editor .btn-underline button { background-position: -40px 0; }
-.editor .btn-stroke button { background-position: -60px 0; }
-.editor .btn-bulleted button { background-position: -80px 0; }
-.editor .btn-numeric button { background-position: -100px 0; }
-.editor .btn-code button { background-position: -120px 0; }
-.editor .btn-link button { background-position: -140px 0; }
-.editor .btn-picture button { background-position: -160px 0; }
-.editor .btn-cut button { background-position: -180px 0; }
-.editor .btn-quote button { background-position: -200px 0; }
+.editor .btn-bold button { background-position: 5px 5px; }
+.editor .btn-italic button { background-position: -15px 5px; }
+.editor .btn-underline button { background-position: -35px 5px; }
+.editor .btn-stroke button { background-position: -55px 5px; }
+.editor .btn-bulleted button { background-position: -75px 5px; }
+.editor .btn-numeric button { background-position: -95px 5px; }
+.editor .btn-code button { background-position: -115px 5px; }
+.editor .btn-link button { background-position: -135px 5px; }
+.editor .btn-picture button { background-position: -155px 5px; }
+.editor .btn-cut button { background-position: -175px 5px; }
+.editor .btn-quote button { background-position: -195px 5px; }
 
 .editor__separator {
     display: inline-flex;
