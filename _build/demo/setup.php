@@ -141,12 +141,6 @@ if (!$ticket) {
 foreach (array(
     'tickets3.demo_ticket_id' => (string)$ticket->get('id'),
     'tickets3.mentions' => '1',
-    'tickets3.fields' => json_encode(array(
-        array('name' => 'rating', 'label' => 'Оценка', 'type' => 'number', 'required' => true, 'min' => 1, 'max' => 5),
-        array('name' => 'title', 'label' => 'Заголовок отзыва', 'type' => 'text', 'required' => true),
-        array('name' => 'pros', 'label' => 'Достоинства', 'type' => 'textarea', 'required' => false),
-        array('name' => 'recommend', 'label' => 'Рекомендую', 'type' => 'checkbox', 'required' => false),
-    ), JSON_UNESCAPED_UNICODE),
 ) as $key => $value) {
     $setting = $modx->getObject(modSystemSetting::class, array('key' => $key));
     if (!$setting) {
