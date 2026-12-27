@@ -390,7 +390,7 @@
             '<button type="button" class="editor__prompt-browse" data-prompt-browse style="display:none">' + (labels.file_select || 'Upload file') + '</button> ' +
             '<input type="file" data-prompt-file accept="image/*" style="display:none"> ' +
             '<button type="button" class="editor__prompt-ok" data-action="prompt-ok">' + (labels.ok || 'OK') + '</button> ' +
-            '<button type="button" class="editor__prompt-cancel" data-action="prompt-cancel">' + (labels.cancel || 'Отмена') + '</button>';
+            '<button type="button" class="editor__prompt-cancel" data-action="prompt-cancel">' + (labels.cancel || 'Cancel') + '</button>';
         wrapper.appendChild(popover);
 
         const editor = {

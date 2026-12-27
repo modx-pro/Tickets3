@@ -473,6 +473,35 @@ button.star__button {
 /* ------------------------------------------------------------------
    Uploads & files
    ------------------------------------------------------------------ */
+.upload__container {
+    margin-top: 12px;
+    padding: 14px;
+    border: 2px dashed var(--t3-border-strong);
+    border-radius: var(--t3-radius);
+    background: var(--t3-bg-subtle);
+    transition: border-color .15s ease, background-color .15s ease;
+}
+.upload__container--dragover {
+    border-color: var(--t3-accent);
+    background: var(--t3-accent-soft);
+}
+.upload__label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.upload__select {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.upload__hint {
+    color: var(--t3-muted);
+    font-size: 13px;
+}
 .upload__container { margin-top: 12px; }
 .upload__select { font-weight: 600; }
 .upload__progress,
