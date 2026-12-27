@@ -333,6 +333,23 @@
     font: inherit;
     cursor: default;
 }
+
+/* Additional comment fields (reviews etc.) */
+.comment__properties {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--t3-border);
+    border-radius: var(--t3-radius-sm);
+    background: var(--t3-bg-subtle);
+    font-size: 13px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+}
+.comment__property { color: var(--t3-text); }
+.comment__property--title { font-weight: 700; }
+.comment__property--rating { color: var(--t3-warning); font-weight: 600; }
+.comment__property--recommend { color: var(--t3-success); font-weight: 600; }
 .tickets-mentions-dropdown {
     padding: 4px;
     border: 1px solid var(--t3-border);

@@ -22,6 +22,14 @@
         <div class="comment__text">
             {$text}
         </div>
+        {if !empty($properties)}
+            <div class="comment__properties">
+                {if !empty($properties.title)}<div class="comment__property comment__property--title"><strong>{$properties.title|escape}</strong></div>{/if}
+                {if !empty($properties.rating)}<div class="comment__property comment__property--rating">Оценка: {$properties.rating}</div>{/if}
+                {if !empty($properties.pros)}<div class="comment__property comment__property--pros">Достоинства: {$properties.pros|escape}</div>{/if}
+                {if !empty($properties.recommend)}<div class="comment__property comment__property--recommend">Рекомендую</div>{/if}
+            </div>
+        {/if}
     </div>
     <div class="comment__actions" data-comment-actions>
         <button type="button" class="comment__reply" data-action="reply">[[%ticket_comment_reply]]</button>
