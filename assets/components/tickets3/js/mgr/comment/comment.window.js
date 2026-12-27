@@ -58,9 +58,10 @@ Ext.extend(Tickets3.window.CreateComment, MODx.Window, {
             name: 'text',
             id: 'tickets3-comment-text',
             cls: 'richtext',
+            height: 120,
             anchor: is_reply
                 ? '99% -140'
-                : '99% -0',
+                : '99%',
         }, {
             xtype: is_reply
                 ? 'textarea'
