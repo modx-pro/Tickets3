@@ -188,7 +188,7 @@ class Tickets3
                             . $this->modx->getOption('tickets3.editor_config.comment') . '};</script>',
                     true
                 );
-                $this->modx->regClientScript($this->config['jsUrl'] . 'web/editor/tickets3-editor.js');
+                $this->modx->regClientScript($this->config['jsUrl'] . 'web/editor/tickets-editor.js');
                 $this->modx->regClientCSS($this->config['jsUrl'] . 'web/editor/editor.css');
             }
             $this->initialized[$ctx] = true;

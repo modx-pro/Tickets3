@@ -1880,6 +1880,40 @@ Tickets3.tpanel = {
             .catch(function () { cb([]); });
     }
 
+    /**
+     * Returns viewport coordinates of the caret inside a textarea using a
+     * mirrored div, so the dropdown appears right under the typed @query
+     * instead of at the bottom of a tall editor.
+     */
+    function caretCoords(textarea, position) {
+        const style = window.getComputedStyle(textarea);
+        const mirror = document.createElement('div');
+        const props = [
+            'boxSizing', 'width', 'fontFamily', 'fontSize', 'fontWeight',
+            'fontStyle', 'letterSpacing', 'lineHeight', 'textTransform',
+            'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+            'borderTopWidth', 'borderRightWidth', 'borderBottomWidth',
+            'borderLeftWidth', 'whiteSpace', 'wordWrap', 'overflowWrap', 'tabSize'
+        ];
+        props.forEach(function (p) { mirror.style[p] = style[p]; });
+        mirror.style.position = 'absolute';
+        mirror.style.visibility = 'hidden';
+        mirror.style.top = '0';
+        mirror.style.left = '-9999px';
+        mirror.style.height = 'auto';
+        mirror.style.whiteSpace = 'pre-wrap';
+        mirror.style.wordWrap = 'break-word';
+        mirror.textContent = textarea.value.slice(0, position);
+        const marker = document.createElement('span');
+        marker.textContent = '.';
+        mirror.appendChild(marker);
+        document.body.appendChild(mirror);
+        const x = marker.offsetLeft - textarea.scrollLeft;
+        const y = marker.offsetTop + marker.offsetHeight - textarea.scrollTop;
+        mirror.remove();
+        return { x: x, y: y };
+    }
+
     function initAutocomplete(textarea) {
         if (!mentionsEnabled() || !textarea) return;
         if (textarea.dataset && textarea.dataset.mentionsInit === '1') return;
@@ -1888,15 +1922,44 @@ Tickets3.tpanel = {
         let currentQuery = '';
         let debounceTimer = null;
         let requestId = 0;
+        let lastCaretPos = 0;
+
+        function closeDropdown() {
+            if (dropdown) { dropdown.remove(); dropdown = null; }
+        }
+
+        function positionDropdown() {
+            if (!dropdown) return;
+            const rect = textarea.getBoundingClientRect();
+            const caret = caretCoords(textarea, lastCaretPos);
+            const left = Math.min(rect.left + caret.x, window.innerWidth - dropdown.offsetWidth - 8);
+            const top = rect.top + caret.y + 4;
+            dropdown.style.left = Math.max(8, left) + 'px';
+            // Flip above the caret line if there is not enough space below.
+            if (top + dropdown.offsetHeight > window.innerHeight - 8 && rect.top > dropdown.offsetHeight + 8) {
+                dropdown.style.top = (rect.top + caret.y - dropdown.offsetHeight - markerLineHeight(textarea)) + 'px';
+            } else {
+                dropdown.style.top = Math.max(8, top) + 'px';
+            }
+        }
+
+        function markerLineHeight(el) {
+            const lh = parseFloat(window.getComputedStyle(el).lineHeight);
+            return isNaN(lh) ? parseFloat(window.getComputedStyle(el).fontSize) || 18 : lh;
+        }
+
+        window.addEventListener('scroll', positionDropdown, true);
+        window.addEventListener('resize', positionDropdown);
         textarea.addEventListener('input', function () {
             const pos = textarea.selectionStart;
             const text = textarea.value.slice(0, pos);
             const m = text.match(/@([a-zA-Z0-9_]{1,30})$/);
             if (!m) {
-                if (dropdown) { dropdown.remove(); dropdown = null; }
+                closeDropdown();
                 return;
             }
             currentQuery = m[1];
+            lastCaretPos = pos;
             const queryAtFetch = currentQuery;
             const posAtFetch = pos;
             const thisRequestId = ++requestId;
@@ -1909,7 +1972,7 @@ Tickets3.tpanel = {
                         dropdown = document.createElement('ul');
                         dropdown.className = 'tickets-mentions-dropdown';
                         dropdown.setAttribute('role', 'listbox');
-                        dropdown.style.cssText = 'position:absolute;z-index:9999;background:#fff;border:1px solid #ccc;list-style:none;padding:0;margin:0;max-height:200px;overflow:auto;';
+                        dropdown.style.cssText = 'position:fixed;z-index:9999;background:#fff;border:1px solid #ccc;list-style:none;padding:0;margin:0;max-height:200px;overflow:auto;';
                         document.body.appendChild(dropdown);
                     }
                     dropdown.innerHTML = '';
@@ -1924,16 +1987,13 @@ Tickets3.tpanel = {
                             const after = textarea.value.slice(posAtFetch);
                             textarea.value = before + '@' + u.username + ' ' + after;
                             textarea.selectionStart = textarea.selectionEnd = before.length + u.username.length + 2;
-                            dropdown.remove();
-                            dropdown = null;
+                            closeDropdown();
                             textarea.focus();
                         });
                         dropdown.appendChild(li);
                     });
-                    if (!users.length) { dropdown.remove(); dropdown = null; return; }
-                    const rect = textarea.getBoundingClientRect();
-                    dropdown.style.left = (rect.left + window.scrollX) + 'px';
-                    dropdown.style.top = (rect.bottom + window.scrollY) + 'px';
+                    if (!users.length) { closeDropdown(); return; }
+                    positionDropdown();
                 });
             }, 200);
         });
@@ -1941,7 +2001,7 @@ Tickets3.tpanel = {
             if (!dropdown) return;
             const items = Array.prototype.slice.call(dropdown.querySelectorAll('li'));
             if (!items.length) return;
-            if (e.key === 'Escape') { dropdown.remove(); dropdown = null; e.preventDefault(); return; }
+            if (e.key === 'Escape') { closeDropdown(); e.preventDefault(); return; }
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                 e.preventDefault();
                 let idx = items.indexOf(dropdown.querySelector('li.is-active'));
@@ -1962,7 +2022,7 @@ Tickets3.tpanel = {
             }
         });
         textarea.addEventListener('blur', function () {
-            setTimeout(function () { if (dropdown) { dropdown.remove(); dropdown = null; } }, 200);
+            setTimeout(closeDropdown, 200);
         });
     }
 
