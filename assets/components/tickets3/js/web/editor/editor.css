@@ -75,10 +75,18 @@
     padding: 0;
     border: 1px solid transparent;
     border-radius: 6px;
-    background: transparent url(editor.png) no-repeat center / 220px 20px;
+    background: transparent;
+    color: var(--t3-editor-text);
     text-indent: -10000px;
     cursor: pointer;
     transition: background-color .12s ease, border-color .12s ease;
+}
+
+.editor__toolbar button .editor__icon {
+    display: block;
+    width: 18px;
+    height: 18px;
+    color: inherit;
 }
 
 .editor__toolbar button:hover {
@@ -95,27 +103,8 @@
     background-color: var(--t3-editor-active);
 }
 
-@media only screen and (-webkit-min-device-pixel-ratio: 1.5),
-    only screen and (-moz-min-device-pixel-ratio: 1.5),
-    only screen and (-o-min-device-pixel-ratio: 3/2),
-    only screen and (min-device-pixel-ratio: 1.5) {
-    .editor__toolbar button {
-        background-image: url(editor2x.png);
-        background-size: 220px 20px;
-    }
-}
+/* retina: SVG icons are resolution-independent, no sprite swap needed */
 
-.editor .btn-bold button { background-position: 5px 5px; }
-.editor .btn-italic button { background-position: -15px 5px; }
-.editor .btn-underline button { background-position: -35px 5px; }
-.editor .btn-stroke button { background-position: -55px 5px; }
-.editor .btn-bulleted button { background-position: -75px 5px; }
-.editor .btn-numeric button { background-position: -95px 5px; }
-.editor .btn-code button { background-position: -115px 5px; }
-.editor .btn-link button { background-position: -135px 5px; }
-.editor .btn-picture button { background-position: -155px 5px; }
-.editor .btn-cut button { background-position: -175px 5px; }
-.editor .btn-quote button { background-position: -195px 5px; }
 
 .editor__separator {
     display: inline-flex;

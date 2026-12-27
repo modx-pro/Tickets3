@@ -356,6 +356,20 @@
      * @param {Object} [settings] - markItUp-compatible settings object
      * @returns {Object|null} editor instance, or null when already initialized
      */
+    const EDITOR_ICONS = {
+        'btn-bold': '<path d="M4 3h5a3 3 0 0 1 0 6H4V3zm0 6h5.5a3.5 3.5 0 0 1 0 7H4V9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+        'btn-italic': '<line x1="6" y1="3" x2="10" y2="3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="8" y1="3" x2="6" y2="13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="4" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+        'btn-underline': '<line x1="4" y1="3" x2="4" y2="9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="12" y1="3" x2="12" y2="9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4 9a4 4 0 0 0 8 0" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="3" y1="14" x2="13" y2="14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+        'btn-stroke': '<line x1="3" y1="5" x2="13" y2="5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="3" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="3" y1="11" x2="13" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+        'btn-bulleted': '<circle cx="3.5" cy="5" r="1.3" fill="currentColor"/><circle cx="3.5" cy="8" r="1.3" fill="currentColor"/><circle cx="3.5" cy="11" r="1.3" fill="currentColor"/><line x1="6.5" y1="5" x2="13" y2="5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="6.5" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="6.5" y1="11" x2="13" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+        'btn-numeric': '<text x="2" y="7" font-size="6" font-weight="700" fill="currentColor">1.</text><text x="2" y="11" font-size="6" font-weight="700" fill="currentColor">2.</text><line x1="6.5" y1="5" x2="13" y2="5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="6.5" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="6.5" y1="11" x2="13" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+        'btn-quote': '<path d="M4 4h3v3H5.5L4 9V4zm5 0h3v3h-1.5L9 9V4z" fill="currentColor"/>',
+        'btn-code': '<polyline points="5,4 2,8 5,12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="11,4 14,8 11,12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><line x1="9" y1="3" x2="7" y2="13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+        'btn-link': '<path d="M6.5 9.5l-1.5 1.5a2.5 2.5 0 0 1-3.5-3.5l1.5-1.5M9.5 6.5l1.5-1.5a2.5 2.5 0 0 1 3.5 3.5l-1.5 1.5M5.5 10.5l5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+        'btn-picture': '<rect x="2" y="3" width="12" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="5.5" cy="6.5" r="1.2" fill="currentColor"/><path d="M3 11l3-3 2 2 2.5-2.5L13 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+        'btn-cut': '<circle cx="4" cy="12" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="4" cy="4" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><line x1="5.3" y1="5.3" x2="13" y2="12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><line x1="5.3" y1="10.7" x2="13" y2="4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>'
+    };
+
     function init(textarea, settings) {
         if (!textarea || textarea._tickets3Editor) {
             return null;
@@ -417,6 +431,20 @@
             const label = button.name || '';
             toolbarButton.title = label;
             toolbarButton.setAttribute('aria-label', label);
+            const iconClass = (button.className || '').split(' ').find(function (c) { return EDITOR_ICONS[c]; });
+            if (iconClass) {
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('class', 'editor__icon');
+                svg.setAttribute('viewBox', '0 0 16 16');
+                svg.setAttribute('width', '18');
+                svg.setAttribute('height', '18');
+                svg.setAttribute('aria-hidden', 'true');
+                svg.setAttribute('focusable', 'false');
+                svg.innerHTML = EDITOR_ICONS[iconClass];
+                toolbarButton.appendChild(svg);
+            } else {
+                toolbarButton.textContent = label;
+            }
             if (button.key) {
                 toolbarButton.setAttribute('aria-keyshortcuts', 'Control+' + button.key);
                 shortcutButtons.push(button);
