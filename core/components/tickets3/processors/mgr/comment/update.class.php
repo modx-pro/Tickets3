@@ -84,7 +84,7 @@ class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
                     continue;
                 }
                 $value = $this->modx->stripTags($value);
-                if ($declared && isset($declared[$name])) {
+                if ($declared) {
                     $type = $declared[$name]['type'] ?? 'text';
                     if (($type === 'number' || $type === 'rating') && $value !== '' && !is_numeric($value)) {
                         $this->addFieldError('properties[' . $name . ']', $this->modx->lexicon('field_invalid'));
