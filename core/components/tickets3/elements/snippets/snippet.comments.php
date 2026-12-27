@@ -393,7 +393,7 @@ if (!empty($allowFiles) && $Tickets3->authenticated) {
 
 // Additional comment fields (reviews etc.): declarative JSON list.
 $fieldsHtml = '';
-$fieldsRaw = $modx->getOption('fields', $scriptProperties, '');
+$fieldsRaw = isset($scriptProperties['fields']) ? $scriptProperties['fields'] : '';
 if (is_string($fieldsRaw) && $fieldsRaw !== '') {
     $fields = json_decode($fieldsRaw, true);
     if (is_array($fields)) {
@@ -402,6 +402,13 @@ if (is_string($fieldsRaw) && $fieldsRaw !== '') {
                 continue;
             }
             $rawName = (string)$field['name'];
+            // Normalize field names to a safe identifier so they can be
+            // used as array keys, HTML ids and JS selectors without
+            // surprises (spaces, brackets, quotes are stripped).
+            $rawName = preg_replace('/[^A-Za-z0-9_-]/', '', $rawName);
+            if ($rawName === '') {
+                continue;
+            }
             $name = htmlspecialchars($rawName, ENT_QUOTES, 'UTF-8');
             $label = htmlspecialchars((string)($field['label'] ?? $rawName), ENT_QUOTES, 'UTF-8');
             $type = $field['type'] ?? 'text';
