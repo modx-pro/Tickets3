@@ -95,12 +95,6 @@ logs a warning and skips validation.
 3. Create a Tickets3 section in the tree, set up permissions, then place
    the snippets on templates/resources.
 
-### Upgrading from Tickets3 1.x (MODX 2)
-
-Upgrade the site to MODX 3 first, then install this package over the old
-extra. Tables and namespace are unchanged; the resolver migrates legacy
-class values and keeps the existing content, comments, votes and files.
-
 ## FormIt and Gallery3x
 
 - **FormIt** stays optional (see Requirements).
