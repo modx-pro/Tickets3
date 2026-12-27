@@ -339,6 +339,7 @@ $_lang['ticket_email_reply'] = 'Antworten';
 $_lang['subscribes'] = 'Abonnements';
 $_lang['ticket_comment_reply_to'] = 'Antwort an';
 $_lang['ticket_comment_update'] = 'Kommentar bearbeiten';
+$_lang['ticket_comment_extra_fields'] = 'Zusätzliche Felder';
 $_lang['ticket_comment_upload_auth'] = 'Sie müssen angemeldet sein, um Dateien hochladen zu können.';
 $_lang['ticket_deleted_text'] = 'Gelöscht';
 $_lang['ticket_email_subscribed_author'] = 'Der Benutzer <b>[[+fullname]]</b>, den Sie abonniert haben, hat ein neues '

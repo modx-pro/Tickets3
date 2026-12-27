@@ -146,6 +146,7 @@ $_lang['ticket_comment_reply'] = 'reply';
 $_lang['ticket_comment_edit'] = 'edit';
 $_lang['ticket_comment_create'] = 'Write comment';
 $_lang['ticket_comment_update'] = 'Edit comment';
+$_lang['ticket_comment_extra_fields'] = 'Additional fields';
 $_lang['ticket_comment_preview'] = 'Preview';
 $_lang['ticket_comment_save'] = 'Write';
 $_lang['ticket_comment_was_edited'] = 'Comment was edited';

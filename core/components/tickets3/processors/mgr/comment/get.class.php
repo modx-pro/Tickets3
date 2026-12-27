@@ -23,6 +23,28 @@ class Get extends \MODX\Revolution\Processors\Model\GetProcessor
             ? html_entity_decode($comment['raw'])
             : html_entity_decode($comment['text']);
 
+        // Expose declared additional fields (from the thread's snippet
+        // config or the site setting) and the comment's stored values so
+        // the manager edit window can display and edit them.
+        $fieldsRaw = (string)$this->modx->getOption('tickets3.fields', null, '');
+        $thread = $this->modx->getObject(
+            'tickets3\\Model\\TicketThread',
+            array('name' => $comment['thread'])
+        );
+        if ($thread) {
+            $threadProps = $thread->get('properties');
+            if (is_array($threadProps) && isset($threadProps['fields'])) {
+                $fieldsRaw = (string)$threadProps['fields'];
+            }
+        }
+        $comment['fields'] = $fieldsRaw;
+        $props = $comment['properties'] ?? array();
+        if (is_string($props)) {
+            $decoded = json_decode($props, true);
+            $props = is_array($decoded) ? $decoded : array();
+        }
+        $comment['properties'] = is_array($props) ? $props : array();
+
         return $this->success('', $comment);
     }
 

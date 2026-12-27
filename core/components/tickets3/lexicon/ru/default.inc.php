@@ -182,6 +182,7 @@ $_lang['ticket_comment_reply'] = 'ответить';
 $_lang['ticket_comment_edit'] = 'изменить';
 $_lang['ticket_comment_create'] = 'Написать комментарий';
 $_lang['ticket_comment_update'] = 'Изменить комментарий';
+$_lang['ticket_comment_extra_fields'] = 'Дополнительные поля';
 $_lang['ticket_comment_preview'] = 'Предпросмотр';
 $_lang['ticket_comment_save'] = 'Написать';
 $_lang['ticket_comment_was_edited'] = 'Комментарий был изменён';

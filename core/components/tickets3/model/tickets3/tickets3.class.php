@@ -1434,7 +1434,7 @@ class Tickets3
             $controller->addHtml('<script type="text/javascript">Tickets3.config = ' . json_encode($tmp) . ';</script>');
         }
         if (!empty($properties['utils'])) {
-            $controller->addJavascript($tickets3JsUrl . 'tickets3.js');
+            $controller->addJavascript($tickets3JsUrl . 'tickets.js');
             $controller->addLastJavascript($tickets3JsUrl . 'misc/utils.js');
             $controller->addLastJavascript($tickets3JsUrl . 'misc/combos.js');
         }
@@ -1442,13 +1442,13 @@ class Tickets3
             // No Bootstrap 3 buttons css: it overrode MODX 3 manager
             // styles on Tickets3 pages. The grid action buttons get
             // minimal scoped styles from tickets3.css instead.
-            $controller->addCss($tickets3CssUrl . 'tickets3.css');
+            $controller->addCss($tickets3CssUrl . 'tickets.css');
         }
 
         if (!empty($properties['section'])) {
             $controller->addLastJavascript($tickets3JsUrl . 'section/section.common.js');
-            $controller->addLastJavascript($tickets3JsUrl . 'ticket/tickets3.panel.js');
-            $controller->addLastJavascript($tickets3JsUrl . 'ticket/tickets3.grid.js');
+            $controller->addLastJavascript($tickets3JsUrl . 'ticket/tickets.panel.js');
+            $controller->addLastJavascript($tickets3JsUrl . 'ticket/tickets.grid.js');
         }
         if (!empty($properties['subscribe'])) {
             $controller->addLastJavascript($tickets3JsUrl . 'subscribe/subscribes.panel.js');
@@ -1458,8 +1458,8 @@ class Tickets3
             $controller->addLastJavascript($tickets3JsUrl . 'ticket/ticket.common.js');
         }
         if (!empty($properties['tickets3'])) {
-            $controller->addLastJavascript($tickets3JsUrl . 'ticket/tickets3.panel.js');
-            $controller->addLastJavascript($tickets3JsUrl . 'ticket/tickets3.grid.js');
+            $controller->addLastJavascript($tickets3JsUrl . 'ticket/tickets.panel.js');
+            $controller->addLastJavascript($tickets3JsUrl . 'ticket/tickets.grid.js');
         }
         if (!empty($properties['threads'])) {
             $controller->addLastJavascript($tickets3JsUrl . 'thread/threads.panel.js');

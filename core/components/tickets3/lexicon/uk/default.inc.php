@@ -161,6 +161,7 @@ $_lang['ticket_comment_reply'] = 'відповісти';
 $_lang['ticket_comment_edit'] = 'змінити';
 $_lang['ticket_comment_create'] = 'Залишити коментар';
 $_lang['ticket_comment_update'] = 'Змінити коментар';
+$_lang['ticket_comment_extra_fields'] = 'Додаткові поля';
 $_lang['ticket_comment_preview'] = 'Перегляд';
 $_lang['ticket_comment_save'] = 'Написати';
 $_lang['ticket_comment_was_edited'] = 'Коментар було змінено';

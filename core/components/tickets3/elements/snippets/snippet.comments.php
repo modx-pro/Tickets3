@@ -18,7 +18,9 @@ $scriptProperties['resource'] = $modx->resource->get('id');
 $scriptProperties['fastMode'] = true;
 $scriptProperties['snippetPrepareComment'] = $modx->getOption('tickets3.snippet_prepare_comment');
 $scriptProperties['commentEditTime'] = $modx->getOption('tickets3.comment_edit_time', null, 180);
-$scriptProperties['fields'] = $modx->getOption('fields', $scriptProperties, '');
+$scriptProperties['fields'] = array_key_exists('fields', $scriptProperties)
+    ? $scriptProperties['fields']
+    : $modx->getOption('tickets3.fields', null, '');
 
 $depth = $modx->getOption('depth', $scriptProperties, 0);
 $threadTree = filter_var($modx->getOption('tree', $scriptProperties, true), FILTER_VALIDATE_BOOLEAN);
@@ -409,7 +411,9 @@ if (is_string($fieldsRaw) && $fieldsRaw !== '') {
             if ($type === 'textarea') {
                 $fieldsHtml .= '<textarea name="properties[' . $name . ']" id="comment-field-' . $name . $idSuffix . '" class="form-control comment-form__input"' . $required . '></textarea>';
             } elseif ($type === 'number' || $type === 'rating') {
-                $fieldsHtml .= '<input type="number" name="properties[' . $name . ']" id="comment-field-' . $name . $idSuffix . '" class="form-control comment-form__input"' . $required . '/>';
+                $min = isset($field['min']) ? ' min="' . htmlspecialchars((string)$field['min'], ENT_QUOTES, 'UTF-8') . '"' : '';
+                $max = isset($field['max']) ? ' max="' . htmlspecialchars((string)$field['max'], ENT_QUOTES, 'UTF-8') . '"' : '';
+                $fieldsHtml .= '<input type="number" name="properties[' . $name . ']" id="comment-field-' . $name . $idSuffix . '" class="form-control comment-form__input"' . $min . $max . $required . '/>';
             } elseif ($type === 'checkbox') {
                 $fieldsHtml .= '<input type="checkbox" name="properties[' . $name . ']" value="1" id="comment-field-' . $name . $idSuffix . '"' . $required . '/>';
             } else {
