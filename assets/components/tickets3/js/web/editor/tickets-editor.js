@@ -356,6 +356,30 @@
      * @param {Object} [settings] - markItUp-compatible settings object
      * @returns {Object|null} editor instance, or null when already initialized
      */
+    function closeAllDropdowns() {
+        document.querySelectorAll('.editor__dropdown--open').forEach(function (item) {
+            item.classList.remove('editor__dropdown--open');
+        });
+        document.querySelectorAll('.editor__dropdown-menu').forEach(function (menu) {
+            menu.hidden = true;
+        });
+        document.querySelectorAll('.editor__dropdown-trigger').forEach(function (trigger) {
+            trigger.setAttribute('aria-expanded', 'false');
+        });
+    }
+
+    if (!window.__tickets3DropdownListeners) {
+        window.__tickets3DropdownListeners = true;
+        document.addEventListener('click', function () {
+            closeAllDropdowns();
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeAllDropdowns();
+            }
+        });
+    }
+
     const EDITOR_ICONS = {
         'btn-bold': '<path d="M4 3h5a3 3 0 0 1 0 6H4V3zm0 6h5.5a3.5 3.5 0 0 1 0 7H4V9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
         'btn-italic': '<line x1="6" y1="3" x2="10" y2="3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="8" y1="3" x2="6" y2="13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="4" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
@@ -425,14 +449,110 @@
                 list.appendChild(item);
                 return;
             }
+            const label = button.name || '';
+
+            if (button.dropMenu && Array.isArray(button.dropMenu)) {
+                item.className = 'editor__button-item editor__dropdown' + (button.className ? ' ' + button.className : '');
+                const trigger = document.createElement('button');
+                trigger.type = 'button';
+                trigger.className = 'editor__dropdown-trigger';
+                trigger.title = label;
+                trigger.setAttribute('aria-label', label);
+                trigger.setAttribute('aria-haspopup', 'true');
+                trigger.setAttribute('aria-expanded', 'false');
+                const iconClass = (button.className || '').split(' ').find(function (c) { return EDITOR_ICONS[c]; });
+                if (iconClass) {
+                    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    svg.setAttribute('class', 'editor__icon');
+                    svg.setAttribute('viewBox', '0 0 16 16');
+                    svg.setAttribute('width', '18');
+                    svg.setAttribute('height', '18');
+                    svg.setAttribute('aria-hidden', 'true');
+                    svg.setAttribute('focusable', 'false');
+                    svg.innerHTML = EDITOR_ICONS[iconClass];
+                    trigger.appendChild(svg);
+                } else {
+                    trigger.textContent = label;
+                }
+                const caret = document.createElement('span');
+                caret.className = 'editor__dropdown-caret';
+                caret.setAttribute('aria-hidden', 'true');
+                caret.textContent = '▾';
+                trigger.appendChild(caret);
+
+                const submenu = document.createElement('ul');
+                submenu.className = 'editor__dropdown-menu';
+                submenu.hidden = true;
+
+                button.dropMenu.forEach(function (sub) {
+                    if (sub.separator) {
+                        const sep = document.createElement('li');
+                        sep.className = 'editor__dropdown-separator';
+                        submenu.appendChild(sep);
+                        return;
+                    }
+                    const subItem = document.createElement('li');
+                    subItem.className = 'editor__dropdown-item' + (sub.className ? ' ' + sub.className : '');
+                    const subBtn = document.createElement('button');
+                    subBtn.type = 'button';
+                    subBtn.className = 'editor__dropdown-action';
+                    const subLabel = sub.name || '';
+                    subBtn.title = subLabel;
+                    subBtn.setAttribute('aria-label', subLabel);
+                    const subIconClass = (sub.className || '').split(' ').find(function (c) { return EDITOR_ICONS[c]; });
+                    if (subIconClass) {
+                        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                        svg.setAttribute('class', 'editor__icon');
+                        svg.setAttribute('viewBox', '0 0 16 16');
+                        svg.setAttribute('width', '18');
+                        svg.setAttribute('height', '18');
+                        svg.setAttribute('aria-hidden', 'true');
+                        svg.setAttribute('focusable', 'false');
+                        svg.innerHTML = EDITOR_ICONS[subIconClass];
+                        subBtn.appendChild(svg);
+                    } else {
+                        subBtn.textContent = subLabel;
+                    }
+                    if (sub.key) {
+                        subBtn.setAttribute('aria-keyshortcuts', 'Control+' + sub.key);
+                    }
+                    subBtn.addEventListener('click', function (event) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        closeAllDropdowns();
+                        editor.altKey = !!event.altKey;
+                        applyButton(editor, sub);
+                    });
+                    subItem.appendChild(subBtn);
+                    submenu.appendChild(subItem);
+                });
+
+                trigger.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const isOpen = !submenu.hidden;
+                    closeAllDropdowns();
+                    if (!isOpen) {
+                        submenu.hidden = false;
+                        trigger.setAttribute('aria-expanded', 'true');
+                        item.classList.add('editor__dropdown--open');
+                    }
+                });
+
+                item.appendChild(trigger);
+                item.appendChild(submenu);
+                list.appendChild(item);
+                return;
+            }
+
             item.className = 'editor__button-item' + (button.className ? ' ' + button.className : '');
             const toolbarButton = document.createElement('button');
             toolbarButton.type = 'button';
-            const label = button.name || '';
-            toolbarButton.title = label;
-            toolbarButton.setAttribute('aria-label', label);
-            const iconClass = (button.className || '').split(' ').find(function (c) { return EDITOR_ICONS[c]; });
-            if (iconClass) {
+            const lbl = button.name || '';
+            toolbarButton.title = lbl;
+            toolbarButton.setAttribute('aria-label', lbl);
+            const iconClass2 = (button.className || '').split(' ').find(function (c) { return EDITOR_ICONS[c]; });
+            if (iconClass2) {
                 const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
                 svg.setAttribute('class', 'editor__icon');
                 svg.setAttribute('viewBox', '0 0 16 16');
@@ -440,10 +560,10 @@
                 svg.setAttribute('height', '18');
                 svg.setAttribute('aria-hidden', 'true');
                 svg.setAttribute('focusable', 'false');
-                svg.innerHTML = EDITOR_ICONS[iconClass];
+                svg.innerHTML = EDITOR_ICONS[iconClass2];
                 toolbarButton.appendChild(svg);
             } else {
-                toolbarButton.textContent = label;
+                toolbarButton.textContent = lbl;
             }
             if (button.key) {
                 toolbarButton.setAttribute('aria-keyshortcuts', 'Control+' + button.key);
@@ -456,9 +576,6 @@
                 editor.altKey = !!event.altKey;
                 applyButton(editor, button);
             });
-            if (button.dropMenu && window.console && console.warn) {
-                console.warn('[Tickets3Editor] dropMenu buttons are not supported and render as plain buttons: ' + (button.name || ''));
-            }
             item.appendChild(toolbarButton);
             list.appendChild(item);
         });
