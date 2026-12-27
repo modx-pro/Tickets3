@@ -298,6 +298,7 @@ $_lang['ticket_refrain'] = 'Переглянути рейтинг';
 $_lang['ticket_rating_total'] = 'Всього';
 $_lang['ticket_rating_and'] = 'і';
 $_lang['ticket_file_select'] = 'Виберіть файли';
+$_lang['ticket_file_drop_hint'] = 'Перетягніть файли сюди або виберіть на диску';
 $_lang['ticket_file_delete'] = 'Видалити';
 $_lang['ticket_file_restore'] = 'Відновити';
 $_lang['ticket_file_insert'] = 'Вставити посилання';

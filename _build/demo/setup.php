@@ -101,6 +101,7 @@ if (!$res) {
 $res->set('template', $tpl->get('id'));
 $res->set('description', 'Демо-страница всех возможностей Tickets3 для тестирования и документации.');
 $res->set('content', '');
+$res->set('cacheable', 0);
 $res->save();
 
 // 4) Seed a demo section and a demo ticket.

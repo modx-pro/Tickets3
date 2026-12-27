@@ -333,6 +333,7 @@ $_lang['ticket_rating_total'] = 'Всего';
 $_lang['ticket_rating_and'] = 'и';
 
 $_lang['ticket_file_select'] = 'Выберите файлы';
+$_lang['ticket_file_drop_hint'] = 'Перетащите файлы сюда или выберите на диске';
 $_lang['ticket_file_delete'] = 'Удалить';
 $_lang['ticket_file_restore'] = 'Восстановить';
 $_lang['ticket_file_insert'] = 'Вставить ссылку';

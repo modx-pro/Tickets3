@@ -280,6 +280,7 @@ $_lang['ticket_rating_total'] = 'Total';
 $_lang['ticket_rating_and'] = 'and';
 
 $_lang['ticket_file_select'] = 'Select files';
+$_lang['ticket_file_drop_hint'] = 'Drag files here or choose from disk';
 $_lang['ticket_file_delete'] = 'Delete';
 $_lang['ticket_file_restore'] = 'Restore';
 $_lang['ticket_file_insert'] = 'Insert link';

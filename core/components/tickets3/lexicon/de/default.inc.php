@@ -281,6 +281,7 @@ $_lang['ticket_rating_total'] = 'Alle';
 $_lang['ticket_rating_and'] = 'und';
 
 $_lang['ticket_file_select'] = 'Dateien auswählen';
+$_lang['ticket_file_drop_hint'] = 'Dateien hierher ziehen oder von der Festplatte wählen';
 $_lang['ticket_file_delete'] = 'Löschen';
 $_lang['ticket_file_restore'] = 'Wiederherstellen';
 $_lang['ticket_file_insert'] = 'Link einfügen';

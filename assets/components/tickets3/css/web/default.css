@@ -408,11 +408,14 @@ button.star__button {
 .ticket-item,
 .section-item {
     padding: 20px;
+    margin-bottom: var(--t3-gap);
     border: 1px solid var(--t3-border);
     border-radius: var(--t3-radius);
     background: var(--t3-bg);
     box-shadow: var(--t3-shadow);
 }
+.ticket-list > .ticket-item:last-child,
+.ticket-list > .section-item:last-child { margin-bottom: 0; }
 .ticket-item__title,
 .section-item__title { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
 .ticket-item__title a,
