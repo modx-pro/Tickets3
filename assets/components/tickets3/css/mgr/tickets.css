@@ -145,8 +145,7 @@ a.x-menu-item .x-menu-item-text .icon {
 
 /* Windows */
 .tickets3-window.tickets3 .x-form-label-top .x-form-item:first-of-type label.x-form-item-label,
-.tickets3-section-settings.tickets3 .x-form-label-top .x-form-item:first-of-type label.x-form-item-label,
-#modx-resource-settings.tickets3 .x-form-label-top .x-form-item:first-of-type label.x-form-item-label {
+.tickets3-section-settings.tickets3 .x-form-label-top .x-form-item:first-of-type label.x-form-item-label {
 	padding: 15px 0 4px !important;
 }
 
