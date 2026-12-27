@@ -8,7 +8,11 @@
  * shortcuts (`key`) and prompt tokens `[![label:!:default]!]`
  * (shown as an inline popover instead of window.prompt()).
  * Alt-key variants `((a|!|b))` resolve to the first branch.
- * `dropMenu` submenus are not supported (no shipped config uses them).
+ * `dropMenu` submenus are supported (click opens a list of items that
+ * apply the same openWith/closeWith/replaceWith rules). Function values
+ * for any markup part (openWith: function(markItUp) {...}) are executed
+ * in the browser and their string result is used. Both features are
+ * available only in this built-in editor.
  */
 (function (window, document) {
     'use strict';
