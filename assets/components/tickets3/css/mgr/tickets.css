@@ -165,7 +165,7 @@ a.x-menu-item .x-menu-item-text .icon {
     background: #fff;
     border: 1px solid #dfe5ee;
     border-radius: 4px;
-    padding: 12px 14px;
+    padding: 0;
     margin: 0 0 12px;
 }
 .tickets3-window.tickets3 .reply_to {opacity: .9}
