@@ -1,4 +1,4 @@
-<li class="comment{$comment_new_class}{$guest}" id="comment-{$id}" data-comment-id="{$id}" data-parent="{$parent}"
+<li class="comment{$comment_new_class}{$guest}" id="comment-{$id}" data-comment-id="{$id}" data-parent="{$parent}"{$comment_new_attr}
     data-newparent="{$new_parent}" data-id="{$id}">{$first_unread_mark}
     <div class="comment__body{$bad_class}" data-comment-body>
         <div class="comment__header">

@@ -67,6 +67,7 @@ Tickets3.forms = {
             while (ancestor) {
                 if (ancestor.dataset && ancestor.dataset.commentId !== undefined) {
                     ancestor.classList.remove('comment--new');
+                    ancestor.removeAttribute('data-comment-new');
                 }
                 ancestor = ancestor.parentElement;
             }

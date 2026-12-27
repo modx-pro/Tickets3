@@ -1,4 +1,4 @@
-<div class="comment comment--row{$comment_new_class}{$guest}" id="comment-{$id}" data-comment-id="{$id}" data-id="{$id}">
+<div class="comment comment--row{$comment_new_class}{$guest}" id="comment-{$id}" data-comment-id="{$id}" data-id="{$id}"{$comment_new_attr}>
     <div class="comment__body{$bad_class}" data-comment-body>
         <div class="comment__header">
             <img src="{$avatar}" class="comment__avatar" alt=""/>

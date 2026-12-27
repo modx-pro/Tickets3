@@ -460,7 +460,7 @@ Tickets3.initialize = function () {
             if (window.location.hash === '#comments' || window.location.hash === '#first_unread') {
                 let target = document.querySelector('[data-first-unread]');
                 if (!target) {
-                    target = document.querySelector('.comment--new');
+                    target = document.querySelector('[data-comment-new]') || document.querySelector('.comment--new');
                 }
                 if (!target) {
                     target = document.querySelector('[data-comments-list]');
@@ -1223,6 +1223,7 @@ Tickets3.forms = {
             while (ancestor) {
                 if (ancestor.dataset && ancestor.dataset.commentId !== undefined) {
                     ancestor.classList.remove('comment--new');
+                    ancestor.removeAttribute('data-comment-new');
                 }
                 ancestor = ancestor.parentElement;
             }
@@ -1742,6 +1743,7 @@ Tickets3.tpanel = {
     refresh: '[data-action="tpanel-refresh"]',
     new_comments: '[data-action="tpanel-new"]',
     class_new: 'comment--new',
+    selector_new: '[data-comment-new], .comment--new',
 
     /**
      * @param {string} [thread_id]
@@ -1780,8 +1782,9 @@ Tickets3.tpanel = {
                 return;
             }
             let thread_id = Tickets3.threadId(refreshEl);
-            Tickets3.findAll('.' + Tickets3.tpanel.class_new, Tickets3.tpanel.root(thread_id)).forEach(function (element) {
+            Tickets3.findAll(Tickets3.tpanel.selector_new, Tickets3.tpanel.root(thread_id)).forEach(function (element) {
                 element.classList.remove(Tickets3.tpanel.class_new);
+                element.removeAttribute('data-comment-new');
             });
             Tickets3.comment.getlist(thread_id);
         });
@@ -1792,13 +1795,14 @@ Tickets3.tpanel = {
                 return;
             }
             let thread_id = Tickets3.threadId(newEl);
-            let elem = Tickets3.tpanel.root(thread_id).querySelector('.' + Tickets3.tpanel.class_new);
+            let elem = Tickets3.tpanel.root(thread_id).querySelector(Tickets3.tpanel.selector_new);
             if (!elem) {
                 return;
             }
             elem.scrollIntoView({behavior: 'smooth', block: 'start'});
             setTimeout(function () {
                 elem.classList.remove(Tickets3.tpanel.class_new);
+                elem.removeAttribute('data-comment-new');
             }, 1000);
 
             const count = parseInt(newEl.textContent, 10);
@@ -1827,7 +1831,7 @@ Tickets3.tpanel = {
         thread_id = thread_id || '';
         const self = this;
         this._roots(thread_id).forEach(function (root) {
-            const count = root.querySelectorAll('.' + self.class_new).length;
+            const count = root.querySelectorAll(self.selector_new).length;
             const badge = root.querySelector(self.new_comments);
             if (badge) {
                 if (count > 0) {

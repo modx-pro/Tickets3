@@ -629,6 +629,7 @@ class Comments
         // the legacy <!--tickets3_*--> nested-chunk definitions are
         // not expanded there; fragments are built here instead.
         $node['comment_new_class'] = !empty($node['comment_new']) ? ' comment--new' : '';
+        $node['comment_new_attr'] = !empty($node['comment_new']) ? ' data-comment-new' : '';
         $node['first_unread_mark'] = !empty($node['comment_first_unread'])
             ? '<span id="first_unread" data-first-unread></span>'
             : '';
