@@ -179,7 +179,7 @@ Tickets3.initialize = function () {
             if (window.location.hash === '#comments' || window.location.hash === '#first_unread') {
                 let target = document.querySelector('[data-first-unread]');
                 if (!target) {
-                    target = document.querySelector('.comment--new');
+                    target = document.querySelector('[data-comment-new]') || document.querySelector('.comment--new');
                 }
                 if (!target) {
                     target = document.querySelector('[data-comments-list]');

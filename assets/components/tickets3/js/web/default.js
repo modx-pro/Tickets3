@@ -460,7 +460,7 @@ Tickets3.initialize = function () {
             if (window.location.hash === '#comments' || window.location.hash === '#first_unread') {
                 let target = document.querySelector('[data-first-unread]');
                 if (!target) {
-                    target = document.querySelector('.comment--new');
+                    target = document.querySelector('[data-comment-new]') || document.querySelector('.comment--new');
                 }
                 if (!target) {
                     target = document.querySelector('[data-comments-list]');
@@ -1223,6 +1223,7 @@ Tickets3.forms = {
             while (ancestor) {
                 if (ancestor.dataset && ancestor.dataset.commentId !== undefined) {
                     ancestor.classList.remove('comment--new');
+                    ancestor.removeAttribute('data-comment-new');
                 }
                 ancestor = ancestor.parentElement;
             }
@@ -1300,6 +1301,10 @@ Tickets3.forms = {
                     commentEditor.focus();
                 }
             }
+            form.querySelectorAll('[name^="properties["]').forEach(function (input) {
+                if (input.type === 'checkbox') input.checked = false;
+                else input.value = '';
+            });
             return false;
         },
 
@@ -1378,6 +1383,26 @@ Tickets3.forms = {
                     const emailInput = form.querySelector('[name="email"]');
                     if (response.data.email && emailInput) {
                         emailInput.value = response.data.email;
+                    }
+                    // Reset declared custom fields before populating, so values
+                    // from a previously edited comment do not leak through.
+                    form.querySelectorAll('[name^="properties["]').forEach(function (input) {
+                        if (input.type === 'checkbox') input.checked = false;
+                        else input.value = '';
+                    });
+                    if (response.data.properties && typeof response.data.properties === 'object') {
+                        Object.keys(response.data.properties).forEach(function (key) {
+                            const input = form.elements && form.elements['properties[' + key + ']']
+                                ? form.elements['properties[' + key + ']']
+                                : form.querySelector('[name="properties[' + CSS.escape(key) + ']"]');
+                            if (!input) return;
+                            const value = response.data.properties[key];
+                            if (input.type === 'checkbox') {
+                                input.checked = value === true || value === 1 || value === '1';
+                            } else {
+                                input.value = (value == null) ? '' : value;
+                            }
+                        });
                     }
 
                     let time = response.data.time;
@@ -1549,18 +1574,35 @@ Tickets3.Vote = {
                 id = holder;
                 holder = link.closest ? link.closest('[data-vote-target]') : null;
             }
-            if (!holder || holder.classList.contains('vote--inactive')) {
+            if (!holder) {
                 return false;
             }
+            const isUnvote = holder.classList.contains('vote--inactive')
+                && link.classList.contains('vote__button--voted');
+            if (holder.classList.contains('vote--inactive') && !isUnvote) {
+                return false;
+            }
+            if (isUnvote) {
+                value = 0;
+            }
             const rating = holder.querySelector('[data-vote-value]');
+            const isRefrain = (parseInt(value, 10) === 0);
             Tickets3.post({action: 'comment/vote', id: id, value: value}, function (response) {
                 if (response.success) {
-                    link.classList.add('vote__button--voted');
-                    holder.classList.remove('vote--active');
-                    holder.classList.add('vote--inactive');
+                    if (isRefrain) {
+                        link.classList.remove('vote__button--voted');
+                        holder.classList.remove('vote--inactive');
+                        holder.classList.add('vote--active');
+                    } else {
+                        link.classList.add('vote__button--voted');
+                        holder.classList.remove('vote--active');
+                        holder.classList.add('vote--inactive');
+                    }
                     if (rating) {
                         rating.textContent = response.data.rating;
-                        rating.setAttribute('title', response.data.title);
+                        if (response.data.title) {
+                            rating.setAttribute('title', response.data.title);
+                        }
                         rating.classList.remove('vote__value--positive', 'vote__value--negative');
                         if (response.data.status == 1) {
                             rating.classList.add('vote__value--positive');
@@ -1590,36 +1632,55 @@ Tickets3.Vote = {
                 id = holder;
                 holder = link.closest ? link.closest('[data-vote-target]') : null;
             }
-            if (!holder || holder.classList.contains('vote--inactive')) {
+            if (!holder) {
                 return false;
             }
+            const isUnvote = holder.classList.contains('vote--inactive')
+                && link.classList.contains('vote__button--voted');
+            if (holder.classList.contains('vote--inactive') && !isUnvote) {
+                return false;
+            }
+            if (isUnvote) {
+                value = 0;
+            }
+            const isRefrain = (parseInt(value, 10) === 0);
             Tickets3.post({action: 'ticket/vote', id: id, value: value}, function (response) {
                 if (response.success) {
-                    link.classList.add('vote__button--voted');
-                    holder.classList.remove('vote--active');
-                    holder.classList.add('vote--inactive');
                     let rating = holder.querySelector('[data-vote-value]');
-                    if (!rating) {
-                        // Active state renders the refrain button in
-                        // place of the value; create the value span
-                        // now (CSS shows it in the inactive state).
-                        rating = document.createElement('span');
-                        rating.className = 'vote__value';
-                        rating.setAttribute('data-vote-value', '');
-                        const refrain = holder.querySelector('.vote__button--refrain');
-                        if (refrain) {
-                            holder.insertBefore(rating, refrain);
-                        } else {
-                            holder.insertBefore(rating, link);
+                    if (isRefrain) {
+                        link.classList.remove('vote__button--voted');
+                        holder.classList.remove('vote--inactive');
+                        holder.classList.add('vote--active');
+                    } else {
+                        link.classList.add('vote__button--voted');
+                        holder.classList.remove('vote--active');
+                        holder.classList.add('vote--inactive');
+                        if (!rating) {
+                            // Active state renders the refrain button in
+                            // place of the value; create the value span
+                            // now (CSS shows it in the inactive state).
+                            rating = document.createElement('span');
+                            rating.className = 'vote__value';
+                            rating.setAttribute('data-vote-value', '');
+                            const refrain = holder.querySelector('.vote__button--refrain');
+                            if (refrain) {
+                                holder.insertBefore(rating, refrain);
+                            } else {
+                                holder.insertBefore(rating, link);
+                            }
                         }
                     }
-                    rating.textContent = response.data.rating;
-                    rating.setAttribute('title', response.data.title);
-                    rating.classList.remove('vote__value--positive', 'vote__value--negative');
-                    if (response.data.status == 1) {
-                        rating.classList.add('vote__value--positive');
-                    } else if (response.data.status == -1) {
-                        rating.classList.add('vote__value--negative');
+                    if (rating) {
+                        rating.textContent = response.data.rating;
+                        if (response.data.title) {
+                            rating.setAttribute('title', response.data.title);
+                        }
+                        rating.classList.remove('vote__value--positive', 'vote__value--negative');
+                        if (response.data.status == 1) {
+                            rating.classList.add('vote__value--positive');
+                        } else if (response.data.status == -1) {
+                            rating.classList.add('vote__value--negative');
+                        }
                     }
                 } else {
                     Tickets3.Message.error(response.message);
@@ -1718,6 +1779,7 @@ Tickets3.tpanel = {
     refresh: '[data-action="tpanel-refresh"]',
     new_comments: '[data-action="tpanel-new"]',
     class_new: 'comment--new',
+    selector_new: '[data-comment-new], .comment--new',
 
     /**
      * @param {string} [thread_id]
@@ -1756,8 +1818,9 @@ Tickets3.tpanel = {
                 return;
             }
             let thread_id = Tickets3.threadId(refreshEl);
-            Tickets3.findAll('.' + Tickets3.tpanel.class_new, Tickets3.tpanel.root(thread_id)).forEach(function (element) {
+            Tickets3.findAll(Tickets3.tpanel.selector_new, Tickets3.tpanel.root(thread_id)).forEach(function (element) {
                 element.classList.remove(Tickets3.tpanel.class_new);
+                element.removeAttribute('data-comment-new');
             });
             Tickets3.comment.getlist(thread_id);
         });
@@ -1768,13 +1831,14 @@ Tickets3.tpanel = {
                 return;
             }
             let thread_id = Tickets3.threadId(newEl);
-            let elem = Tickets3.tpanel.root(thread_id).querySelector('.' + Tickets3.tpanel.class_new);
+            let elem = Tickets3.tpanel.root(thread_id).querySelector(Tickets3.tpanel.selector_new);
             if (!elem) {
                 return;
             }
             elem.scrollIntoView({behavior: 'smooth', block: 'start'});
             setTimeout(function () {
                 elem.classList.remove(Tickets3.tpanel.class_new);
+                elem.removeAttribute('data-comment-new');
             }, 1000);
 
             const count = parseInt(newEl.textContent, 10);
@@ -1803,7 +1867,7 @@ Tickets3.tpanel = {
         thread_id = thread_id || '';
         const self = this;
         this._roots(thread_id).forEach(function (root) {
-            const count = root.querySelectorAll('.' + self.class_new).length;
+            const count = root.querySelectorAll(self.selector_new).length;
             const badge = root.querySelector(self.new_comments);
             if (badge) {
                 if (count > 0) {
@@ -1856,6 +1920,40 @@ Tickets3.tpanel = {
             .catch(function () { cb([]); });
     }
 
+    /**
+     * Returns viewport coordinates of the caret inside a textarea using a
+     * mirrored div, so the dropdown appears right under the typed @query
+     * instead of at the bottom of a tall editor.
+     */
+    function caretCoords(textarea, position) {
+        const style = window.getComputedStyle(textarea);
+        const mirror = document.createElement('div');
+        const props = [
+            'boxSizing', 'width', 'fontFamily', 'fontSize', 'fontWeight',
+            'fontStyle', 'letterSpacing', 'lineHeight', 'textTransform',
+            'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+            'borderTopWidth', 'borderRightWidth', 'borderBottomWidth',
+            'borderLeftWidth', 'whiteSpace', 'wordWrap', 'overflowWrap', 'tabSize'
+        ];
+        props.forEach(function (p) { mirror.style[p] = style[p]; });
+        mirror.style.position = 'absolute';
+        mirror.style.visibility = 'hidden';
+        mirror.style.top = '0';
+        mirror.style.left = '-9999px';
+        mirror.style.height = 'auto';
+        mirror.style.whiteSpace = 'pre-wrap';
+        mirror.style.wordWrap = 'break-word';
+        mirror.textContent = textarea.value.slice(0, position);
+        const marker = document.createElement('span');
+        marker.textContent = '.';
+        mirror.appendChild(marker);
+        document.body.appendChild(mirror);
+        const x = marker.offsetLeft - textarea.scrollLeft;
+        const y = marker.offsetTop + marker.offsetHeight - textarea.scrollTop;
+        mirror.remove();
+        return { x: x, y: y };
+    }
+
     function initAutocomplete(textarea) {
         if (!mentionsEnabled() || !textarea) return;
         if (textarea.dataset && textarea.dataset.mentionsInit === '1') return;
@@ -1864,15 +1962,44 @@ Tickets3.tpanel = {
         let currentQuery = '';
         let debounceTimer = null;
         let requestId = 0;
+        let lastCaretPos = 0;
+
+        function closeDropdown() {
+            if (dropdown) { dropdown.remove(); dropdown = null; }
+        }
+
+        function positionDropdown() {
+            if (!dropdown) return;
+            const rect = textarea.getBoundingClientRect();
+            const caret = caretCoords(textarea, lastCaretPos);
+            const left = Math.min(rect.left + caret.x, window.innerWidth - dropdown.offsetWidth - 8);
+            const top = rect.top + caret.y + 4;
+            dropdown.style.left = Math.max(8, left) + 'px';
+            // Flip above the caret line if there is not enough space below.
+            if (top + dropdown.offsetHeight > window.innerHeight - 8 && rect.top > dropdown.offsetHeight + 8) {
+                dropdown.style.top = (rect.top + caret.y - dropdown.offsetHeight - markerLineHeight(textarea)) + 'px';
+            } else {
+                dropdown.style.top = Math.max(8, top) + 'px';
+            }
+        }
+
+        function markerLineHeight(el) {
+            const lh = parseFloat(window.getComputedStyle(el).lineHeight);
+            return isNaN(lh) ? parseFloat(window.getComputedStyle(el).fontSize) || 18 : lh;
+        }
+
+        window.addEventListener('scroll', positionDropdown, true);
+        window.addEventListener('resize', positionDropdown);
         textarea.addEventListener('input', function () {
             const pos = textarea.selectionStart;
             const text = textarea.value.slice(0, pos);
             const m = text.match(/@([a-zA-Z0-9_]{1,30})$/);
             if (!m) {
-                if (dropdown) { dropdown.remove(); dropdown = null; }
+                closeDropdown();
                 return;
             }
             currentQuery = m[1];
+            lastCaretPos = pos;
             const queryAtFetch = currentQuery;
             const posAtFetch = pos;
             const thisRequestId = ++requestId;
@@ -1885,7 +2012,7 @@ Tickets3.tpanel = {
                         dropdown = document.createElement('ul');
                         dropdown.className = 'tickets-mentions-dropdown';
                         dropdown.setAttribute('role', 'listbox');
-                        dropdown.style.cssText = 'position:absolute;z-index:9999;background:#fff;border:1px solid #ccc;list-style:none;padding:0;margin:0;max-height:200px;overflow:auto;';
+                        dropdown.style.cssText = 'position:fixed;z-index:9999;background:#fff;border:1px solid #ccc;list-style:none;padding:0;margin:0;max-height:200px;overflow:auto;';
                         document.body.appendChild(dropdown);
                     }
                     dropdown.innerHTML = '';
@@ -1900,16 +2027,13 @@ Tickets3.tpanel = {
                             const after = textarea.value.slice(posAtFetch);
                             textarea.value = before + '@' + u.username + ' ' + after;
                             textarea.selectionStart = textarea.selectionEnd = before.length + u.username.length + 2;
-                            dropdown.remove();
-                            dropdown = null;
+                            closeDropdown();
                             textarea.focus();
                         });
                         dropdown.appendChild(li);
                     });
-                    if (!users.length) { dropdown.remove(); dropdown = null; return; }
-                    const rect = textarea.getBoundingClientRect();
-                    dropdown.style.left = (rect.left + window.scrollX) + 'px';
-                    dropdown.style.top = (rect.bottom + window.scrollY) + 'px';
+                    if (!users.length) { closeDropdown(); return; }
+                    positionDropdown();
                 });
             }, 200);
         });
@@ -1917,7 +2041,7 @@ Tickets3.tpanel = {
             if (!dropdown) return;
             const items = Array.prototype.slice.call(dropdown.querySelectorAll('li'));
             if (!items.length) return;
-            if (e.key === 'Escape') { dropdown.remove(); dropdown = null; e.preventDefault(); return; }
+            if (e.key === 'Escape') { closeDropdown(); e.preventDefault(); return; }
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                 e.preventDefault();
                 let idx = items.indexOf(dropdown.querySelector('li.is-active'));
@@ -1938,7 +2062,7 @@ Tickets3.tpanel = {
             }
         });
         textarea.addEventListener('blur', function () {
-            setTimeout(function () { if (dropdown) { dropdown.remove(); dropdown = null; } }, 200);
+            setTimeout(closeDropdown, 200);
         });
     }
 

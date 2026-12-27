@@ -157,6 +157,7 @@ $_lang['ticket_unpublished_comment'] = 'Ваш комментарий будет
     . 'проверки.';
 $_lang['permission_denied'] = 'У вас недостаточно прав для этого действия.';
 $_lang['field_required'] = 'Это поле обязательно.';
+$_lang['field_invalid'] = 'Это поле имеет неверное значение.';
 $_lang['ticket_clear'] = 'Очистить';
 
 $_lang['ticket_comments_intro'] = 'Здесь собраны комментарии со всего сайта.';
@@ -181,6 +182,7 @@ $_lang['ticket_comment_reply'] = 'ответить';
 $_lang['ticket_comment_edit'] = 'изменить';
 $_lang['ticket_comment_create'] = 'Написать комментарий';
 $_lang['ticket_comment_update'] = 'Изменить комментарий';
+$_lang['ticket_comment_extra_fields'] = 'Дополнительные поля';
 $_lang['ticket_comment_preview'] = 'Предпросмотр';
 $_lang['ticket_comment_save'] = 'Написать';
 $_lang['ticket_comment_was_edited'] = 'Комментарий был изменён';
@@ -331,6 +333,7 @@ $_lang['ticket_rating_total'] = 'Всего';
 $_lang['ticket_rating_and'] = 'и';
 
 $_lang['ticket_file_select'] = 'Выберите файлы';
+$_lang['ticket_file_drop_hint'] = 'Перетащите файлы сюда или выберите на диске';
 $_lang['ticket_file_delete'] = 'Удалить';
 $_lang['ticket_file_restore'] = 'Восстановить';
 $_lang['ticket_file_insert'] = 'Вставить ссылку';

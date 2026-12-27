@@ -145,8 +145,7 @@ a.x-menu-item .x-menu-item-text .icon {
 
 /* Windows */
 .tickets3-window.tickets3 .x-form-label-top .x-form-item:first-of-type label.x-form-item-label,
-.tickets3-section-settings.tickets3 .x-form-label-top .x-form-item:first-of-type label.x-form-item-label,
-#modx-resource-settings.tickets3 .x-form-label-top .x-form-item:first-of-type label.x-form-item-label {
+.tickets3-section-settings.tickets3 .x-form-label-top .x-form-item:first-of-type label.x-form-item-label {
 	padding: 15px 0 4px !important;
 }
 
@@ -159,4 +158,14 @@ a.x-menu-item .x-menu-item-text .icon {
 }
 .tickets3-window .x-form-display-field {padding: 7px 0;}
 .tickets3-window.tickets3 .right-column {margin-right: 4px;}
+
+/* Settings fieldsets on the ticket resource tab should match
+   the native MODX 3 panel look (white card, subtle border). */
+#modx-resource-settings .x-fieldset {
+    background: #fff;
+    border: 1px solid #dfe5ee;
+    border-radius: 4px;
+    padding: 0;
+    margin: 0 0 12px;
+}
 .tickets3-window.tickets3 .reply_to {opacity: .9}

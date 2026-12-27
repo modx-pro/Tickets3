@@ -67,6 +67,7 @@ Tickets3.forms = {
             while (ancestor) {
                 if (ancestor.dataset && ancestor.dataset.commentId !== undefined) {
                     ancestor.classList.remove('comment--new');
+                    ancestor.removeAttribute('data-comment-new');
                 }
                 ancestor = ancestor.parentElement;
             }
@@ -144,6 +145,10 @@ Tickets3.forms = {
                     commentEditor.focus();
                 }
             }
+            form.querySelectorAll('[name^="properties["]').forEach(function (input) {
+                if (input.type === 'checkbox') input.checked = false;
+                else input.value = '';
+            });
             return false;
         },
 
@@ -222,6 +227,26 @@ Tickets3.forms = {
                     const emailInput = form.querySelector('[name="email"]');
                     if (response.data.email && emailInput) {
                         emailInput.value = response.data.email;
+                    }
+                    // Reset declared custom fields before populating, so values
+                    // from a previously edited comment do not leak through.
+                    form.querySelectorAll('[name^="properties["]').forEach(function (input) {
+                        if (input.type === 'checkbox') input.checked = false;
+                        else input.value = '';
+                    });
+                    if (response.data.properties && typeof response.data.properties === 'object') {
+                        Object.keys(response.data.properties).forEach(function (key) {
+                            const input = form.elements && form.elements['properties[' + key + ']']
+                                ? form.elements['properties[' + key + ']']
+                                : form.querySelector('[name="properties[' + CSS.escape(key) + ']"]');
+                            if (!input) return;
+                            const value = response.data.properties[key];
+                            if (input.type === 'checkbox') {
+                                input.checked = value === true || value === 1 || value === '1';
+                            } else {
+                                input.value = (value == null) ? '' : value;
+                            }
+                        });
                     }
 
                     let time = response.data.time;

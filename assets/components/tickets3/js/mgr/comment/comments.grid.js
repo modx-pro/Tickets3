@@ -205,6 +205,16 @@ Ext.extend(Tickets3.grid.Comments, MODx.grid.Grid, {
                         });
                         w.fp.getForm().reset();
                         w.fp.getForm().setValues(record);
+                        // Ext setValues only maps top-level keys, so populate
+                        // declared additional fields from record.properties.
+                        if (record.properties && typeof record.properties === 'object') {
+                            Object.keys(record.properties).forEach(function (key) {
+                                const field = w.fp.getForm().findField('properties[' + key + ']');
+                                if (field) {
+                                    field.setValue(record.properties[key]);
+                                }
+                            });
+                        }
                         w.show(e.target);
                     }, scope: this
                 }

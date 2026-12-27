@@ -121,6 +121,7 @@ $_lang['ticket_err_vote_comment_days'] = 'The time for voting for this comment h
 $_lang['ticket_unpublished_comment'] = 'Your comment will be published after moderation.';
 $_lang['permission_denied'] = 'You do not have permissions for this action.';
 $_lang['field_required'] = 'This field is required.';
+$_lang['field_invalid'] = 'This field has an invalid value.';
 $_lang['ticket_clear'] = 'Clear';
 
 $_lang['ticket_comments_intro'] = 'Here are comments from the entire site.';
@@ -145,6 +146,7 @@ $_lang['ticket_comment_reply'] = 'reply';
 $_lang['ticket_comment_edit'] = 'edit';
 $_lang['ticket_comment_create'] = 'Write comment';
 $_lang['ticket_comment_update'] = 'Edit comment';
+$_lang['ticket_comment_extra_fields'] = 'Additional fields';
 $_lang['ticket_comment_preview'] = 'Preview';
 $_lang['ticket_comment_save'] = 'Write';
 $_lang['ticket_comment_was_edited'] = 'Comment was edited';
@@ -278,6 +280,7 @@ $_lang['ticket_rating_total'] = 'Total';
 $_lang['ticket_rating_and'] = 'and';
 
 $_lang['ticket_file_select'] = 'Select files';
+$_lang['ticket_file_drop_hint'] = 'Drag files here or choose from disk';
 $_lang['ticket_file_delete'] = 'Delete';
 $_lang['ticket_file_restore'] = 'Restore';
 $_lang['ticket_file_insert'] = 'Insert link';

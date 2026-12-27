@@ -290,8 +290,8 @@ class Tickets3Section extends \MODX\Revolution\modResource
     {
         $q = $this->xpdo->newQuery('tickets3\Model\Ticket', array('parent' => $this->id, 'published' => 1,
             'deleted' => 0));
-        $q->leftJoin('tickets3\Model\TicketView', 'Views');
-        $q->select('COUNT(Views.parent) as views');
+        $q->leftJoin('tickets3\Model\TicketView', 'Views', '`Views`.`parent` = `Ticket`.`id`');
+        $q->select('COUNT(`Views`.`parent`) as `views`');
 
         $count = 0;
         if ($q->prepare() && $q->stmt->execute()) {
@@ -311,8 +311,8 @@ class Tickets3Section extends \MODX\Revolution\modResource
     {
         $q = $this->xpdo->newQuery('tickets3\Model\Ticket', array('parent' => $this->id, 'published' => 1,
             'deleted' => 0));
-        $q->leftJoin('tickets3\Model\TicketStar', 'Stars');
-        $q->select('COUNT(Stars.owner) as views');
+        $q->leftJoin('tickets3\Model\TicketStar', 'Stars', '`Stars`.`id` = `Ticket`.`id` AND `Stars`.`class` = \'tickets3\\Model\\Ticket\'');
+        $q->select('COUNT(`Stars`.`owner`) as `stars`');
 
         $count = 0;
         if ($q->prepare() && $q->stmt->execute()) {

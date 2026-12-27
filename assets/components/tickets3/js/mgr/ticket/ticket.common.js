@@ -32,7 +32,6 @@ Ext.extend(Tickets3.panel.Ticket, MODx.panel.Resource, {
                     if (tab.id == 'modx-resource-settings') {
                         tab.items = this.getMainFields(config);
                         tab.labelAlign = 'top';
-                        tab.cls += ' tickets3';
                     }
 
                     if (tab.id == 'modx-page-settings') {

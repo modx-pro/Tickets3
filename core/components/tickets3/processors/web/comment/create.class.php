@@ -195,6 +195,32 @@ class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
         if (!$text = \Tickets3\Tickets3::trimScalar($this->getProperty('text'))) {
             return $this->modx->lexicon('ticket_comment_err_empty');
         }
+
+        // Validate additional comment fields declared in the snippet.
+        $threadProps = $this->thread->get('properties');
+        if (is_array($threadProps) && isset($threadProps['fields'])) {
+            $fieldsRaw = $threadProps['fields'];
+        } else {
+            $fieldsRaw = $this->tickets3ConfigValue('fields', '');
+        }
+        if (is_string($fieldsRaw) && $fieldsRaw !== '') {
+            $fields = json_decode($fieldsRaw, true);
+            if (is_array($fields)) {
+                foreach ($fields as $field) {
+                    if (empty($field['name'])) {
+                        continue;
+                    }
+                    $name = (string)$field['name'];
+                    if (!empty($field['required'])) {
+                        $props = $this->getProperty('properties');
+                        $value = (is_array($props) && isset($props[$name])) ? $props[$name] : '';
+                        if (\Tickets3\Tickets3::trimScalar($value) === '') {
+                            $this->addFieldError('properties[' . $name . ']', $this->modx->lexicon('field_required'));
+                        }
+                    }
+                }
+            }
+        }
         if (!$this->getProperty('email') && $this->modx->user->isAuthenticated($this->modx->context->key)) {
             return $this->modx->lexicon('ticket_comment_err_no_email');
         }
@@ -242,9 +268,60 @@ class Create extends \MODX\Revolution\Processors\Model\CreateProcessor
         $properties = $this->getProperties();
         $add = array();
         $meta = $this->modx->getFieldMeta('tickets3\Model\TicketComment');
+        if (isset($properties['properties']) && is_array($properties['properties'])) {
+            foreach ($properties['properties'] as $pk => $pv) {
+                if (!is_scalar($pv)) {
+                    continue;
+                }
+                $add[(string)$pk] = $this->modx->stripTags($pv);
+            }
+            unset($properties['properties']);
+        }
         foreach ($properties as $k => $v) {
-            if (!isset($meta[$k])) {
+            if (!isset($meta[$k]) && is_scalar($v)) {
                 $add[$k] = $this->modx->stripTags($v);
+            }
+        }
+
+        // Restrict to declared additional fields when a fields config is
+        // present, so arbitrary request keys cannot be persisted.
+        $threadProps = $this->thread->get('properties');
+        $fieldsRaw = (is_array($threadProps) && isset($threadProps['fields']))
+            ? $threadProps['fields']
+            : $this->tickets3ConfigValue('fields', '');
+        if (is_string($fieldsRaw) && $fieldsRaw !== '') {
+            $declared = array();
+            $decoded = json_decode($fieldsRaw, true);
+            if (is_array($decoded)) {
+                foreach ($decoded as $f) {
+                    if (!empty($f['name'])) {
+                        $declared[(string)$f['name']] = $f;
+                    }
+                }
+            }
+            if ($declared) {
+                foreach (array_keys($add) as $k) {
+                    if (!isset($declared[$k])) {
+                        unset($add[$k]);
+                    }
+                }
+                // Type validation for number/rating fields.
+                foreach ($declared as $name => $f) {
+                    $type = $f['type'] ?? 'text';
+                    if (($type === 'number' || $type === 'rating') && isset($add[$name]) && $add[$name] !== '' && !is_numeric($add[$name])) {
+                        $this->addFieldError('properties[' . $name . ']', $this->modx->lexicon('field_invalid'));
+                        unset($add[$name]);
+                    } elseif (($type === 'number' || $type === 'rating') && isset($add[$name]) && $add[$name] !== '') {
+                        $value = floatval($add[$name]);
+                        if (isset($f['min']) && $value < floatval($f['min'])) {
+                            $this->addFieldError('properties[' . $name . ']', $this->modx->lexicon('field_invalid'));
+                            unset($add[$name]);
+                        } elseif (isset($f['max']) && $value > floatval($f['max'])) {
+                            $this->addFieldError('properties[' . $name . ']', $this->modx->lexicon('field_invalid'));
+                            unset($add[$name]);
+                        }
+                    }
+                }
             }
         }
         if (!$this->getProperty('published')) {

@@ -20,6 +20,8 @@
             {$files}
         </div>
 
+        {$fields}
+
         <div class="comment-form__actions form-actions">
             <input type="button" class="btn btn-default comment-form__preview-btn" data-action="comment-preview" value="[[%ticket_comment_preview]]"
                    title="Ctrl + Enter"/>

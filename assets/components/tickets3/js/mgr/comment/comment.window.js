@@ -58,9 +58,10 @@ Ext.extend(Tickets3.window.CreateComment, MODx.Window, {
             name: 'text',
             id: 'tickets3-comment-text',
             cls: 'richtext',
+            height: 120,
             anchor: is_reply
                 ? '99% -140'
-                : '99% -0',
+                : '99%',
         }, {
             xtype: is_reply
                 ? 'textarea'
@@ -83,6 +84,8 @@ Tickets3.window.UpdateComment = function (config) {
     Ext.applyIf(config, {
         title: _('ticket_comment_update'),
         action: 'Tickets3\\Processors\\Mgr\\Comment\\Update',
+        height: 620,
+        autoScroll: true
     });
     Tickets3.window.UpdateComment.superclass.constructor.call(this, config);
 };
@@ -98,7 +101,8 @@ Ext.extend(Tickets3.window.UpdateComment, Tickets3.window.CreateComment, {
             name: 'text',
             id: 'tickets3-comment-text',
             cls: 'richtext',
-            anchor: '99% -210'
+            height: 120,
+            anchor: '99%'
         }, {
             items: [{
                 layout: 'form',
@@ -118,9 +122,77 @@ Ext.extend(Tickets3.window.UpdateComment, Tickets3.window.CreateComment, {
                         cls: 'right-column',
                         items: this.getRightFields(config),
                     }]
+                }, {
+                    xtype: 'fieldset',
+                    title: _('ticket_comment_extra_fields'),
+                    autoHeight: true,
+                    hidden: this.getPropertiesFields(config).length === 0,
+                    items: this.getPropertiesFields(config)
                 }]
             }]
         }];
+    },
+
+    /**
+     * Builds editable controls for additional comment fields declared in
+     * the snippet/system settings and stored in comment.properties.
+     */
+    getPropertiesFields: function (config) {
+        const raw = config.record && config.record.fields;
+        if (!raw) {
+            return [];
+        }
+        let fields;
+        try {
+            fields = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        } catch (e) {
+            return [];
+        }
+        if (!Array.isArray(fields)) {
+            return [];
+        }
+        const values = (config.record && config.record.properties) || {};
+        const items = [];
+        fields.forEach(function (field) {
+            if (!field || !field.name) {
+                return;
+            }
+            const name = String(field.name);
+            const value = values[name];
+            const base = {
+                fieldLabel: field.label || name,
+                name: 'properties[' + name + ']',
+                anchor: '100%',
+                allowBlank: !field.required
+            };
+            if (field.type === 'checkbox') {
+                items.push(Ext.apply({
+                    xtype: 'xcheckbox',
+                    boxLabel: field.label || name,
+                    hideLabel: true,
+                    checked: value === true || value === 1 || value === '1',
+                    inputValue: 1
+                }, base));
+            } else if (field.type === 'textarea') {
+                items.push(Ext.apply({
+                    xtype: 'textarea',
+                    value: value == null ? '' : String(value)
+                }, base));
+            } else if (field.type === 'number' || field.type === 'rating') {
+                items.push(Ext.apply({
+                    xtype: 'numberfield',
+                    minValue: field.min !== undefined ? Number(field.min) : undefined,
+                    maxValue: field.max !== undefined ? Number(field.max) : undefined,
+                    value: value == null ? '' : Number(value)
+                }, base));
+            } else {
+                items.push(Ext.apply({
+                    xtype: 'textfield',
+                    value: value == null ? '' : String(value)
+                }, base));
+            }
+        });
+        return items;
     },
 
     getLeftFields: function (config) {

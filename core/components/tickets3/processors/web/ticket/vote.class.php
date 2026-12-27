@@ -19,6 +19,47 @@ class Vote extends \MODX\Revolution\Processors\Model\CreateProcessor
 
 
     /**
+     * Handle refrain (value = 0) as an unvote: remove the user's
+     * existing vote and recompute the rating. Otherwise fall through
+     * to the normal create flow.
+     *
+     * @return array|string
+     */
+    public function process()
+    {
+        $value = (int)$this->getProperty('value');
+
+        if (!$this->modx->user->isAuthenticated($this->modx->context->key)) {
+            return $this->failure($this->modx->lexicon('permission_denied'));
+        }
+
+        $id = (int)$this->getProperty('id');
+        if (!$this->ticket = $this->modx->getObject('MODX\\Revolution\\modResource', $id)) {
+            return $this->failure($this->modx->lexicon('ticket_err_ticket'));
+        }
+        if ($this->ticket->createdby == $this->modx->user->id) {
+            return $this->failure($this->modx->lexicon('ticket_err_vote_own'));
+        }
+
+        $existing = $this->modx->getObject('tickets3\\Model\\TicketVote', array(
+            'id' => $id,
+            'createdby' => $this->modx->user->id,
+            'class' => 'tickets3\\Model\\Ticket',
+        ));
+        if ($existing) {
+            $existing->remove();
+            if ($value === 0) {
+                $rating = $this->ticket->getRating();
+                $this->ticket->setProperties($rating, 'tickets3', true);
+                $this->ticket->save();
+                return $this->success('', $rating);
+            }
+        }
+
+        return parent::process();
+    }
+
+    /**
      * @return bool|null|string
      */
     public function beforeSet()

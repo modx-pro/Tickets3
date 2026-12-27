@@ -18,6 +18,9 @@ $scriptProperties['resource'] = $modx->resource->get('id');
 $scriptProperties['fastMode'] = true;
 $scriptProperties['snippetPrepareComment'] = $modx->getOption('tickets3.snippet_prepare_comment');
 $scriptProperties['commentEditTime'] = $modx->getOption('tickets3.comment_edit_time', null, 180);
+$scriptProperties['fields'] = array_key_exists('fields', $scriptProperties)
+    ? $scriptProperties['fields']
+    : $modx->getOption('tickets3.fields', null, '');
 
 $depth = $modx->getOption('depth', $scriptProperties, 0);
 $threadTree = filter_var($modx->getOption('tree', $scriptProperties, true), FILTER_VALIDATE_BOOLEAN);
@@ -387,6 +390,47 @@ if (!empty($allowFiles) && $Tickets3->authenticated) {
     $Tickets3->config['pending_form_key'] = $key;
     $pls['files'] = $Tickets3->getFileComment();
 }
+
+// Additional comment fields (reviews etc.): declarative JSON list.
+$fieldsHtml = '';
+$fieldsRaw = isset($scriptProperties['fields']) ? $scriptProperties['fields'] : '';
+if (is_string($fieldsRaw) && $fieldsRaw !== '') {
+    $fields = json_decode($fieldsRaw, true);
+    if (is_array($fields)) {
+        foreach ($fields as $field) {
+            if (empty($field['name'])) {
+                continue;
+            }
+            $rawName = (string)$field['name'];
+            // Normalize field names to a safe identifier so they can be
+            // used as array keys, HTML ids and JS selectors without
+            // surprises (spaces, brackets, quotes are stripped).
+            $rawName = preg_replace('/[^A-Za-z0-9_-]/', '', $rawName);
+            if ($rawName === '') {
+                continue;
+            }
+            $name = htmlspecialchars($rawName, ENT_QUOTES, 'UTF-8');
+            $label = htmlspecialchars((string)($field['label'] ?? $rawName), ENT_QUOTES, 'UTF-8');
+            $type = $field['type'] ?? 'text';
+            $required = !empty($field['required']) ? ' required' : '';
+            $fieldsHtml .= '<div class="comment-form__field form-group">'
+                . '<label class="comment-form__label" for="comment-field-' . $name . $idSuffix . '">' . $label . '</label>';
+            if ($type === 'textarea') {
+                $fieldsHtml .= '<textarea name="properties[' . $name . ']" id="comment-field-' . $name . $idSuffix . '" class="form-control comment-form__input"' . $required . '></textarea>';
+            } elseif ($type === 'number' || $type === 'rating') {
+                $min = isset($field['min']) ? ' min="' . htmlspecialchars((string)$field['min'], ENT_QUOTES, 'UTF-8') . '"' : '';
+                $max = isset($field['max']) ? ' max="' . htmlspecialchars((string)$field['max'], ENT_QUOTES, 'UTF-8') . '"' : '';
+                $fieldsHtml .= '<input type="number" name="properties[' . $name . ']" id="comment-field-' . $name . $idSuffix . '" class="form-control comment-form__input"' . $min . $max . $required . '/>';
+            } elseif ($type === 'checkbox') {
+                $fieldsHtml .= '<input type="checkbox" name="properties[' . $name . ']" value="1" id="comment-field-' . $name . $idSuffix . '"' . $required . '/>';
+            } else {
+                $fieldsHtml .= '<input type="text" name="properties[' . $name . ']" id="comment-field-' . $name . $idSuffix . '" class="form-control comment-form__input"' . $required . '/>';
+            }
+            $fieldsHtml .= '<span class="comment-form__error error" data-error></span></div>';
+        }
+    }
+}
+$pls['fields'] = $fieldsHtml;
 
 if (!$Tickets3->authenticated && empty($allowGuest)) {
     $form = $pdoFetch->getChunk($tplLoginToComment);

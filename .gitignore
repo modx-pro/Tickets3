@@ -15,3 +15,5 @@ core/components/tickets3/.phpunit.result.cache
 /pdotools3-src/
 /jevix-src/
 /modx33src/
+.agents/
+skills-lock.json

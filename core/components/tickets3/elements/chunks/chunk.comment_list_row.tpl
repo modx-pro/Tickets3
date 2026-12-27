@@ -1,4 +1,4 @@
-<div class="comment comment--row{$comment_new_class}{$guest}" id="comment-{$id}" data-comment-id="{$id}" data-id="{$id}">
+<div class="comment comment--row{$comment_new_class}{$guest}" id="comment-{$id}" data-comment-id="{$id}" data-id="{$id}"{$comment_new_attr}>
     <div class="comment__body{$bad_class}" data-comment-body>
         <div class="comment__header">
             <img src="{$avatar}" class="comment__avatar" alt=""/>
@@ -17,6 +17,14 @@
         <div class="comment__text">
             {$text}
         </div>
+        {if !empty($properties)}
+            <div class="comment__properties">
+                {if !empty($properties.title)}<div class="comment__property comment__property--title"><strong>{$properties.title|escape}</strong></div>{/if}
+                {if !empty($properties.rating)}<div class="comment__property comment__property--rating">Оценка: {$properties.rating}</div>{/if}
+                {if !empty($properties.pros)}<div class="comment__property comment__property--pros">Достоинства: {$properties.pros|escape}</div>{/if}
+                {if !empty($properties.recommend)}<div class="comment__property comment__property--recommend">Рекомендую</div>{/if}
+            </div>
+        {/if}
     </div>
 
     <a href="[[~[[+section.id]]]]" class="comment__section"><svg class="tickets3-icon" viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 3h5l1.5 2H15v9H1V3zm1 3v7h12V7H2z"/></svg>

@@ -128,6 +128,7 @@ $_lang['ticket_err_vote_comment_days'] = 'Der Zeitraum für die Bewertungen dies
 $_lang['ticket_unpublished_comment'] = 'Ihr Kommentar wird nach der Moderation veröffentlicht.';
 $_lang['permission_denied'] = 'Für diese Aktion haben Sie keine Berechtigung.';
 $_lang['field_required'] = 'Dieses Feld wird benötigt.';
+$_lang['field_invalid'] = 'Dieses Feld hat einen ungültigen Wert.';
 $_lang['ticket_clear'] = 'Löschen';
 
 $_lang['ticket_comments_intro'] = 'Hier finden Sie die Kommentare der gesamten Webseite.';
@@ -280,6 +281,7 @@ $_lang['ticket_rating_total'] = 'Alle';
 $_lang['ticket_rating_and'] = 'und';
 
 $_lang['ticket_file_select'] = 'Dateien auswählen';
+$_lang['ticket_file_drop_hint'] = 'Dateien hierher ziehen oder von der Festplatte wählen';
 $_lang['ticket_file_delete'] = 'Löschen';
 $_lang['ticket_file_restore'] = 'Wiederherstellen';
 $_lang['ticket_file_insert'] = 'Link einfügen';
@@ -338,6 +340,7 @@ $_lang['ticket_email_reply'] = 'Antworten';
 $_lang['subscribes'] = 'Abonnements';
 $_lang['ticket_comment_reply_to'] = 'Antwort an';
 $_lang['ticket_comment_update'] = 'Kommentar bearbeiten';
+$_lang['ticket_comment_extra_fields'] = 'Zusätzliche Felder';
 $_lang['ticket_comment_upload_auth'] = 'Sie müssen angemeldet sein, um Dateien hochladen zu können.';
 $_lang['ticket_deleted_text'] = 'Gelöscht';
 $_lang['ticket_email_subscribed_author'] = 'Der Benutzer <b>[[+fullname]]</b>, den Sie abonniert haben, hat ein neues '
