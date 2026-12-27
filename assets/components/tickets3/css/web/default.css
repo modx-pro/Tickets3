@@ -369,6 +369,7 @@
 .vote { float: right; display: inline-flex; align-items: center; gap: 4px; color: var(--t3-muted); font-size: 13px; }
 .vote__value { font-weight: 700; min-width: 1.5em; text-align: center; }
 .vote--active .vote__button { cursor: pointer; }
+.vote--inactive .vote__button--voted { cursor: pointer; }
 .vote--active .vote__button--plus:hover,
 .vote--inactive .vote__button--plus.vote__button--voted,
 .vote__value--positive { color: var(--t3-success); }

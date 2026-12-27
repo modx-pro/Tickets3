@@ -17,6 +17,43 @@ class Vote extends \MODX\Revolution\Processors\Model\CreateProcessor
 
 
     /**
+     * Handle refrain (value = 0) as an unvote.
+     *
+     * @return array|string
+     */
+    public function process()
+    {
+        $value = (int)$this->getProperty('value');
+
+        if (!$this->modx->user->isAuthenticated($this->modx->context->key)) {
+            return $this->failure($this->modx->lexicon('permission_denied'));
+        }
+
+        $id = (int)$this->getProperty('id');
+        if (!$this->comment = $this->modx->getObject('tickets3\\Model\\TicketComment', compact('id'))) {
+            return $this->failure($this->modx->lexicon('ticket_comment_err_comment'));
+        }
+        if ($this->comment->createdby == $this->modx->user->id) {
+            return $this->failure($this->modx->lexicon('ticket_comment_err_vote_own'));
+        }
+
+        $existing = $this->modx->getObject('tickets3\\Model\\TicketVote', array(
+            'id' => $id,
+            'createdby' => $this->modx->user->get('id'),
+            'class' => 'tickets3\\Model\\TicketComment',
+        ));
+        if ($existing) {
+            $existing->remove();
+            if ($value === 0) {
+                $rating = $this->comment->updateRating();
+                return $this->success('', $rating);
+            }
+        }
+
+        return parent::process();
+    }
+
+    /**
      * @return bool|null|string
      */
     public function beforeSet()
