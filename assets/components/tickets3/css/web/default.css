@@ -544,8 +544,27 @@ button.star__button {
 .upload__list .file .file__restore,
 .upload__list .file--deleted .file__delete { display: none; }
 .upload__list .file--deleted .file__restore { display: inline; }
-.upload__list .file .file__delete { color: var(--t3-danger); }
-.upload__list .file .file__restore { color: var(--t3-success); }
+.upload__list .file .file__delete,
+.upload__list .file .file__restore,
+.upload__list .file .file__insert {
+    display: inline-block;
+    margin: 2px 0;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    border: 1px solid var(--t3-border);
+    border-radius: var(--t3-radius-sm);
+    background: var(--t3-bg);
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.upload__list .file .file__delete { color: var(--t3-danger); border-color: var(--t3-danger); }
+.upload__list .file .file__delete:hover { background: var(--t3-danger-bg); }
+.upload__list .file .file__restore { color: var(--t3-success); border-color: var(--t3-success); }
+.upload__list .file .file__restore:hover { background: var(--t3-success-soft); }
+.upload__list .file .file__insert { color: var(--t3-accent); border-color: var(--t3-accent); }
+.upload__list .file .file__insert:hover { background: var(--t3-accent-soft); }
 .file__link { color: var(--t3-accent); text-decoration: none; }
 .clearfix, .upload__clearfix { clear: both; }
 
