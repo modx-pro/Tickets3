@@ -44,8 +44,6 @@ favorites, subscriptions, file uploads and email notifications.
   subscriptions.
 - **pdoTools3 / Fenom ready** — listings render through the Fenom-first
   pipeline while legacy MODX tags keep working.
-- **Upgrade path from 1.x** — same tables and namespace; verified against a
-  real MODX 2 dump.
 
 ## Quick start
 
