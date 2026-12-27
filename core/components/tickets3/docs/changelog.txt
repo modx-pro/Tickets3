@@ -3,114 +3,307 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
-## [Unreleased]
+## [1.0.0-beta] - 2026-12-27
 
-Первый релиз Tickets3 для MODX Revolution 3. Имя пакета остаётся `Tickets3`, версия `1.0.0-pl`. Пространство имён `tickets3` и таблицы `modx_tickets3_*` сохранены. Сайт с Tickets3 1.x обновляется установкой этого пакета после перехода на MODX 3.
+First beta release of Tickets3 for MODX Revolution 3. The package keeps the
+name `Tickets3`, the namespace `tickets3` and the `modx_tickets3_*` tables.
 
-Нужны MODX 3.2.0 или новее, PHP 8.2 или новее и pdoTools3. По умолчанию без Jevix тикет и комментарий не сохраняются. FormIt нужен для свойства `&validate`.
+Requires MODX 3.2.0 or newer, PHP 8.2 or newer and pdoTools3. By default a
+ticket or comment is not saved without Jevix. FormIt is required for the
+`&validate` property.
 
 ### Added
 
-- Порт на MODX Revolution 3. Модель `tickets3\Model`, процессоры `Tickets3\Processors\{Web,Mgr}`, контроллеры менеджера, сниппеты и плагин работают в пространствах имён MODX 3. Списки идут через pdoTools3 и Fenom. Меню менеджера ставится через `modMenu`. Коннектор работает на `modConnectorRequest`.
-- Линия MODX 3 живёт в репозитории `modx-pro/Tickets3`. Имя пакета, пространство имён и таблицы те же, поэтому сайт 1.x обновляется на месте. Минимальный MODX 3.2.0, PHP 8.2+.
-- Обновление 1.x переносит старые значения `class_key` и `class` (`Ticket`, `Tickets3Section`, `TicketComment`) в полные имена классов. Схемы `modx_tickets3_*` совпадают с линией 1.x. Обновление проверено на дампе 1.15.0.
-- FormIt остаётся необязательным. Если установлен FormIt для MODX 3, свойство `&validate` работает. Без FormIt сохранение пишет предупреждение в лог и пропускает проверку.
-- Синхронизация файлов с ms2Gallery на этой линии удалена: у ms2Gallery нет релиза для MODX 3. Файлы Tickets3 остаются в своём источнике и доступны в чанках.
-- Необязательная синхронизация с Gallery3x включается настройкой `tickets3.gallery3x_sync` и по умолчанию выключена. Файлы тикета и комментария появляются в галерее тикета (`gallery3x_files` и `gallery3x_attachments`). Файлы из источника Tickets3 не копируются (#12).
-- `TicketComments` может опрашивать новые комментарии. Пустой `&pollInterval=` берёт системную настройку `tickets3.comment_poll_interval`. По умолчанию оба значения 0, опрос выключен. Для авторизованного посетителя страница периодически вызывает `comment/getlist`, вставляет комментарии без дублей по id и обновляет бейдж панели. Скрытая вкладка ставит таймер на паузу. Пока посетитель пишет ответ, вставка не сдвигает форму и не забирает фокус (#16).
-- Гостевые комментарии можно ограничить honeypot и лимитом. `tickets3.antispam_guest_honeypot` по умолчанию выключен. Включённый honeypot добавляет скрытое поле. Заполненное значение не сохраняет комментарий. `tickets3.antispam_guest_limit` по умолчанию 0. Положительный лимит считает сохранения с одного IP и одной сессии за `tickets3.antispam_guest_window` секунд и отвечает текстом из лексикона. Авторизованных посетителей эти проверки не касаются (#18).
-- Свойство `&maxComments` ограничивает дерево комментариев самыми новыми записями. Недостающих предков сниппет подгружает, чтобы дерево не рвалось. В плоском режиме свойство не действует.
+- Port to MODX Revolution 3. The `tickets3\Model` model, the
+  `Tickets3\Processors\{Web,Mgr}` processors, manager controllers, snippets
+  and the plugin run in MODX 3 namespaces. Listings go through pdoTools3 and
+  Fenom. The manager menu is installed via `modMenu`. The connector runs on
+  `modConnectorRequest`.
+- The MODX 3 line lives in the `modx-pro/Tickets3` repository. The package
+  name, namespace and tables are unchanged. Minimum MODX 3.2.0, PHP 8.2+.
+- The 1.x upgrade migrates legacy `class_key` and `class` values (`Ticket`,
+  `Tickets3Section`, `TicketComment`) to their fully qualified class names.
+  The `modx_tickets3_*` schemas match the 1.x line.
+- FormIt stays optional. With a MODX 3-compatible FormIt installed, the
+  `&validate` property works. Without FormIt the save logs a warning and
+  skips validation.
+- File sync with ms2Gallery is removed on this line: ms2Gallery has no MODX 3
+  release. Tickets3 files stay in their own source and are available in
+  chunks.
+- Optional sync with Gallery3x is controlled by `tickets3.gallery3x_sync` and
+  is off by default. Ticket and comment files appear in the ticket gallery
+  (`gallery3x_files` and `gallery3x_attachments`). Files are not copied from
+  the Tickets3 source (#12).
+- `TicketComments` can poll for new comments. An empty `&pollInterval=`
+  falls back to the `tickets3.comment_poll_interval` system setting. Both
+  default to 0, polling is off. For an authenticated visitor the page
+  periodically calls `comment/getlist`, inserts comments without duplicates
+  by id and updates the panel badge. A hidden tab pauses the timer. While the
+  visitor is typing a reply, insertion does not shift the form or steal focus
+  (#16).
+- Guest comments can be limited with a honeypot and a rate limit.
+  `tickets3.antispam_guest_honeypot` is off by default. When enabled, a
+  hidden field is added; a filled value prevents saving the comment.
+  `tickets3.antispam_guest_limit` defaults to 0. A positive limit counts
+  saves from one IP and session within `tickets3.antispam_guest_window`
+  seconds and answers with a lexicon text. Authenticated visitors are not
+  affected (#18).
+- `&maxComments` limits the comment tree to the newest records. Missing
+  ancestors are loaded so the tree does not break. The property has no effect
+  in flat mode.
 
 ### Changed
 
-- Несколько вызовов `TicketForm` и `TicketComments` на одной странице получают разные id. Первый вызов сохраняет прежние id (`ticket-editor`, `comment-editor`). Следующие получают суффикс `-2`, `-3` либо явный `&instance`. Скрипты сайта, которые ищут `#ticket-editor` и `#comment-editor`, на первой форме продолжают работать. На дополнительных формах id другой. Обёртки загрузки больше не держат id `ticket-files-*`. JS находит их по `data-upload-*` внутри формы. Свой чанк формы нужно обновить, если в нём нет плейсхолдера `{$id_suffix}`. MODX подставляет один результат во все одинаковые теги сниппета, поэтому второй вызов на странице должен отличаться хотя бы свойством, например свойство `instance` со значением `2`. Черновые файлы остаются у формы, которая их загрузила. Список файлов сортируется по `TicketFile.rank`. После сохранения черновика первая форма открывается по `tid`, следующая по `tid-2` или `tid` плюс суффикс instance. Общий `tid` больше не переводит все формы страницы в правку одного тикета. Редирект снимает `&amp;` из `HTTP_REFERER`, иначе вторая форма открывала битый адрес (#15).
-- Стандартные фронтенд-чанки и кнопки звезды и воздержания рисуют встроенный SVG вместо `glyphicon`. Сайты без Bootstrap больше не показывают пустые места вместо иконок. Свои чанки с `glyphicon` пакет не меняет (#17).
-- Фронтенд-разметка переписана на BEM. Блоки: `comment`, `vote`, `star`, `ticket-item`, `ticket-meta`, `section-item`, `latest-item`, `subscribe`, `ticket-form`, `comment-form`, `upload`/`file`, `tpanel`, `messages`, `editor`. Модификаторы и HTML для голосований, звёзд и captcha отдаёт PHP (`decorateVoteStar()`, `decorateFileItem()`). JS-хуки переведены с классов на атрибуты `data-*` (`data-action`, `data-vote-target`, `data-star-target`, `data-comment-*`, `data-upload-*`, `data-preview-placeholder`). Сайт со своими чанками и CSS на классах `ticket-comment-*`, `ticket-rating` и `ticket-star` нужно обновить.
-- Чанки переведены на Fenom. Простые плейсхолдеры `[[+field]]` стали `{$field}`, `[[+field:htmlent]]` стали `{$field|escape}`. Точечные плейсхолдеры, `[[%lexicon]]` и условные модификаторы остаются на запасном разборе MODX.
-- Скрипт фронтенда написан без jQuery. События `tickets3_*` приходят как `CustomEvent`. Если на странице загружен jQuery, те же события дублируются через него. Путь `tickets3.frontend_js` и публичные имена `Tickets3.*` не менялись. `default.js` собирается из модулей `_build/frontend-js` (#89).
-- Удаление и восстановление тикета на фронтенде сохраняют прежнее правило автора и удалившего поверх процессоров ресурса MODX 3. Создание и правка раздела и тикета идут через процессоры ресурса MODX 3 с закреплённым `getInstance()`.
-- Загрузка файлов больше не оставляет колонку `thumb` пустой. На строгом MySQL 8 вставка без неё падала, и файл не сохранялся, хотя интерфейс сообщал об успехе (#281).
-- Файловые методы `fileUpload`, `fileDelete`, `fileSort`, проверка прав и `decorateFileItem` вынесены в `Tickets3\Service\Files`. Публичные сигнатуры фасада `Tickets3` не менялись (#88).
-- Санитизация `Tickets3::Jevix()` и `Tickets3::sanitizeString()` вынесена в `Tickets3\Service\Jevix`. Публичные сигнатуры фасада не менялись (#88).
-- Почтовые методы `sendTicketMails()`, `sendCommentMails()` и `addQueue()` вынесены в `Tickets3\Service\Mail`. Публичные сигнатуры фасада не менялись (#88).
-- Методы комментариев и ветки (`previewComment`, `saveComment`, голос и звезда, `getComment`, `getNewComments`, `templateNode`, `subscribeThread`, `getCaptcha`) вынесены в `Tickets3\Service\Comments`. Публичные сигнатуры фасада не менялись (#88).
-- Формы тикета, голос и звезда тикета, подписки на раздел и автора вынесены в `Tickets3\Service\TicketForms`. Публичные сигнатуры фасада не менялись (#88).
-- Файловые процессоры и `TicketFile` больше не копируют путь к `Gallery3xSync.php`. Класс поднимает автозагрузка `tickets3\Model\*` в bootstrap пакета (#90).
-- В менеджере убран Bootstrap 3 (`bootstrap.buttons.css`). Его глобальные `.btn` спорили со стилями MODX 3 на страницах Tickets3. Кнопкам действий в гридах оставлены стили в `tickets3.css`. Иконки `reply` и `power-off` рисуются весом 900.
-- Вкладка «Настройки раздела» на создании и правке секции стоит в той же белой панели с отступом 15px, что комментарии, подписки и группы ресурсов.
+- Several `TicketForm` and `TicketComments` calls on one page get different
+  ids. The first call keeps the old ids (`ticket-editor`, `comment-editor`);
+  later ones get the `-2`, `-3` suffix or an explicit `&instance`. Site
+  scripts that look for `#ticket-editor` and `#comment-editor` keep working on
+  the first form; additional forms have a different id. Upload wrappers no
+  longer hard-code `ticket-files-*` ids; JS finds them through `data-upload-*`
+  inside the form. A custom form chunk must include the `{$id_suffix}`
+  placeholder. MODX substitutes one result into identical snippet tags, so a
+  second call on the page must differ in at least one property, for example
+  `instance` set to `2`. Draft files stay with the form that uploaded them.
+  The file list is sorted by `TicketFile.rank`. After saving a draft the first
+  form opens by `tid`, the next by `tid-2` or `tid` plus the instance suffix.
+  A shared `tid` no longer moves every form on the page into editing the same
+  ticket. The redirect strips `&amp;` from `HTTP_REFERER`, otherwise the
+  second form opened a broken URL (#15).
+- The standard front-end chunks and the star/refrain buttons render the
+  built-in SVG instead of `glyphicon`. Sites without Bootstrap no longer show
+  empty spots instead of icons. Custom chunks with `glyphicon` are not
+  rewritten (#17).
+- The front-end markup is rewritten in BEM. Blocks: `comment`, `vote`, `star`,
+  `ticket-item`, `ticket-meta`, `section-item`, `latest-item`, `subscribe`,
+  `ticket-form`, `comment-form`, `upload`/`file`, `tpanel`, `messages`,
+  `editor`. Voting, stars and captcha HTML is produced by PHP
+  (`decorateVoteStar()`, `decorateFileItem()`). JS hooks moved from classes to
+  `data-*` attributes (`data-action`, `data-vote-target`, `data-star-target`,
+  `data-comment-*`, `data-upload-*`, `data-preview-placeholder`). Sites with
+  custom chunks and CSS on the `ticket-comment-*`, `ticket-rating` and
+  `ticket-star` classes must be updated.
+- Chunks are converted to Fenom. Simple placeholders `[[+field]]` became
+  `{$field}`, `[[+field:htmlent]]` became `{$field|escape}`. Targeted
+  placeholders, `[[%lexicon]]` and conditional modifiers stay on the MODX
+  fallback parser.
+- The front-end script is written without jQuery. `tickets3_*` events arrive
+  as `CustomEvent`. If jQuery is loaded on the page, the same events are
+  duplicated through it. The `tickets3.frontend_js` path and the public
+  `Tickets3.*` names are unchanged. `default.js` is built from the modules in
+  `_build/frontend-js` (#89).
+- Deleting and restoring a ticket on the front-end keeps the author and
+  deleter rules on top of the MODX 3 resource processors. Creating and
+  editing sections and tickets goes through the MODX 3 resource processors
+  with a pinned `getInstance()`.
+- File upload no longer leaves the `thumb` column empty. On strict MySQL 8
+  an insert without it failed, so the file was not saved even though the
+  interface reported success (#281).
+- The file methods `fileUpload`, `fileDelete`, `fileSort`, permission checks
+  and `decorateFileItem` moved into `Tickets3\Service\Files`. The public
+  `Tickets3` facade signatures did not change (#88).
+- Sanitization `Tickets3::Jevix()` and `Tickets3::sanitizeString()` moved into
+  `Tickets3\Service\Jevix`. The public facade signatures did not change (#88).
+- The mail methods `sendTicketMails()`, `sendCommentMails()` and `addQueue()`
+  moved into `Tickets3\Service\Mail`. The public facade signatures did not
+  change (#88).
+- Comment and thread methods (`previewComment`, `saveComment`, vote and star,
+  `getComment`, `getNewComments`, `templateNode`, `subscribeThread`,
+  `getCaptcha`) moved into `Tickets3\Service\Comments`. The public facade
+  signatures did not change (#88).
+- Ticket forms, ticket vote and star, section and author subscriptions moved
+  into `Tickets3\Service\TicketForms`. The public facade signatures did not
+  change (#88).
+- The file processors and `TicketFile` no longer copy the path to
+  `Gallery3xSync.php`. The class is loaded by the `tickets3\Model\*`
+  autoloader in the package bootstrap (#90).
+- Bootstrap 3 (`bootstrap.buttons.css`) is removed from the manager. Its
+  global `.btn` rules conflicted with MODX 3 styles on Tickets3 pages. Grid
+  action buttons keep their styles in `tickets3.css`. The `reply` and
+  `power-off` icons render at weight 900.
+- The "Section settings" tab on section create/edit sits in the same white
+  panel with a 15px inset as comments, subscriptions and resource groups.
 
 ### Removed
 
-- Из пакета убраны jQuery, markItUp, jGrowl и sisyphus. Текст редактируется встроенным редактором. Сайт, который брал jQuery из Tickets3, подключает свою копию.
+- jQuery, markItUp, jGrowl and sisyphus are removed from the package. Text is
+  edited with the built-in editor. A site that took jQuery from Tickets3
+  supplies its own copy.
 
 ### Fixed
 
-- Сохранение секции в менеджере больше не экранирует вызов `getTickets3` в содержимом. Плагин Tickets3 прячет скобки MODX до фильтра Jevix и возвращает их после сохранения (#136).
-- `TicketComments` с чужим `&thread` больше не переписывает `resource` ветки на текущую страницу. Новая ветка по-прежнему привязывается к странице, где её создали (#137).
-- `TicketLatest` не вызывает `str_replace` для полей-массивов и всегда передаёт ключ `guest` в чанк последних комментариев (#138).
-- Имя гостевого автора и неактивный голос используют цвет `#595959`. Кнопки голоса, звезды и ссылка на комментарий не меньше 24px. Кнопка черновика темнее, поле выбора файла получает доступное имя (#139).
-- Пункт меню менеджера сохраняет ключ `tickets3`. Первичный ключ `modMenu` это строка `text`, и сборка пакета сохраняет его при установке. Пункт стоит в меню «Пакеты» (#134).
-- На странице секции в менеджере снова виден грид тикетов с кнопкой «Создать тикет». Порт искал плоский список полей, а MODX 3 отдаёт вкладки. Панель добавляется в основную вкладку секции.
-- Чекбокс подписки на секцию получает `checked`, если текущий пользователь уже в `subscribers`. Обёртка `getTickets3` обрабатывает плейсхолдер `subscribed` (#127).
-- Чекбокс подписки на ветку в чанке комментариев печатает `checked`, а не `1`.
-- Счётчики тикета обновляются после гостевого комментария, просмотра и звезды. Перенос гостевого комментария в другую ветку пересчитывает оба тикета. Пересчёт рейтингов выбирает тикеты автора и записывает comments, views и stars в `tickets3_totals` (#128).
-- Сохранение секции в менеджере не стирает подписчиков. Форма менеджера вызывает `Resource/Update`, и MODX 3 находит процессор секции по `class_key` (#129).
-- `Tickets3.threadId()` экранирует id ветки. Числовое имя вроде `9004` больше не даёт селектор `#9004`. Ответ, правка и вставка комментария находят форму (#126). `threadId()` также принимает строку-селектор (#46).
-- Кнопка очистки корзины в менеджере тикетов открывает подтверждение и безвозвратно удаляет только удалённые тикеты. Живые тикеты и остальные ресурсы сайта остаются (#116, #50).
-- Обновление с Tickets3 1.15 заменяет литерал `%id` в URI существующих тикетов на числовой id. Резолвер не пересобирает URI через `setUri()`, поэтому дата и путь секции в сохранённом адресе остаются (#112). У новых тикетов `%id` тоже заменяется реальным id после сохранения.
-- «Заморозить URI» у тикета больше не включается сама при сохранении со сменой родителя или алиаса. Шаблон URI секции применяется только к новым и уже замороженным тикетам. При снятой галочке ядро пересобирает стандартный URI.
-- Резолвер `tables_values` заполняет `owner` у голосов на данных 1.x и использует подготовленные запросы (#41).
-- Сборка пакета останавливается при ошибке: нет файла, резолвера или file vehicle, модель устарела по schema stamp. Сбой резолвера пишется как ERROR, поле `created` получает корректную метку времени (#40).
-- Удаление Tickets3 удаляет источник Tickets3 Files и каталог `assets/images/tickets3`. Ошибки `save()`, `mkdir()` и `remove()` пишутся в лог (#45).
-- Черновик тикета остаётся в localStorage, если сохранение не удалось. `release()` вызывается только при `response.success` (#47).
-- В `files.js` слушатели drag and drop не копятся при повторной инициализации. Проверка `Tickets3Config.source` убирает TypeError. Ошибка разбора ответа показывается пользователю (#48).
-- В `section.common.js` флаг `syncsite` больше не сбрасывается из-за `parseInt(boolean)`. Чекбокс `uri_override` сразу показывает и скрывает поле URI (#49).
-- В `mgr/misc/utils.js` экранируются `title` и `value` при сборке HTML действий (#51).
-- В форме тикета менеджера поле псевдонима читает `config.record.id`.
-- Таймер автосохранения свой у каждой формы. Глобальный `window.timer` больше не общий.
-- `insertAtCaret` в редакторе вызывает событие `input`, чтобы автосохранение видело правку. Подписи редактора берутся из лексикона.
-- Проверка прав в файловых процессорах `delete`, `desc` и `sort` идёт через `Tickets3::canManageFile()`. Владелец, sudo, `Administrator` и `edit_document` получают один и тот же результат (#38).
-- Файлы тикета и комментария привязывает `TicketFile::attachFilesToObject()`. Ссылки, включая старые превью, обновляются одинаково при создании и правке (#37).
-- `ticket_meta` не пересчитывает и не сохраняет `TicketTotal` на каждом показе. Чтение тикета берёт готовые значения. Пересчёт остаётся в сохранении и отдельном пересчёте (#36).
-- Удаление тикета очищает все его ветки, файлы, голоса, звёзды, просмотры и действия автора. Счётчик `children` секции не уходит в минус (#35).
-- Полное удаление комментария, ветки и тикета, а также очистка корзины, снимают файлы комментариев из `tickets3_files` и источника файлов (#80).
-- Жёсткое удаление файла и тикета деактивирует связанные записи Gallery3x с маркером `tickets3-file:{id}` (#81).
-- Загрузка файла не отвечает успехом, если `TicketFile::save()` не записал строку. Процессор удаляет уже положенный в источник объект и возвращает `ticket_err_file_save` (#82).
-- Плагин `OnUserSave` читает `mode` и `user` из параметров события. Создание пользователя в менеджере создаёт `TicketAuthor` без предупреждения про `$mode` (#83).
-- Процессоры комментариев и тикетов не вызывают `trim()` от `null`, если обязательное поле не пришло в запросе (#85).
-- Сортировка файлов возвращает ошибку процессора, если `rank` не массив или пустой (#86).
-- Синхронизация Gallery3x считает md5 файла через `hash_file` и не читает содержимое целиком в память (#87).
-- Временные файлы загрузки и превью создаются вне webroot и удаляются после работы (#34).
-- Запросы в `Ticket::updateAuthorsActions()`, `Tickets3Section::updateAuthorsActions()`, `Tickets3Section::updateChildrenURIs()` и в выборке комментариев экранируют значения. URI и properties с кавычками не ломают запросы (#33).
-- Конфиг формы тикета и комментариев не копится в сессии без предела. `action.php` при пустом, неизвестном или просроченном `form_key` берёт конфиг по умолчанию и не отдаёт всю карту `TicketForm` (#32).
-- Грид тикетов в менеджере не дублирует тикет при нескольких ветках и показывает число опубликованных комментариев по всем веткам тикета (#31).
-- Голос за комментарий с `value=0` считается воздержанием, как у тикета. `rating_minus` хранится положительным счётчиком. Старые отрицательные значения нормализуются при показе (#30).
-- Удаление голоса возвращает агрегаты. Просроченные голоса снимает `TicketVote::removeExpired()`. Рейтинг пересчитывается только у затронутых комментариев (#29).
-- Служебные поля запроса (`csrf_token`, `form_key`, `requiredFields`, `allowGuest`, `captcha`, `action`) не пишутся в JSON `properties` комментария. При правке `properties` сливаются со старыми (#28).
-- `TicketComments` показывает голос и звезду текущего пользователя. Выборки сравнивают `class` с полным именем `tickets3\Model\TicketComment` (#26).
-- `TicketMeta` показывает голос текущего пользователя. Поле выбирается как `TicketVote.value`.
-- Удаление и восстановление тикета на сайте принимают только `tickets3\Model\Ticket`. Право `ticket_delete` не открывает чужие тикеты. Модерация из менеджера идёт через сессию менеджера (#27).
-- Голосование и звёзды на сайте слушают `[data-action="vote"]` и `[data-action="star"]`. Состояние задают модификаторы `vote--active`, `vote--inactive`, `star__button--stared` и `star__button--unstared`.
-- Гостевой комментарий получает класс `comment--guest`.
-- Списки `getTickets3`, `getComments` и `getTickets3Sections` снова показывают comments, views, rating и stars. Условия join экранируют обратный слэш в полном имени класса. То же исправлено в `classKey` дерева менеджера.
-- Ответ на комментарий вставляет форму рядом с блоком действий и больше не падает с `NotFoundError`.
-- Загрузка файлов на сайте находит элементы по `data-upload-*`. Пустое описание файла не ломает чанк.
-- Панель обновления веток показывается, когда есть новые комментарии.
-- `comment/getlist` выбирает колонки `TicketComment` по алиасу таблицы. Панель комментариев получает чужие комментарии новее watermark (#114).
-- Кнопки ответа, правки и нового комментария находят форму до остановки таймера. Ответ ставит `parent`, правка подставляет текст комментария (#115).
-- На MySQL 8 с `ONLY_FULL_GROUP_BY` списки `TicketComments`, `getTickets3` и `getComments` группируются по первичному ключу.
-- `Thread\Get` отдаёт поля комментария для показа и не отдаёт `raw`, `email` и `ip`.
-- `getStars` приводит `class` к полному имени класса перед выборкой тикетов и комментариев.
-- Удалённый в MODX 3 `xPDOObject::getProperties()` заменён на `get('properties')`. `TicketFile` и `TicketQueue` используют полные имена классов почты и источников файлов MODX 3.
-- `bootstrap.php` регистрирует пакет `tickets3\Model` на каждом запросе. Запрос процессора через коннектор иначе не загружал классы модели.
-- Чтение `rating`, `views`, `stars` и `comments` у ещё не сохранённого тикета возвращает пустые значения и не пишет строку `modx_tickets3_totals` с `id=0`.
-- `getTickets3` сохраняет `properties` и `section.properties` массивами. pdoFetch в MODX 3 отдаёт JSON-колонки массивами, и строка `Array` в чанк больше не попадает.
-- Иконка меню Tickets3 в менеджере использует класс `icon-comments`.
+- Saving a section in the manager no longer escapes the `getTickets3` call in
+  the content. The Tickets3 plugin hides MODX brackets before the Jevix
+  filter and restores them after saving (#136).
+- `TicketComments` with a foreign `&thread` no longer rewrites the thread's
+  `resource` to the current page. A new thread is still attached to the page
+  where it was created (#137).
+- `TicketLatest` does not call `str_replace` on array fields and always passes
+  the `guest` key to the latest-comments chunk (#138).
+- The guest author name and the inactive vote use colour `#595959`. Vote,
+  star and comment-link buttons are at least 24px. The draft button is
+  darker, the file picker field gets an accessible name (#139).
+- The manager menu item keeps the key `tickets3`. The primary key of
+  `modMenu` is the `text` string, and the package build keeps it on install.
+  The item sits in the "Packages" menu (#134).
+- The ticket grid with a "Create ticket" button is visible again on the
+  section page in the manager. The port looked for a flat field list, but MODX
+  3 returns tabs. The panel is added to the section's main tab.
+- The section subscription checkbox gets `checked` when the current user is
+  already in `subscribers`. The `getTickets3` wrapper handles the
+  `subscribed` placeholder (#127).
+- The thread subscription checkbox in the comment chunk prints `checked`, not
+  `1`.
+- Ticket counters are updated after a guest comment, a view and a star. Moving
+  a guest comment to another thread recalculates both tickets. The rating
+  rebuild selects the author's tickets and writes comments, views and stars
+  into `tickets3_totals` (#128).
+- Saving a section in the manager no longer erases subscribers. The manager
+  form calls `Resource/Update`, and MODX 3 finds the section processor by
+  `class_key` (#129).
+- `Tickets3.threadId()` escapes the thread id. A numeric name such as `9004`
+  no longer produces the selector `#9004`. Reply, edit and insert find the
+  form (#126). `threadId()` also accepts a selector string (#46).
+- The trash cleanup button in the manager ticket grid opens a confirmation
+  and permanently deletes only deleted tickets. Live tickets and other site
+  resources stay (#116, #50).
+- The Tickets3 1.15 upgrade replaces the literal `%id` in existing ticket
+  URIs with the numeric id. The resolver does not rebuild the URI through
+  `setUri()`, so the date and section path in the saved address stay (#112).
+  New tickets also get `%id` replaced with the real id after saving.
+- "Freeze URI" on a ticket is no longer turned on by itself when saving with a
+  changed parent or alias. The section URI template applies only to new and
+  already frozen tickets. With the checkbox off the core rebuilds the standard
+  URI.
+- The `tables_values` resolver fills `owner` on 1.x votes and uses prepared
+  statements (#41).
+- The package build stops on error: missing file, resolver or file vehicle,
+  stale model by schema stamp. A resolver failure is logged as ERROR, and the
+  `created` field gets a correct timestamp (#40).
+- Uninstalling Tickets3 removes the `Tickets3 Files` source and the
+  `assets/images/tickets3` directory. `save()`, `mkdir()` and `remove()`
+  errors are logged (#45).
+- A ticket draft stays in localStorage when saving fails. `release()` is
+  called only on `response.success` (#47).
+- In `files.js` drag-and-drop listeners no longer accumulate on repeated
+  initialisation. The `Tickets3Config.source` check removes the TypeError.
+  A response parse error is shown to the user (#48).
+- In `section.common.js` the `syncsite` flag is no longer reset by
+  `parseInt(boolean)`. The `uri_override` checkbox immediately shows and
+  hides the URI field (#49).
+- In `mgr/misc/utils.js` `title` and `value` are escaped when building action
+  HTML (#51).
+- The alias field in the manager ticket form reads `config.record.id`.
+- The autosave timer is private to each form. The global `window.timer` is no
+  longer shared.
+- `insertAtCaret` in the editor fires the `input` event so autosave sees the
+  edit. Editor labels come from the lexicon.
+- Permission checks in the file processors `delete`, `desc` and `sort` go
+  through `Tickets3::canManageFile()`. Owner, sudo, `Administrator` and
+  `edit_document` get the same result (#38).
+- Ticket and comment files are attached by `TicketFile::attachFilesToObject()`.
+  Links, including old previews, are updated the same way on create and edit
+  (#37).
+- `ticket_meta` no longer recalculates and saves `TicketTotal` on every
+  render. Reading a ticket takes the stored values. Recalculation stays in
+  save and the separate rebuild (#36).
+- Deleting a ticket clears all its threads, files, votes, stars, views and
+  author actions. The section `children` counter does not go negative (#35).
+- Full deletion of a comment, thread or ticket, and trash cleanup, remove
+  comment files from `tickets3_files` and the file source (#80).
+- Hard deletion of a file or ticket deactivates the linked Gallery3x rows with
+  the `tickets3-file:{id}` marker (#81).
+- File upload does not report success when `TicketFile::save()` did not write
+  the row. The processor removes the already stored object and returns
+  `ticket_err_file_save` (#82).
+- The `OnUserSave` plugin reads `mode` and `user` from the event parameters.
+  Creating a user in the manager creates `TicketAuthor` without a warning about
+  `$mode` (#83).
+- Comment and ticket processors do not call `trim()` on `null` when a required
+  field is missing from the request (#85).
+- File sorting returns a processor error when `rank` is not an array or is
+  empty (#86).
+- Gallery3x sync computes the file md5 through `hash_file` and does not read
+  the whole file into memory (#87).
+- Temporary upload and preview files are created outside the webroot and
+  removed after use (#34).
+- Queries in `Ticket::updateAuthorsActions()`,
+  `Tickets3Section::updateAuthorsActions()`,
+  `Tickets3Section::updateChildrenURIs()` and comment selection escape their
+  values. URIs and properties with quotes do not break the queries (#33).
+- The ticket and comment form config no longer accumulates in the session
+  without limit. `action.php` with an empty, unknown or expired `form_key`
+  takes the default config and does not expose the whole `TicketForm` map (#32).
+- The manager ticket grid no longer duplicates a ticket with several threads
+  and shows the count of published comments across all threads of the ticket
+  (#31).
+- A comment vote with `value=0` counts as abstention, like a ticket vote.
+  `rating_minus` is stored as a positive counter. Old negative values are
+  normalised on display (#30).
+- Removing a vote returns the aggregates. Expired votes are removed by
+  `TicketVote::removeExpired()`. The rating is recalculated only for affected
+  comments (#29).
+- Service fields of the request (`csrf_token`, `form_key`, `requiredFields`,
+  `allowGuest`, `captcha`, `action`) are not written to the comment
+  `properties` JSON. On edit, `properties` are merged with the old values (#28).
+- `TicketComments` shows the current user's vote and star. The queries
+  compare `class` with the full name `tickets3\Model\TicketComment` (#26).
+- `TicketMeta` shows the current user's vote. The field is selected as
+  `TicketVote.value`.
+- Deleting and restoring a ticket on the site only accepts
+  `tickets3\Model\Ticket`. The `ticket_delete` permission does not open other
+  tickets. Moderation from the manager goes through the manager session (#27).
+- Voting and stars on the site listen to `[data-action="vote"]` and
+  `[data-action="star"]`. State is set by the `vote--active`,
+  `vote--inactive`, `star__button--stared` and `star__button--unstared`
+  modifiers.
+- A guest comment gets the `comment--guest` class.
+- The `getTickets3`, `getComments` and `getTickets3Sections` lists show
+  comments, views, rating and stars again. The join conditions escape the
+  backslash in the full class name. The same fix applies to the manager tree
+  `classKey`.
+- Replying to a comment inserts the form next to the action block and no
+  longer fails with `NotFoundError`.
+- File upload on the site finds elements through `data-upload-*`. An empty
+  file description does not break the chunk.
+- The thread update panel shows when there are new comments.
+- `comment/getlist` selects `TicketComment` columns by the table alias. The
+  comments panel receives foreign comments newer than the watermark (#114).
+- Reply, edit and new-comment buttons find the form before stopping the timer.
+  Reply sets `parent`, edit fills in the comment text (#115).
+- On MySQL 8 with `ONLY_FULL_GROUP_BY`, the `TicketComments`, `getTickets3`
+  and `getComments` lists group by the primary key.
+- `Thread\Get` returns comment fields for display and does not return `raw`,
+  `email` or `ip`.
+- `getStars` casts `class` to the full class name before selecting tickets and
+  comments.
+- The removed in MODX 3 `xPDOObject::getProperties()` is replaced with
+  `get('properties')`. `TicketFile` and `TicketQueue` use the full class
+  names of the MODX 3 mail and file sources.
+- `bootstrap.php` registers the `tickets3\Model` package on every request.
+  Otherwise a processor request through the connector did not load the model
+  classes.
+- Reading `rating`, `views`, `stars` and `comments` of an unsaved ticket
+  returns empty values and does not write a `modx_tickets3_totals` row with
+  `id=0`.
+- `getTickets3` keeps `properties` and `section.properties` as arrays. pdoFetch
+  in MODX 3 returns JSON columns as arrays, so the string `Array` no longer
+  leaks into the chunk.
+- The Tickets3 icon in the manager menu uses the `icon-comments` class.
 
 ### Security
 
-- Изменяющие запросы `action.php` требуют POST и токен сессии.
-- По умолчанию текст тикета и комментария проходит через Jevix при сохранении. Если Jevix недоступен, запись не сохраняется.
-- Публикация и гостевой режим комментариев берутся из настроек сниппета и свойств ветки, а не из параметров запроса.
-- Загрузка принимает только файл из HTTP-запроса в пределах разрешённых расширений и лимита размера. Источник файлов задаёт сервер.
-- Удаление и восстановление тикета на сайте проверяют класс ресурса, а не только автора.
+- Mutating `action.php` requests require POST and a session token.
+- By default ticket and comment text is run through Jevix on save. If Jevix is
+  unavailable, the record is not saved.
+- Publishing and guest mode of comments come from snippet settings and thread
+  properties, not from request parameters.
+- Upload accepts only a file from the HTTP request within the allowed
+  extensions and size limit. The file source is set by the server.
+- Deleting and restoring a ticket on the site checks the resource class, not
+  only the author.
+
+### Notes
+
+This is the first beta release of Tickets3 for MODX 3. The package is
+published as `Tickets3` 1.0.0-beta. The `Tickets3` 1.x line for MODX 2 stays
+in the `modx-pro/Tickets` repository.
