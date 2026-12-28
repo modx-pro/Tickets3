@@ -33,16 +33,6 @@ class Update extends \MODX\Revolution\Processors\Resource\Update
             return $this->modx->lexicon($this->objectType . '_err_ns');
         }
 
-        if (
-            !$this->modx->getCount($this->classKey, array(
-                'id' => $primaryKey,
-                'class_key' => $this->classKey,
-            )) && $res = $this->modx->getObject('MODX\Revolution\modResource', array('id' => $primaryKey))
-        ) {
-            $res->set('class_key', $this->classKey);
-            $res->save();
-        }
-
         return parent::initialize();
     }
 
