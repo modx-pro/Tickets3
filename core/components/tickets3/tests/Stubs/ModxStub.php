@@ -221,14 +221,25 @@ namespace {
 
         public function getObject($class, $criteria = null)
         {
-            unset($criteria);
             $class = self::normalizeClass($class);
             if ($class === 'modSnippet') {
                 return $this->jevixInstalled ? (object)array('name' => 'Jevix') : null;
             }
             if ($class === 'TicketThread') {
                 $thread = new CommentTestObject();
-                $thread->fromArray(array('id' => 1, 'properties' => array()));
+                $name = 'resource-1';
+                $id = 1;
+                if (is_array($criteria)) {
+                    if (isset($criteria['name'])) {
+                        $name = (string)$criteria['name'];
+                    }
+                    if (isset($criteria['id'])) {
+                        $id = (int)$criteria['id'];
+                    }
+                } elseif (is_numeric($criteria)) {
+                    $id = (int)$criteria;
+                }
+                $thread->fromArray(array('id' => $id, 'name' => $name, 'properties' => array(), 'deleted' => 0, 'closed' => 0));
 
                 return $thread;
             }

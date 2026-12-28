@@ -13,6 +13,8 @@ class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
     public $beforeSaveEvent = 'OnBeforeCommentSave';
     public $afterSaveEvent = 'OnCommentSave';
     private $guest = false;
+    /** @var \tickets3\Model\TicketThread|null */
+    private $thread = null;
 
 
     /**
@@ -48,14 +50,17 @@ class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
         // time from server-side config): the container-provided
         // Tickets3 instance carries constructor defaults only, so its
         // allowGuest=false would shadow the snippet configuration.
-        $threadName = $this->getProperty('thread');
-        if ($threadName) {
-            $thread = $this->modx->getObject('tickets3\Model\TicketThread', array('name' => $threadName));
-            if ($thread) {
-                $properties = $thread->get('properties');
-                if (is_array($properties) && array_key_exists($key, $properties)) {
-                    return $properties[$key];
-                }
+        $thread = $this->thread;
+        if (!$thread) {
+            $threadName = $this->getProperty('thread');
+            if ($threadName) {
+                $thread = $this->modx->getObject('tickets3\Model\TicketThread', array('name' => $threadName));
+            }
+        }
+        if ($thread) {
+            $properties = $thread->get('properties');
+            if (is_array($properties) && array_key_exists($key, $properties)) {
+                return $properties[$key];
             }
         }
 
@@ -85,11 +90,14 @@ class Update extends \MODX\Revolution\Processors\Model\UpdateProcessor
         $time = time() - strtotime($this->object->get('createdon'));
         $ip = $this->modx->request->getClientIp();
 
+        $this->thread = $this->modx->getObject('tickets3\Model\TicketThread', (int)$this->object->get('thread'));
+        $threadName = $this->getProperty('thread');
+        $hasThreadName = is_scalar($threadName) && (string)$threadName !== '';
         if (
-            !$this->modx->getCount(
-                'tickets3\Model\TicketThread',
-                array('name' => $this->getProperty('thread'), 'deleted' => 0, 'closed' => 0)
-            )
+            !$this->thread
+            || $this->thread->get('deleted')
+            || $this->thread->get('closed')
+            || ($hasThreadName && (string)$threadName !== (string)$this->thread->get('name'))
         ) {
             return $this->modx->lexicon('ticket_err_wrong_thread');
         }
