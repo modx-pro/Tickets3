@@ -208,8 +208,12 @@ if (!$commentAltHidden->save()) {
 }
 $threadAlt->updateLastComment();
 
-$author = $modx->newObject('tickets3\Model\TicketAuthor');
-$author->fromArray(array('id' => 1, 'rating' => 5), '', true);
+$author = $modx->getObject('tickets3\Model\TicketAuthor', 1);
+if (!$author) {
+    $author = $modx->newObject('tickets3\Model\TicketAuthor');
+    $author->fromArray(array('id' => 1), '', true);
+}
+$author->set('rating', 5);
 if (!$author->save()) {
     $fail('author fixture save failed');
 }
