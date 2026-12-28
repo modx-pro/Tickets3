@@ -95,8 +95,9 @@ class Update extends \MODX\Revolution\Processors\Resource\Update
         if (!empty($old_properties['subscribers'])) {
             $properties['subscribers'] = $old_properties['subscribers'];
         }
-        $properties['syncsite'] = $this->getProperty('syncsite');
-        $properties = array_merge($this->object->getProperties(), $properties);
+        $properties['syncsite'] = (bool)$this->getProperty('syncsite', false);
+        $existing = $this->object->getProperties();
+        $properties = array_merge(is_array($existing) ? $existing : array(), $properties);
         $this->setProperty('properties', $properties);
     }
 }
