@@ -87,7 +87,6 @@ $readOnlyActions = array(
     'comment/preview',
     'ticket/preview',
     'comment/get',
-    'comment/getlist',
     'Tickets3\\Processors\\Web\\User\\Search',
 );
 if (!in_array($action, $readOnlyActions, true)) {
