@@ -3,6 +3,22 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [1.0.0-pl] - 2026-12-28
+
+Stable 1.0.0 release for MODX Revolution 3.
+
+### Fixed
+
+- Manager update processors no longer auto-convert foreign `modResource` records by changing `class_key` before policy/type checks (#145).
+- Guest comment captcha validation hardened: missing/invalid captcha is rejected, captcha is consumed, generation uses `random_int()` (#146).
+- Ticket delete/draft redirects accept only same-origin/relative referer targets when redirect settings are empty (#147).
+- Section update stores `syncsite` as boolean (no `null` on omitted checkbox) (#149).
+- Manager grids/combos escape user-controlled labels/templates to prevent stored XSS (#150).
+- Ticket draft autosave is isolated per browser form key and no longer leaks across accounts on the same browser profile (#151).
+- `comment/getlist` no longer performs state-changing watermark updates on CSRF-exempt read-only requests (#152).
+- `Web\Comment\Update` validates the comment's actual thread (closed/deleted/mismatch) instead of a client-supplied thread name (#153).
+- `ci-smoke-modx3-mgr.php` reuses existing `TicketAuthor#1` fixture to stay idempotent (#154).
+
 ## [1.0.0-beta] - 2026-12-27
 
 First beta release of Tickets3 for MODX Revolution 3. The package keeps the name `Tickets3`, the namespace `tickets3` and the `modx_tickets3_*` tables.
