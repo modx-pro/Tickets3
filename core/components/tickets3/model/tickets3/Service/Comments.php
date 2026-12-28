@@ -57,7 +57,7 @@ class Comments
                 $properties[$k] = $this->tickets3->modx->stripTags($v);
             }
         }
-        $cleanText = $this->tickets3->Jevix($data['text'], 'Comment');
+        $cleanText = $this->tickets3->Jevix($data['text'] ?? '', 'Comment');
         if ($cleanText === false) {
             return $this->tickets3->error($this->tickets3->modx->lexicon('err_no_jevix'));
         }
@@ -175,7 +175,14 @@ class Comments
                 }
             }
             if (!empty($this->tickets3->config['enableCaptcha'])) {
-                if ($data['captcha'] != $_SESSION['TicketComments']['captcha']) {
+                $expectedCaptcha = $_SESSION['TicketComments']['captcha'] ?? null;
+                $actualCaptcha = $data['captcha'] ?? null;
+                $captchaValid = $expectedCaptcha !== null
+                    && $expectedCaptcha !== ''
+                    && $actualCaptcha !== null
+                    && $actualCaptcha !== ''
+                    && hash_equals((string)$expectedCaptcha, (string)$actualCaptcha);
+                if (!$captchaValid) {
                     $captcha = $this->tickets3->modx->lexicon('ticket_comment_captcha', $this->getCaptcha());
 
                     return $this->tickets3->error(
@@ -183,6 +190,7 @@ class Comments
                         array('captcha' => $captcha)
                     );
                 }
+                unset($_SESSION['TicketComments']['captcha']);
             }
             $data['name'] = !empty($data['name'])
                 ? $data['name']
@@ -694,8 +702,11 @@ class Comments
         $max = !empty($this->tickets3->config['maxCaptcha'])
             ? (int)$this->tickets3->config['maxCaptcha']
             : 10;
-        $a = mt_rand($min, $max);
-        $b = mt_rand($min, $max);
+        $a = random_int($min, $max);
+        $b = random_int($min, $max);
+        if (!isset($_SESSION['TicketComments']) || !is_array($_SESSION['TicketComments'])) {
+            $_SESSION['TicketComments'] = array();
+        }
         $_SESSION['TicketComments']['captcha'] = $a + $b;
 
         return array('a' => $a, 'b' => $b);
