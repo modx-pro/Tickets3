@@ -46,6 +46,54 @@ class TicketForms
 
 
     /**
+     * Return same-origin redirect target or empty string.
+     *
+     * @param mixed $url
+     * @return string
+     */
+    private function sanitizeRedirectUrl($url)
+    {
+        $url = trim((string)$url);
+        if ($url === '') {
+            return '';
+        }
+        $url = html_entity_decode($url, ENT_QUOTES, 'UTF-8');
+        if (preg_match('#^[a-z][a-z0-9+.-]*:#i', $url) && !preg_match('#^https?://#i', $url)) {
+            return '';
+        }
+        if (strpos($url, '//') === 0) {
+            return '';
+        }
+        if (strpos($url, '/') === 0) {
+            return $url;
+        }
+
+        $siteUrl = (string)$this->tickets3->modx->getOption('site_url', null, '');
+        $siteParts = parse_url($siteUrl);
+        $urlParts = parse_url($url);
+        if (!is_array($siteParts) || !is_array($urlParts)) {
+            return '';
+        }
+        $siteHost = strtolower((string)($siteParts['host'] ?? ''));
+        $urlHost = strtolower((string)($urlParts['host'] ?? ''));
+        if ($siteHost === '' || $urlHost === '' || $siteHost !== $urlHost) {
+            return '';
+        }
+        $siteScheme = strtolower((string)($siteParts['scheme'] ?? 'http'));
+        $urlScheme = strtolower((string)($urlParts['scheme'] ?? $siteScheme));
+        if ($siteScheme !== $urlScheme) {
+            return '';
+        }
+        $sitePort = (int)($siteParts['port'] ?? ($siteScheme === 'https' ? 443 : 80));
+        $urlPort = (int)($urlParts['port'] ?? ($urlScheme === 'https' ? 443 : 80));
+        if ($sitePort !== $urlPort) {
+            return '';
+        }
+
+        return $url;
+    }
+
+    /**
      * Delete/unDelete ticket through processor and redirect to link
      *
      * @param array $data id, redirect
@@ -81,7 +129,7 @@ class TicketForms
             if (!empty($this->tickets3->config[$is_redir])) {
                 $url = $this->tickets3->modx->makeUrl((int)$this->tickets3->config[$is_redir], '', '', 'full');
             } else {
-                $url = $_SERVER['HTTP_REFERER'] ?? '';
+                $url = $this->sanitizeRedirectUrl($_SERVER['HTTP_REFERER'] ?? '');
                 if ($url !== '') {
                     $url = Tickets3::withFormTid(
                         $url,
@@ -275,7 +323,7 @@ class TicketForms
                         'full'
                     );
                 } else {
-                    $url = $_SERVER['HTTP_REFERER'] ?? '';
+                    $url = $this->sanitizeRedirectUrl($_SERVER['HTTP_REFERER'] ?? '');
                     if ($url !== '') {
                         $url = Tickets3::withFormTid(
                             $url,
