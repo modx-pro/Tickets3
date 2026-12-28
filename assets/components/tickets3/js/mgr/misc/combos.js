@@ -23,9 +23,9 @@ Tickets3.combo.User = function (config) {
             <tpl for=".">\
                 <div class="x-combo-list-item tickets3-list-item">\
                     <span>\
-                        <small>({id})</small>\
-                        <b>{username}</b>\
-                        <tpl if="fullname"> - {fullname}</tpl>\
+                        <small>({id:htmlEncode})</small>\
+                        <b>{username:htmlEncode}</b>\
+                        <tpl if="fullname"> - {fullname:htmlEncode}</tpl>\
                     </span>\
                 </div>\
             </tpl>',
@@ -65,13 +65,13 @@ MODx.combo.Tickets3Section = function (config) {
                     <tpl if="parents">\
                         <span class="parents">\
                             <tpl for="parents">\
-                                <nobr>{pagetitle} / </nobr>\
+                                <nobr>{pagetitle:htmlEncode} / </nobr>\
                             </tpl>\
                         </span>\
                     </tpl>\
                     <span>\
-                        <small>({id})</small>\
-                        <b>{pagetitle}</b>\
+                        <small>({id:htmlEncode})</small>\
+                        <b>{pagetitle:htmlEncode}</b>\
                     </span>\
                 </div>\
             </tpl>',
@@ -147,8 +147,8 @@ Tickets3.combo.TicketThread = function (config) {
             <tpl for=".">\
                 <div class="x-combo-list-item tickets3-list-item">\
                     <span>\
-                        <small>({id})</small>\
-                        <b>{name}</b> - {pagetitle}\
+                        <small>({id:htmlEncode})</small>\
+                        <b>{name:htmlEncode}</b> - {pagetitle:htmlEncode}\
                     </span>\
                 </div>\
             </tpl>',
