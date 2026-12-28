@@ -97,7 +97,7 @@ class Update extends \MODX\Revolution\Processors\Resource\Update
         }
         $properties['syncsite'] = (bool)$this->getProperty('syncsite', false);
         $existing = $this->object->getProperties();
-        $properties = array_merge(is_array($existing) ? $existing : array(), $properties);
+        $properties = array_merge($existing, $properties);
         $this->setProperty('properties', $properties);
     }
 }
