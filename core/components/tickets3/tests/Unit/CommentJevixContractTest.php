@@ -135,6 +135,7 @@ class CommentJevixContractTest extends TestCase
         if ($class === 'Tickets3\\Processors\\Web\\Comment\\Update') {
             $processor->object->values = array(
                 'id' => 1,
+                'thread' => 1,
                 'createdby' => 0,
                 'createdon' => date('Y-m-d H:i:s'),
                 'deleted' => false,
