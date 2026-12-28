@@ -15,26 +15,30 @@ Tickets3.utils.userLink = function (value, id) {
     if (!value) {
         return '';
     }
-    else if (!id) {
-        return value;
+    const text = Ext.util.Format.htmlEncode(String(value));
+    const uid = parseInt(id, 10);
+    if (!uid) {
+        return text;
     }
-    const url = 'index.php?a=security/user/update&id=' + id;
+    const url = 'index.php?a=security/user/update&id=' + uid;
 
-    return '<a href="' + url + '" target="_blank" class="tickets3-link">' + value + '</a>'
+    return '<a href="' + url + '" target="_blank" class="tickets3-link">' + text + '</a>';
 };
 
 Tickets3.utils.ticketLink = function (value, id, blank) {
     if (!value) {
         return '';
     }
-    else if (!id) {
-        return value;
+    const text = Ext.util.Format.htmlEncode(String(value));
+    const rid = parseInt(id, 10);
+    if (!rid) {
+        return text;
     }
-    const url = 'index.php?a=resource/update&id=' + id;
+    const url = 'index.php?a=resource/update&id=' + rid;
 
     return blank
-        ? '<a href="' + url + '" class="tickets3-link" target="_blank">' + value + '</a>'
-        : '<a href="' + url + '" class="tickets3-link">' + value + '</a>';
+        ? '<a href="' + url + '" class="tickets3-link" target="_blank">' + text + '</a>'
+        : '<a href="' + url + '" class="tickets3-link">' + text + '</a>';
 };
 
 Tickets3.utils.getMenu = function (actions, grid, selected) {
